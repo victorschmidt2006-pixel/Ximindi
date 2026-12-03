@@ -5,6 +5,7 @@ import { P, HEX } from '../art/palette.js';
 import { listThemes } from '../themes/registry.js';
 import { queueThemeAssets } from '../themes/loader.js';
 import { BASE_ASSETS } from '../assets.js';
+import { queueAvatarAssets } from '../avatars/assets.js';
 
 /**
  * Tela de carregamento: logo Ximindi + gatinho mascote animado
@@ -65,6 +66,7 @@ export class LoadingScene extends Phaser.Scene {
     this.load.setPath('assets/sprites/');
     BASE_ASSETS.forEach((a) => queueThemeAssets(this, [a]));
     listThemes().forEach((t) => queueThemeAssets(this, t.assets ?? []));
+    queueAvatarAssets(this);
   }
 
   updateCat() {
