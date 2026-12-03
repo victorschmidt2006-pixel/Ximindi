@@ -18,7 +18,7 @@ test('grade <-> tela é inversível', () => {
     const g = screenToGrid(s.x, s.y);
     assert.ok(Math.abs(g.gx - gx) < 1e-9 && Math.abs(g.gy - gy) < 1e-9);
   }
-  assert.deepEqual(gridToScreen(1, 0), { x: 32, y: 16 });
+  assert.deepEqual(gridToScreen(1, 0), { x: 64, y: 32 });
 });
 
 test('profundidade: mais à frente desenha por cima', () => {

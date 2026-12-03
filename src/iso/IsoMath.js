@@ -2,12 +2,12 @@
 // Grade: gx cresce para baixo-direita, gy cresce para baixo-esquerda.
 // gridToScreen devolve o CENTRO do losango do tile, relativo à origem do quarto.
 
-export const TILE_W = 64;
-export const TILE_H = 32;
+export const TILE_W = 128;
+export const TILE_H = 64;
 export const HALF_W = TILE_W / 2;
 export const HALF_H = TILE_H / 2;
 /** Altura em pixels de um degrau (z = 1). */
-export const STEP_H = 16;
+export const STEP_H = 32;
 
 /** Grade -> tela (centro do tile). z sobe o ponto em degraus. */
 export function gridToScreen(gx, gy, z = 0) {

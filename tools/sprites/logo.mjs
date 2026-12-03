@@ -56,9 +56,9 @@ const GLYPHS = {
   ],
 };
 
-const SCALE = 3;      // cada pixel da fonte vira 3x3
+const SCALE = 4;      // cada pixel da fonte vira 3x3
 const GAP = 1;        // espaço entre letras (em pixels da fonte)
-const DEPTH = 3;      // extrusão 3D em pixels finais
+const DEPTH = 4;      // extrusão 3D em pixels finais
 
 export function renderWord(word) {
   const glyphs = [...word].map((ch) => GLYPHS[ch]);
