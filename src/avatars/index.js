@@ -23,7 +23,7 @@ function freeTileNear(room, tile, taken) {
 /**
  * Coloca os personagens iniciais no quarto e liga os controles.
  * - Schmidt (dono): avatar humano, ou a skin exclusiva do gato
- * - Namorada: avatar humana
+ * - Duda (Andriely, a namorada): avatar humana
  * scene.walker sempre aponta para o personagem controlado (a RoomScene usa
  * scene.walker no clique do chão).
  */
@@ -34,7 +34,7 @@ export function installAvatars(scene, spawn) {
   const ctl = {
     scene,
     owner: null,
-    girlfriend: new Avatar(scene, room, b, { preset: 'ela', name: 'Namorada' }),
+    girlfriend: new Avatar(scene, room, b, { preset: 'ela', name: 'Duda' }),
     ownerSkin: 'human', // o casal é o personagem principal; K vira o gato (só o dono)
     controlled: 'owner',
     topIdx: { ele: 0, ela: 0 }, hairIdx: { ele: 0, ela: 0 },

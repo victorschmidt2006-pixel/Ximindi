@@ -34,18 +34,24 @@ export class Mask {
   shift(dx, dy) { const m = new Mask(this.w, this.h); this.each((x, y) => m.set(x + dx, y + dy)); return m; }
 }
 
-export function makeShapes(W, H) {
+// W, H: tamanho real do frame em pixels. k: escala do desenho — as formas
+// recebem coordenadas "de projeto" (grade 40x64) e são rasterizadas em k vezes
+// a resolução, com curvas e contornos finos de 1 pixel real.
+export function makeShapes(W, H, k = 1) {
   const S = {
+    k,
     empty: () => new Mask(W, H),
     rect(x0, y0, x1, y1) {
       const m = new Mask(W, H);
-      for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
-        for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) m.set(x, y);
+      const ax = Math.min(x0, x1) * k, bx = Math.max(x0, x1) * k + k - 1;
+      const ay = Math.min(y0, y1) * k, by = Math.max(y0, y1) * k + k - 1;
+      for (let y = Math.round(ay); y <= Math.round(by); y++) for (let x = Math.round(ax); x <= Math.round(bx); x++) m.set(x, y);
       return m;
     },
     // elipse pelo centro (aceita .5) e raios
     ellipse(cx, cy, rx, ry) {
       const m = new Mask(W, H);
+      cx *= k; cy *= k; rx *= k; ry *= k;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
         if (dx * dx + dy * dy <= 1.0) m.set(x, y);
@@ -55,6 +61,7 @@ export function makeShapes(W, H) {
     // retângulo com cantos arredondados (inclusivo)
     rrect(x0, y0, x1, y1, r) {
       const m = new Mask(W, H);
+      x0 = Math.round(x0 * k); y0 = Math.round(y0 * k); x1 = Math.round(x1 * k + k - 1); y1 = Math.round(y1 * k + k - 1); r *= k;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x;
         const cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y;
@@ -65,6 +72,7 @@ export function makeShapes(W, H) {
     },
     poly(pts) {
       const m = new Mask(W, H);
+      pts = pts.map(([a, b]) => [a * k, b * k]);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const px = x + 0.5, py = y + 0.5; let inside = false;
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -77,11 +85,11 @@ export function makeShapes(W, H) {
     },
     line(x0, y0, x1, y1) {
       const m = new Mask(W, H);
-      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-      for (let i = 0; i <= n; i++) m.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n));
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k;
+      for (let i = 0; i <= n; i++) m.set(Math.round((x0 + ((x1 - x0) * i) / n) * k), Math.round((y0 + ((y1 - y0) * i) / n) * k));
       return m;
     },
-    pts(list) { const m = new Mask(W, H); for (const [x, y] of list) m.set(x, y); return m; },
+    pts(list) { const m = new Mask(W, H); for (const [x, y] of list) for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) m.set(x * k + i, y * k + j); return m; },
   };
   return S;
 }
@@ -89,35 +97,48 @@ export function makeShapes(W, H) {
 // ---- Camada ----------------------------------------------------------------
 // Rampa: { d: escuro extra (opcional), s: sombra, b: base, l: luz, h: brilho (opcional) }
 export class Layer {
-  constructor(w, h, { outline = '2e222f' } = {}) {
+  // w, h: pixels reais. scale: dot/detail recebem coordenadas de projeto e
+  // pintam um bloco scale x scale; fdot/fdetail pintam um pixel real (detalhe fino).
+  constructor(w, h, { outline = '2e222f', scale = 1 } = {}) {
+    this.k = scale;
     this.w = w; this.h = h; this.px = new Array(w * h).fill(null);
     this.union = new Mask(w, h); this.outlineColor = outline;
     this.noOutline = new Mask(w, h); // pixels que não recebem contorno
     this.ramp = new Array(w * h).fill(null); // rampa de cada pixel (para o contorno seletivo)
   }
   get(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y * this.w + x] : null; }
-  dot(x, y, c) {
+  fdot(x, y, c) {
+    x = Math.round(x); y = Math.round(y);
     if (x < 0 || y < 0 || x >= this.w || y >= this.h || !c) return this;
     this.px[y * this.w + x] = c; this.union.set(x, y); return this;
   }
   // pinta pixels sem entrar na silhueta (sem gerar contorno ao redor)
-  detail(x, y, c) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this; this.px[y * this.w + x] = c; return this; }
-  fill(mask, c) { mask.each((x, y) => this.dot(x, y, c)); return this; }
-  paint(mask, c) { mask.each((x, y) => { if (this.get(x, y)) this.detail(x, y, c); }); return this; }
+  fdetail(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this; this.px[y * this.w + x] = c; return this; }
+  dot(x, y, c) { const k = this.k; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) this.fdot(x * k + i, y * k + j, c); return this; }
+  detail(x, y, c) { const k = this.k; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) this.fdetail(x * k + i, y * k + j, c); return this; }
+  fill(mask, c) { mask.each((x, y) => this.fdot(x, y, c)); return this; }
+  paint(mask, c) { mask.each((x, y) => { if (this.get(x, y)) this.fdetail(x, y, c); }); return this; }
   // parte com sombreamento automático
   // soft: segunda faixa de sombra pontilhada (dither) nas partes grandes,
   // para o volume ficar suave em vez de "chapado".
-  part(mask, ramp, { light = true, shade = true, deep = true, soft = mask.count() > 30 } = {}) {
+  // Com escala 2: faixa de luz (topo/esquerda), base, sombra larga embaixo/à
+  // direita com transição pontilhada, e sombra profunda na borda: 4 tons.
+  part(mask, ramp, { light = true, shade = true, deep = true, soft = mask.count() > 30 * this.k * this.k } = {}) {
+    const k = this.k;
+    const out = (x, y) => !mask.has(x, y);
     mask.each((x, y) => {
       let c = ramp.b;
-      const outR = !mask.has(x + 1, y), outB = !mask.has(x, y + 1);
-      const outL = !mask.has(x - 1, y), outT = !mask.has(x, y - 1);
-      if (soft && shade && ramp.s && (!mask.has(x + 2, y) || !mask.has(x, y + 2)) && (x + y) % 2 === 0) c = ramp.s;
-      if (soft && light && ramp.l && !mask.has(x - 2, y) && !mask.has(x, y - 2) && (x + y) % 2 === 0) c = ramp.l;
-      if (light && (outL || outT) && ramp.l) c = ramp.l;
-      if (shade && (outR || outB) && ramp.s) c = ramp.s;
-      if (deep && ramp.d && outR && outB) c = ramp.d;
-      this.dot(x, y, c);
+      const outR = out(x + 1, y), outB = out(x, y + 1);
+      const outL = out(x - 1, y), outT = out(x, y - 1);
+      const nearR = (n) => out(x + n, y) || out(x, y + n);
+      const nearL = (n) => out(x - n, y) || out(x, y - n);
+      const chk = (x + y) % 2 === 0;
+      if (soft && shade && ramp.s && nearR(k + 1) && chk) c = ramp.s;
+      if (soft && light && ramp.l && nearL(k + 1) && !nearR(k + 1) && chk) c = ramp.l;
+      if (light && ramp.l && (k > 1 ? nearL(k) && !nearR(2) : (outL || outT))) c = ramp.l;
+      if (shade && ramp.s && (k > 1 ? nearR(k) : (outR || outB))) c = ramp.s;
+      if (deep && ramp.d && (k > 1 ? (outR || outB) && !(outL || outT) : outR && outB)) c = ramp.d;
+      this.fdot(x, y, c);
       this.ramp[y * this.w + x] = ramp;
     });
     return this;
@@ -148,13 +169,14 @@ export class Layer {
   }
   // desenha outra camada por cima
   over(o, dx = 0, dy = 0) {
+    dx *= this.k; dy *= this.k;
     for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
       const c = o.px[y * o.w + x]; if (c) { const tx = x + dx, ty = y + dy; if (tx >= 0 && ty >= 0 && tx < this.w && ty < this.h) this.px[ty * this.w + tx] = c; }
     }
     return this;
   }
   mirrored() {
-    const m = new Layer(this.w, this.h, { outline: null });
+    const m = new Layer(this.w, this.h, { outline: null, scale: this.k });
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) m.px[y * this.w + (this.w - 1 - x)] = this.px[y * this.w + x];
     return m;
   }

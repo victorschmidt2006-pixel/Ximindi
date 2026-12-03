@@ -29,7 +29,8 @@ export class OwnerCat extends Actor {
     this.led = scene.add.sprite(0, 0, CAT_KEYS.led, 0).setOrigin(OX, OY)
       .setBlendMode(Phaser.BlendModes.ADD).setData('emissive', true);
     // brilho suave em volta do fone (aditivo)
-    this.glow = scene.add.ellipse(0, -40, 46, 34, P.red, 0.12)
+    const sc = this.sc;
+    this.glow = scene.add.ellipse(0, -40 * sc, 46 * sc, 34 * sc, P.red, 0.12)
       .setBlendMode(Phaser.BlendModes.ADD).setData('emissive', true);
     this.root.add([this.tail, this.body, this.led, this.glow]);
     this.makeOwnerTag(name);
@@ -37,18 +38,18 @@ export class OwnerCat extends Actor {
     // aura vermelha ao andar
     this.aura = scene.add.particles(0, 0, '__WHITE', {
       lifespan: { min: 500, max: 900 },
-      speedY: { min: -26, max: -8 },
-      speedX: { min: -10, max: 10 },
-      x: { min: -10, max: 10 },
-      y: { min: -6, max: 2 },
-      scale: { start: 2, end: 0 },
+      speedY: { min: -26 * sc, max: -8 * sc },
+      speedX: { min: -10 * sc, max: 10 * sc },
+      x: { min: -10 * sc, max: 10 * sc },
+      y: { min: -6 * sc, max: 2 * sc },
+      scale: { start: 2 * sc, end: 0 },
       alpha: { start: 0.8, end: 0 },
       tint: [P.red, P.coral, P.redDark],
       blendMode: 'ADD',
       frequency: 55,
       emitting: false,
     }).setData('emissive', true);
-    this.auraRing = scene.add.ellipse(0, 0, 34, 14, P.red, 0)
+    this.auraRing = scene.add.ellipse(0, 0, 34 * sc, 14 * sc, P.red, 0)
       .setBlendMode(Phaser.BlendModes.ADD).setData('emissive', true);
 
     this.place(this.tile.gx, this.tile.gy);
@@ -56,18 +57,19 @@ export class OwnerCat extends Actor {
   }
 
   makeOwnerTag(name) {
-    const tag = this.scene.add.container(0, -74).setData('emissive', true);
-    const text = this.scene.add.text(6, 0, name, {
-      fontFamily: GAME.font, fontSize: '11px', color: HEX.white, fontStyle: 'bold',
-      stroke: HEX.ink, strokeThickness: 3,
+    const sc = this.sc;
+    const tag = this.scene.add.container(0, -74 * sc).setData('emissive', true);
+    const text = this.scene.add.text(6 * sc, 0, name, {
+      fontFamily: GAME.font, fontSize: `${Math.round(11 * sc * 0.75)}px`, color: HEX.white, fontStyle: 'bold',
+      stroke: HEX.ink, strokeThickness: 4,
     }).setOrigin(0.5, 1).setData('emissive', true);
-    const crown = this.scene.add.image(text.x - text.width / 2 - 8, -6, CAT_KEYS.badge).setScale(1).setData('emissive', true);
-    const dono = this.scene.add.text(6, -13, 'DONO', {
-      fontFamily: GAME.font, fontSize: '9px', color: HEX.gold, fontStyle: 'bold',
+    const crown = this.scene.add.image(text.x - text.width / 2 - 8 * sc, -6 * sc, CAT_KEYS.badge).setScale(sc).setData('emissive', true);
+    const dono = this.scene.add.text(6 * sc, -12 * sc, 'DONO', {
+      fontFamily: GAME.font, fontSize: `${Math.round(9 * sc * 0.75)}px`, color: HEX.gold, fontStyle: 'bold',
       stroke: HEX.redDark, strokeThickness: 3,
     }).setOrigin(0.5, 1).setData('emissive', true);
     tag.add([crown, text, dono]);
-    this.scene.tweens.add({ targets: crown, y: crown.y - 2, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.InOut' });
+    this.scene.tweens.add({ targets: crown, y: crown.y - 2 * sc, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.InOut' });
     this.root.add(tag);
     this.tag = tag;
   }
@@ -90,7 +92,7 @@ export class OwnerCat extends Actor {
     this.body.setFrame(i); this.led.setFrame(i);
     const off = M.tailOffset[name];
     this.tail.setVisible(!!off);
-    if (off) this.tail.setPosition(off.x, off.y);
+    if (off) this.tail.setPosition(off.x * this.sc, off.y * this.sc);
     // rabo atrás do corpo de frente, na frente quando de costas
     const back = this.row === ROW.NE || this.row === ROW.NW;
     if (back) this.root.moveAbove(this.tail, this.body); else this.root.moveBelow(this.tail, this.body);
@@ -109,7 +111,7 @@ export class OwnerCat extends Actor {
     this.led.setAlpha(playing ? 0.85 + 0.15 * s : 0.35 + 0.35 * s);
     this.glow.setAlpha(playing ? 0.22 + 0.1 * s : 0.06 + 0.05 * s);
     this.glow.setVisible(this.state !== 'lie' && this.state !== 'stretch');
-    this.glow.y = this.state === 'sit' || playing ? -33 : -40;
+    this.glow.y = (this.state === 'sit' || playing ? -33 : -40) * this.sc;
 
     // aura no chão ao andar
     const target = this.state === 'walk' ? 0.25 + 0.1 * Math.sin(t / 120) : 0;

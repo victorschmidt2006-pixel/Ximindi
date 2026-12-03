@@ -16,8 +16,26 @@ import { fileURLToPath } from 'node:url';
 import { Layer, Sheet, Mask, makeShapes } from './lib/partDraw.mjs';
 import { writeMetaModule } from './avatars.mjs';
 
-const FW = 40, FH = 64;
-const S = makeShapes(FW, FH);
+// grade de projeto 40x64 desenhada em K=2 -> frame real 80x128
+const K = 2;
+const FW = 40 * K, FH = 64 * K;
+const S = makeShapes(FW, FH, K);
+const newLayer = (outline = OUT) => new Layer(FW, FH, { outline, scale: K });
+// linha fina de 1 pixel real (coordenadas de projeto, aceita frações)
+function fline(L, x0, y0, x1, y1, c, force = false) {
+  const a = [x0 * K, y0 * K], b = [x1 * K, y1 * K];
+  const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1);
+  for (let i = 0; i <= n; i++) {
+    const x = Math.round(a[0] + ((b[0] - a[0]) * i) / n), y = Math.round(a[1] + ((b[1] - a[1]) * i) / n);
+    if (force) L.fdot(x, y, c); else if (L.get(x, y)) L.fdetail(x, y, c);
+  }
+}
+const fpath = (L, pts, c, force) => { for (let i = 0; i < pts.length - 1; i++) fline(L, ...pts[i], ...pts[i + 1], c, force); };
+// ponto fino (1 pixel real) no canto do bloco de projeto
+const fpx = (L, x, y, c) => L.fdetail(Math.round(x * K), Math.round(y * K) + 1, c);
+function stamp(L, x0, y0, rows, colors) {
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && colors[ch]) L.fdetail(x0 + x, y0 + y, colors[ch]); }));
+}
 const OUT = '2e222f';
 const DIRS = ['SE', 'SW', 'NE', 'NW'];
 
@@ -77,8 +95,8 @@ function armMask(state, U, back) {
 }
 
 function drawStand(p, back, f) {
-  const L = new Layer(FW, FH, { outline: OUT });
-  const LED = new Layer(FW, FH, { outline: null });
+  const L = newLayer();
+  const LED = newLayer(null);
   const U = p.U;
   // pernas e patas
   const legTop = 45 + U;
@@ -93,7 +111,7 @@ function drawStand(p, back, f) {
       L.part(S.rrect(x0 - 1, y1 - 1, x1, y1 + 4, 2), FUR);
     }
     const py = (p.sit ? 61 : y1 + 4);
-    if (!back) { L.detail(x0 + 1, py - 1, FUR.l); L.detail(x0 + 3, py - 1, FUR.l); }
+    if (!back) { fline(L, x0 + 1.5, py - 1.5, x0 + 1.5, py - 0.5, FUR.l); fline(L, x0 + 3.5, py - 1.5, x0 + 3.5, py - 0.5, FUR.l); }
   }
   // braços (manga do moletom + pata)
   const la = armMask(p.larm, U, back), raRaw = armMask(p.rarm, U, back);
@@ -105,23 +123,26 @@ function drawStand(p, back, f) {
   // moletom
   const torso = S.rrect(11, 30 + U, 28, 46 + U, 3);
   L.part(torso, HOOD);
-  for (let x = 12; x <= 27; x++) L.detail(x, 45 + U, HOOD.s); // barra canelada
+  fline(L, 11.5, 44.6 + U, 28, 44.6 + U, HOOD.s); for (let x = 12; x <= 27.5; x += 1) fline(L, x, 45 + U, x, 46 + U, HOOD.s); // barra canelada
   if (!back) {
     // debrum vermelho do capuz em V e cordões
     const trim = [[11, 30], [12, 31], [13, 32], [14, 33], [15, 34], [16, 35], [17, 36], [18, 36], [21, 36], [22, 36], [23, 35], [24, 34], [25, 33], [26, 32], [27, 31], [28, 30]];
-    for (const [x, y] of trim) L.detail(x, y + U, RED.b);
-    for (const [x, y] of trim) L.detail(x, y + U - 1, RED.s);
-    for (let x = 18; x <= 21; x++) L.detail(x, 35 + U, FUR.b); // pelo do peito
-    L.detail(19, 36 + U, FUR.l); L.detail(20, 37 + U, FUR.l);
-    for (const cx of [17, 22]) { for (let y = 37; y <= 41; y++) L.detail(cx, y + U, y % 2 ? RED.b : RED.s); L.detail(cx, 42 + U, RED.l); }
-    for (let x = 14; x <= 25; x++) L.detail(x, 41 + U, HOOD.s); // bolso canguru
-    L.detail(14, 42 + U, HOOD.s); L.detail(25, 42 + U, HOOD.s);
+    const V = [[11.2, 30], [15, 33.5], [18, 36], [19.8, 36.6], [21.6, 36], [24.6, 33.5], [28.4, 30]].map(([x, y]) => [x, y + U]);
+    // debrum vermelho com volume: luz em cima, base, sombra embaixo
+    fpath(L, V.map(([x, y]) => [x, y - 0.6]), RED.l); fpath(L, V, RED.b); fpath(L, V.map(([x, y]) => [x, y + 0.5]), RED.b); fpath(L, V.map(([x, y]) => [x, y + 1]), RED.s);
+    stamp(L, 37, (35 + U) * K, ['.l..', 'lbl.', '.bb.', '..b.'], { l: FUR.l, b: FUR.b }); // tufo de pelo no peito
+    // cordões com ponteira
+    for (const cx of [17.2, 22.2]) { fline(L, cx, 36.4 + U, cx - 0.2, 41.5 + U, RED.b); fline(L, cx + 0.5, 36.4 + U, cx + 0.3, 41.5 + U, RED.s); stamp(L, Math.round(cx * K) - 1, (41.6 + U) * K | 0, ['lb', 'bs', 'bs'], { l: 'ffffff', b: RED.l, s: RED.b }); }
+    // bolso canguru com costura
+    fpath(L, [[13.5, 44 + U], [14.5, 40.5 + U], [25, 40.5 + U], [26, 44 + U]], HOOD.s); fpath(L, [[14.8, 41.2 + U], [24.7, 41.2 + U]], HOOD.l);
+    // dobras do moletom
+    fline(L, 12.5, 34 + U, 13.5, 38 + U, HOOD.l); fline(L, 26.5, 33 + U, 25.8, 37 + U, HOOD.s);
   } else {
     // capuz caído nas costas com debrum vermelho
     const hood = S.rrect(12, 29 + U, 27, 38 + U, 5);
     L.part(hood, HOOD);
-    hood.each((x, y) => { if (!hood.has(x, y - 1) || !hood.has(x - 1, y) || !hood.has(x + 1, y)) L.detail(x, y, RED.b); });
-    for (let x = 15; x <= 24; x++) L.detail(x, 37 + U, HOOD.s);
+    hood.each((x, y) => { const e = !hood.has(x, y - 1) || !hood.has(x - 1, y) || !hood.has(x + 1, y); const e2 = !hood.has(x, y - 2) || !hood.has(x - 2, y) || !hood.has(x + 2, y); if (e) L.fdetail(x, y, RED.b); else if (e2) L.fdetail(x, y, RED.s); });
+    fpath(L, [[14.5, 35.5 + U], [19.5, 37.3 + U], [24.5, 35.5 + U]], HOOD.s); fpath(L, [[15, 34 + U], [19.5, 35.6 + U], [24, 34 + U]], HOOD.l);
   }
   if (!armsBehind(p.larm)) drawArm(la);
   if (!armsBehind(p.rarm)) drawArm(ra);
@@ -133,42 +154,39 @@ function drawStand(p, back, f) {
   L.part(earL, FUR); L.part(earR, FUR);
   L.part(head, FUR, { soft: false });
   // mechas de pelo com brilho (como no mascote) e focinho um tom mais claro
-  for (const [x, y] of [[11, 16], [12, 15], [27, 15], [28, 16], [10, 21], [29, 21], [11, 28], [28, 28]]) L.detail(x, y + U, FUR.l);
-  if (!back) for (const [x, y] of [[18, 25], [21, 25], [17, 25], [22, 25]]) L.detail(x + f, y + U, '45293f');
+  // mechas de pelo (traços finos, como o mascote)
+  for (const [x0, y0, x1, y1] of [[11, 17, 12.5, 15], [27.5, 15, 29, 17], [9.5, 22, 10.5, 20], [30.5, 20, 29.5, 22], [11, 29, 12.5, 27.5], [28.5, 29, 27.2, 27.5], [16, 14, 17, 12.6], [22.5, 12.6, 23.5, 14]]) fline(L, x0, y0 + U, x1, y1 + U, FUR.l);
+  if (!back) stamp(L, (17 + f) * K, (24.5 + U) * K | 0, ['..mmmmmm..', '.mm....mm.'], { m: '45293f' }); // focinho
   if (!back) {
     const inL = p.ear ? [[11.5, 14], [11.5, 8], [16, 12.5]] : [[12, 14], [13, 7.5], [17, 12.5]];
     L.paint(S.poly(inL.map(([x, y]) => [x, y + U])), RED.b);
     L.paint(S.poly([[27.5, 14 + U], [26.5, 7.5 + U], [22.5, 12.5 + U]]), RED.b);
-    L.detail(13, 13 + U, RED.s); L.detail(26, 13 + U, RED.s);
+    fline(L, 13, 13.5 + U, 13.8, 8.5 + U, RED.l); fline(L, 26.2, 13.5 + U, 25.5, 8.5 + U, RED.s);
     // tufos
-    for (const [x, y] of [[17, 13], [18, 14], [21, 13], [22, 13], [16, 15]]) L.detail(x, y + U, FUR.l);
-    // olhos marotos (5x4) com pupila em fenda
-    const eyeL = p.blink || p.happy && false ? ['.....', '.....', 'KKKKK', '.....'] : ['KKKK.', 'RWRKR', 'RRRKR', '.RRR.'];
-    const eyeHappy = ['.....', '.KKK.', 'K...K', '.....'];
-    const pat = p.blink ? ['.....', '.....', 'KKKKK', '.KKK.'] : p.happy ? eyeHappy : eyeL;
-    const col = { K: '2e222f', W: 'ffffff', R: RED.b };
+    for (const [x, y] of [[17, 13], [18, 14], [21, 13], [22, 13.5], [16, 15]]) fpx(L, x, y + U, FUR.l);
+    // olhos marotos em resolução real (10x8): pálpebra em ângulo, íris vermelha, pupila em fenda e brilho
+    const open = ['..KKKKKKK.', '.KWWRRRRKK', 'KWRRRKRRRK', 'KRRRRKRRsK', 'KRRRRKRssK', '.KssRRssK.', '..KKKKKK..', '..........'];
+    const shut = ['..........', '..........', '..........', 'KK......KK', '.KKKKKKKK.', '..........', '..........', '..........'];
+    const happy = ['..........', '...KKKK...', '..KRRRRK..', '.KR....RK.', '.K......K.', '..........', '..........', '..........'];
+    const pat = p.blink ? shut : p.happy ? happy : open;
+    const colE = { K: '2e222f', W: 'ffffff', R: RED.b, s: RED.s };
     for (const [ox, mirror] of [[12 + f, false], [23 + f, true]]) {
-      pat.forEach((row, ry) => [...row].forEach((ch, rx) => {
-        if (ch === '.') return;
-        const x = mirror ? ox + 4 - rx : ox + rx;
-        let c = col[ch];
-        if (p.happy && ch === 'K') c = RED.b;
-        if (ch === 'R' && ry === 2) c = RED.s;
-        if (ch === 'W' && mirror) c = 'ffffff';
-        L.detail(x, 19 + U + ry, c);
-      }));
+      const rows = mirror ? pat.map((r) => [...r].reverse().join('')) : pat;
+      stamp(L, ox * K, (19 + U) * K - 1, rows, colE);
+      // brilho sempre do mesmo lado (luz vem da esquerda)
+      if (mirror && pat === open) { L.fdetail(ox * K + 7, (19 + U) * K, RED.b); L.fdetail(ox * K + 2, (19 + U) * K + 1, 'ffffff'); }
     }
     // sobrancelhas inclinadas (expressão marota)
-    for (const [x, y] of [[13, 17], [14, 17], [15, 18], [16, 18], [23, 18], [24, 18], [25, 17], [26, 17]]) L.detail(x + f, y + U, FUR.l);
-    if (p.focus) { L.detail(13 + f, 18 + U, FUR.l); L.detail(26 + f, 18 + U, FUR.l); }
+    fline(L, 12.5 + f, 17 + U, 17 + f, 18.5 + U, FUR.l); fline(L, 22.5 + f, 18.5 + U, 27 + f, 17 + U, FUR.l);
+    if (p.focus) { fline(L, 12.5 + f, 17.6 + U, 17 + f, 19 + U, FUR.l); fline(L, 22.5 + f, 19 + U, 27 + f, 17.6 + U, FUR.l); }
     // focinho, nariz, sorriso e presinha
-    L.detail(19 + f, 24 + U, '2e222f'); L.detail(20 + f, 24 + U, '2e222f'); L.detail(19 + f, 24 + U, '7f708a');
-    for (const [x, y] of [[17, 26], [18, 27], [19, 26], [20, 26], [21, 27], [22, 26]]) L.detail(x + f, y + U, '2e222f');
-    L.detail(21 + f, 28 + U, 'ffffff');
+    stamp(L, (19 + f) * K - 1, (23.6 + U) * K | 0, ['KKKKKK', '.KwKK.', '..KK..'], { K: '2e222f', w: '9babb2' }); // nariz
+    // sorriso maroto com presinha
+    stamp(L, (17 + f) * K, (26 + U) * K, ['K....KK....K', '.KK.K..K.KK.', '...K....Kw..', '.........w..'], { K: '2e222f', w: 'ffffff' });
     // bigodes
-    for (const [x, y] of [[10, 25], [11, 25], [12, 26], [10, 27], [11, 27], [27, 26], [28, 25], [29, 25], [28, 27], [29, 27]]) L.detail(x + f, y + U, WHISK);
+    for (const [x0, y0, x1, y1] of [[9, 24.5, 13, 25.8], [9, 27.5, 13, 26.8], [27, 25.8, 31, 24.5], [27, 26.8, 31, 27.5]]) fline(L, x0 + f, y0 + U, x1 + f, y1 + U, WHISK, true);
   } else {
-    for (const [x, y] of [[15, 14], [16, 15], [22, 14], [23, 15], [19, 25], [20, 26], [14, 22], [25, 22]]) L.detail(x, y + U, FUR.l);
+    for (const [x0, y0, x1, y1] of [[15, 15, 16, 13.5], [23, 13.5, 24, 15], [19, 26, 19.5, 24], [20.5, 24, 21, 26], [13, 23, 14, 21], [26, 21, 27, 23]]) fline(L, x0, y0 + U, x1, y1 + U, FUR.l);
   }
 
   // headset: arco + conchas + microfone
@@ -180,19 +198,19 @@ function drawStand(p, back, f) {
     const ring = S.ellipse(cx, 22.5 + U, 3, 4.5).sub(S.ellipse(cx, 22.5 + U, 2, 3.5));
     L.paint(ring, RED.s);
     L.paint(S.ellipse(cx, 22.5 + U, 2, 3.5), PAD.b);
-    L.detail(Math.floor(cx) - 1, 20 + U, PAD.l);
+    fline(L, cx - 1.2, 19.5 + U, cx - 1.2, 22 + U, PAD.l);
     // LED: arco externo da concha (fica no led.png)
-    ring.each((x, y) => { if ((cx < 20 ? x <= cx : x >= cx)) { LED.dot(x, y, (y === 22 + U) ? LED_HOT : LED_C); } });
+    ring.each((x, y) => { if ((cx < 20 ? x <= cx * K : x >= cx * K)) { LED.fdot(x, y, (Math.abs(y - (22.5 + U) * K) < 2) ? LED_HOT : LED_C); } });
   }
   // LED no topo do arco
-  for (let x = 17; x <= 22; x++) LED.dot(x, 11 + U - (x >= 18 && x <= 21 ? 1 : 0), LED_C);
+  fpath(LED, [[16.5, 10.6 + U], [18, 10.1 + U], [21.5, 10.1 + U], [23, 10.6 + U]], LED_C, true);
   if (!back) {
     for (const [x, y] of [[31, 27], [30, 28], [29, 28], [28, 29], [27, 29], [26, 29]]) L.dot(x + f, y + U, '2e222f');
     L.part(S.rrect(22 + f, 28 + U, 25 + f, 30 + U, 1), RED);
-    LED.dot(23 + f, 29 + U, LED_HOT);
+    stamp(LED, (23 + f) * K, (29 + U) * K - 1, ['.hh', 'hhh', '.h.'], { h: LED_HOT });
   }
   L.finalize();
-  if (p.sx) { const s = new Layer(FW, FH, { outline: null }); s.over(L, p.sx, 0); const s2 = new Layer(FW, FH, { outline: null }); s2.over(LED, p.sx, 0); return { body: s, led: s2 }; }
+  if (p.sx) { const s = newLayer(null); s.over(L, p.sx, 0); const s2 = newLayer(null); s2.over(LED, p.sx, 0); return { body: s, led: s2 }; }
   return { body: L, led: LED };
 }
 
@@ -203,19 +221,20 @@ function sideHead(L, LED, hx, hy, { closed = true, yawn = false } = {}) {
   L.part(S.ellipse(hx + 0.5, hy + 0.5, 7.5, 6.5).or(S.poly([[hx + 4, hy + 1], [hx + 10, hy + 2], [hx + 9, hy + 5], [hx + 4, hy + 6]])), FUR);
   L.paint(S.poly([[hx + 1.5, hy - 5], [hx + 3, hy - 10], [hx + 5, hy - 5]]), RED.b);
   // olho
-  if (closed) { L.detail(hx + 4, hy - 1, '2e222f'); L.detail(hx + 5, hy, '2e222f'); L.detail(hx + 6, hy, '2e222f'); L.detail(hx + 7, hy - 1, '2e222f'); }
-  else { L.detail(hx + 5, hy - 1, RED.b); L.detail(hx + 6, hy - 1, '2e222f'); L.detail(hx + 5, hy, RED.s); L.detail(hx + 6, hy, '2e222f'); L.detail(hx + 5, hy - 2, '2e222f'); L.detail(hx + 6, hy - 2, '2e222f'); }
-  L.detail(hx + 10, hy + 2, '2e222f');
-  if (yawn) { L.detail(hx + 8, hy + 4, RED.s); L.detail(hx + 9, hy + 4, RED.s); L.detail(hx + 8, hy + 5, 'ffffff'); }
-  else L.detail(hx + 8, hy + 4, 'ffffff');
-  for (const [x, y] of [[hx + 7, hy + 3], [hx + 11, hy + 2], [hx + 11, hy + 4]]) L.detail(x, y, WHISK);
+  const E = { K: '2e222f', R: RED.b, s: RED.s, W: 'ffffff' };
+  if (closed) stamp(L, (hx + 4) * K, (hy - 0.5) * K | 0, ['K......K', '.KK..KK.', '...KK...'], E);
+  else stamp(L, (hx + 4) * K, (hy - 2) * K, ['.KKKKK', 'KWRRKK', 'KRRRKK', 'KssRK.', '.KKK..'], E);
+  stamp(L, (hx + 9.5) * K | 0, (hy + 1.5) * K | 0, ['KKK', '.KK'], E); // nariz
+  if (yawn) stamp(L, (hx + 7) * K, (hy + 3.5) * K, ['KKKKK', 'KsRsK', 'WKKWK'], E);
+  else stamp(L, (hx + 6) * K, (hy + 3.5) * K, ['K..KK', '.KK.W', '....W'], E);
+  fline(L, hx + 7, hy + 3, hx + 12, hy + 2, WHISK, true); fline(L, hx + 7, hy + 3.6, hx + 12, hy + 4.4, WHISK, true);
   // headset: arco por cima e concha do lado visível
   for (let i = -4; i <= 3; i++) L.dot(hx + i, hy - 7 + Math.abs(i) * 0.25 | 0, RED.b);
   L.part(S.ellipse(hx - 3, hy + 0.5, 2.5, 3.5), RED);
   L.paint(S.ellipse(hx - 3, hy + 0.5, 1.2, 2), PAD.b);
-  S.ellipse(hx - 3, hy + 0.5, 2.5, 3.5).sub(S.ellipse(hx - 3, hy + 0.5, 1.5, 2.5)).each((x, y) => LED.dot(x, y, y === hy ? LED_HOT : LED_C));
+  S.ellipse(hx - 3, hy + 0.5, 2.5, 3.5).sub(S.ellipse(hx - 3, hy + 0.5, 1.5, 2.5)).each((x, y) => LED.fdot(x, y, Math.abs(y - (hy + 0.5) * K) < 2 ? LED_HOT : LED_C));
   for (const [x, y] of [[hx - 1, hy + 3], [hx, hy + 4], [hx + 1, hy + 5], [hx + 2, hy + 5], [hx + 3, hy + 5], [hx + 4, hy + 5], [hx + 5, hy + 5]]) L.dot(x, y, '2e222f');
-  L.dot(hx + 6, hy + 5, RED.b); L.dot(hx + 7, hy + 5, RED.b); LED.dot(hx + 7, hy + 5, LED_HOT);
+  L.dot(hx + 6, hy + 5, RED.b); L.dot(hx + 7, hy + 5, RED.b); stamp(LED, (hx + 7) * K, (hy + 5) * K, ['hh', 'h.'], { h: LED_HOT });
 }
 
 function tailCurve(L, pts, r = 1.6) {
@@ -227,32 +246,32 @@ function tailCurve(L, pts, r = 1.6) {
 }
 
 function drawLie(p) {
-  const L = new Layer(FW, FH, { outline: OUT }); const LED = new Layer(FW, FH, { outline: null });
+  const L = newLayer(); const LED = newLayer(null);
   const b = p.breath;
   tailCurve(L, [[8, 55], [3, 58], [8, 61], [20, 61]], 1.4);
   const body = S.ellipse(17, 54.5 - b * 0.5, 13, 6.5 + b * 0.5).or(S.rect(5, 55, 29, 60));
   L.part(body, HOOD);
   // debrum vermelho no pescoço e capuz nas costas
-  for (let y = 48; y <= 59; y++) L.detail(25 + Math.round((y - 48) * 0.25), y, RED.b);
+  fline(L, 25, 48, 28, 60, RED.b); fline(L, 25.5, 48, 28.5, 60, RED.s);
   L.part(S.rrect(9, 47 - b, 19, 51 - b, 3), HOOD);
-  for (let x = 10; x <= 18; x++) L.detail(x, 47 - b, RED.b);
-  for (let x = 8; x <= 24; x += 4) L.detail(x, 58, HOOD.s);
+  fline(L, 9.5, 47.3 - b, 19, 47.3 - b, RED.b); fline(L, 9.5, 47.8 - b, 19, 47.8 - b, RED.s);
+  for (let x = 8; x <= 24; x += 4) fline(L, x, 56, x + 1, 58.5, HOOD.l);
   // patinhas da frente
-  L.part(S.rrect(27, 57, 36, 61, 2), FUR); L.detail(33, 60, FUR.l); L.detail(35, 60, FUR.l);
+  L.part(S.rrect(27, 57, 36, 61, 2), FUR); fline(L, 33.5, 59.5, 33.5, 60.6, FUR.l); fline(L, 35.5, 59.5, 35.5, 60.6, FUR.l);
   sideHead(L, LED, 30, 48 - b, { closed: true });
   L.finalize();
   return { body: L, led: LED };
 }
 
 function drawStretch(p) {
-  const L = new Layer(FW, FH, { outline: OUT }); const LED = new Layer(FW, FH, { outline: null });
+  const L = newLayer(); const LED = newLayer(null);
   const s = p.s;
   if (s === 0) {
     tailCurve(L, [[8, 46], [5, 40], [6, 32], [9, 29]]);
     for (const x of [9, 14]) L.part(S.rect(x, 50, x + 2, 59), FUR);
     for (const x of [22, 26]) L.part(S.rect(x, 50, x + 2, 59), FUR);
     L.part(S.ellipse(18, 47, 11, 6), HOOD);
-    for (let y = 42; y <= 52; y++) L.detail(25 + ((y - 42) >> 2), y, RED.b);
+    fline(L, 25, 42, 27.5, 52.5, RED.b); fline(L, 25.5, 42, 28, 52.5, RED.s);
     for (const x of [9, 14, 22, 26]) L.part(S.rrect(x - 1, 58, x + 3, 61, 1), FUR);
     sideHead(L, LED, 31, 40, { closed: false });
   } else {
@@ -262,9 +281,9 @@ function drawStretch(p) {
     for (const x of [9, 13]) L.part(S.rrect(x - 1, 58, x + 3, 61, 1), FUR);
     const body = S.poly([[6, 40 - d], [14, 37 - d], [27, 50], [27, 56], [16, 52], [7, 47]]);
     L.part(body, HOOD);
-    for (let y = 47; y <= 56; y++) L.detail(26, y, RED.b);
+    fline(L, 26, 47, 26.4, 56.5, RED.b); fline(L, 26.5, 47, 26.9, 56.5, RED.s);
     L.part(S.rrect(24, 57, 38 - (1 - d), 60, 1), FUR); // patas da frente lá na frente
-    L.detail(35, 59, FUR.l); L.detail(37 - (1 - d), 59, FUR.l);
+    fline(L, 35.5, 58.5, 35.5, 59.6, FUR.l); fline(L, 37.5 - (1 - d), 58.5, 37.5 - (1 - d), 59.6, FUR.l);
     sideHead(L, LED, 29, 50, { closed: true, yawn: s === 2 });
   }
   L.finalize();
@@ -272,11 +291,11 @@ function drawStretch(p) {
 }
 
 function drawTail(back, sway) {
-  const L = new Layer(FW, FH, { outline: OUT });
+  const L = newLayer();
   const w = [0, 1, 2, 1][sway] - 1;
   if (!back) tailCurve(L, [[13, 45], [5, 46], [3, 38], [4 + w, 31], [6 + w * 2, 28]]);
   else tailCurve(L, [[20, 45], [27, 47], [32, 41], [33 + w, 34], [32 + w * 2, 30]]);
-  for (const [x, y] of back ? [[31, 42], [32, 38]] : [[4, 40], [4, 36]]) L.detail(x + w, y, FUR.l);
+  if (back) fpath(L, [[30.5, 44], [32, 41], [32.8 + w, 35]], FUR.l); else fpath(L, [[6, 46.6], [4.2, 44], [3.6, 38], [4.6 + w, 32]], FUR.l);
   return L.finalize();
 }
 
@@ -300,7 +319,7 @@ export function buildOwnerCat(outRoot) {
   });
   cat.save(path.join(outDir, 'cat.png')); led.save(path.join(outDir, 'led.png')); tail.save(path.join(outDir, 'tail.png'));
   const meta = {
-    frameWidth: FW, frameHeight: FH, anchor: { x: 20, y: 61 }, directions: DIRS,
+    frameWidth: FW, frameHeight: FH, anchor: { x: 40, y: 123 }, scale: K, directions: DIRS,
     frames: FRAMES.map((f) => f.name),
     // deslocamento vertical do corpo por frame (o rabo acompanha); null = rabo escondido (já desenhado)
     tailOffset: Object.fromEntries(FRAMES.map((f) => [f.name, f.kind === 'stand' ? { x: f.pose.sx || 0, y: f.pose.U || 0 } : null])),

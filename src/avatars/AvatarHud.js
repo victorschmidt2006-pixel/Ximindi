@@ -20,7 +20,7 @@ export class AvatarHud extends Phaser.Scene {
     const ctl = () => this.roomScene.avatars;
     const act = (fn) => () => { const a = ctl()?.current(); if (a) fn(a, ctl()); this.refresh(); };
     this.actions = {
-      switch: { label: () => `controlando: ${ctl().controlled === 'owner' ? OWNER.name : 'Namorada'}`, key: 'TAB', run: act((_, c) => c.switchControlled()) },
+      switch: { label: () => `controlando: ${ctl().controlled === 'owner' ? OWNER.name : 'Duda'}`, key: 'TAB', run: act((_, c) => c.switchControlled()) },
       skin: { label: () => `skin: ${ctl().ownerSkin === 'cat' ? 'gato (dono)' : 'humano'}`, key: 'K', run: act((_, c) => c.toggleOwnerSkin()), show: () => ctl().controlled === 'owner' && canUseSkin(OWNER.skin) },
       wave: { label: () => 'acenar', key: 'W', run: act((a) => a.wave()) },
       sit: { label: () => 'sentar', key: 'S', run: act((a) => (a.state === 'sit' ? a.setState('idle') : a.sit())) },

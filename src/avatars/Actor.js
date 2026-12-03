@@ -30,7 +30,8 @@ export class Actor {
     this.onAnimDone = null;
     this.name = name;
 
-    this.shadow = scene.add.ellipse(0, 0, 26, 11, P.ink, 0.35);
+    const sc = meta.scale ?? 1; this.sc = sc;
+    this.shadow = scene.add.ellipse(0, 0, 26 * sc, 11 * sc, P.ink, 0.35);
     this.root = scene.add.container(0, 0);
     this.label = this.makeLabel(name);
 
@@ -41,9 +42,9 @@ export class Actor {
 
   makeLabel(name) {
     if (!name) return null;
-    const t = this.scene.add.text(0, -72, name, {
-      fontFamily: GAME.font, fontSize: '11px', color: HEX.white, fontStyle: 'bold',
-      stroke: HEX.ink, strokeThickness: 3,
+    const t = this.scene.add.text(0, -72 * this.sc, name, {
+      fontFamily: GAME.font, fontSize: `${Math.round(11 * this.sc * 0.75)}px`, color: HEX.white, fontStyle: 'bold',
+      stroke: HEX.ink, strokeThickness: 4,
     }).setOrigin(0.5, 1);
     this.root.add(t);
     return t;

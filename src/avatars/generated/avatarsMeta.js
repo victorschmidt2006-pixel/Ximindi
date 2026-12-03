@@ -1,11 +1,12 @@
 // GERADO por tools/sprites (npm run sprites). Não edite à mão.
 export const AVATARS_META = {
-  "frameWidth": 40,
-  "frameHeight": 64,
+  "frameWidth": 80,
+  "frameHeight": 128,
   "anchor": {
-    "x": 20,
-    "y": 61
+    "x": 40,
+    "y": 123
   },
+  "scale": 2,
   "directions": [
     "SE",
     "SW",
