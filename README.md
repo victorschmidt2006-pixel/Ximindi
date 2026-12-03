@@ -4,6 +4,12 @@ Jogo social isométrico em pixel art, feito com [Phaser](https://phaser.io) e ro
 
 ![Tela de carregamento](docs/tela-carregamento.png)
 
+## Jogar online
+
+**https://victorschmidt2006-pixel.github.io/Ximindi/**
+
+Cada push na `main` publica sozinho pelo GitHub Actions (`.github/workflows/deploy.yml`). Na primeira vez, ative em *Settings > Pages > Source: GitHub Actions*.
+
 ## Como rodar
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
