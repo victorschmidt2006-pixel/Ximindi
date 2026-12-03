@@ -34,6 +34,7 @@ export class AvatarHud extends Phaser.Scene {
     for (const [id, a] of Object.entries(this.actions)) {
       this.input.keyboard.on(`keydown-${a.key}`, (ev) => { ev.preventDefault?.(); if (this.visibleIds().includes(id)) a.run(); });
     }
+    this.input.keyboard.addCapture('TAB');
     this.roomScene.events.on('avatar-changed', () => this.refresh());
     this.refresh();
   }

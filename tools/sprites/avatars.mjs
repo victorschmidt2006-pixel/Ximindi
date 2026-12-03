@@ -94,12 +94,15 @@ function skeleton(build, pose, back) {
 function layerBody(spec, pose, back, f) {
   const L = new Layer(FW, FH, { outline: OUT });
   const k = skeleton(spec.build, pose, back); const sk = RAMPS.skin_tan; const U = k.U;
-  L.part(k.legL, sk); L.part(k.legR, sk);
-  L.part(k.torso, sk);
-  L.part(k.armL.or(k.handL), sk); L.part(k.armR.or(k.handR), sk);
-  L.part(k.neck, { s: sk.d, b: sk.s, l: sk.s });
-  L.part(k.earL, sk); L.part(k.earR, sk);
-  L.part(k.head, sk);
+  const flat = { soft: false };
+  L.part(k.legL, sk, flat); L.part(k.legR, sk, flat);
+  L.part(k.torso, sk, flat);
+  L.part(k.armL.or(k.handL), sk, flat); L.part(k.armR.or(k.handR), sk, flat);
+  L.part(k.neck, { s: sk.d, b: sk.s, l: sk.s }, flat);
+  L.part(k.earL, sk, flat); L.part(k.earR, sk, flat);
+  L.part(k.head, sk, flat);
+  // bochechas com volume: sombra lateral suave sob as maçãs do rosto
+  for (let y = 18; y <= 22; y++) L.detail(28, y + U, sk.s);
   if (!back) {
     // orelha interna
     L.detail(back ? 0 : 9, 16 + U, sk.s); L.detail(30, 16 + U, sk.s);

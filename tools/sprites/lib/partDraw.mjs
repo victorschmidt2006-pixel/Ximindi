@@ -93,6 +93,7 @@ export class Layer {
     this.w = w; this.h = h; this.px = new Array(w * h).fill(null);
     this.union = new Mask(w, h); this.outlineColor = outline;
     this.noOutline = new Mask(w, h); // pixels que não recebem contorno
+    this.ramp = new Array(w * h).fill(null); // rampa de cada pixel (para o contorno seletivo)
   }
   get(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y * this.w + x] : null; }
   dot(x, y, c) {
@@ -104,15 +105,20 @@ export class Layer {
   fill(mask, c) { mask.each((x, y) => this.dot(x, y, c)); return this; }
   paint(mask, c) { mask.each((x, y) => { if (this.get(x, y)) this.detail(x, y, c); }); return this; }
   // parte com sombreamento automático
-  part(mask, ramp, { light = true, shade = true, deep = true } = {}) {
+  // soft: segunda faixa de sombra pontilhada (dither) nas partes grandes,
+  // para o volume ficar suave em vez de "chapado".
+  part(mask, ramp, { light = true, shade = true, deep = true, soft = mask.count() > 30 } = {}) {
     mask.each((x, y) => {
       let c = ramp.b;
       const outR = !mask.has(x + 1, y), outB = !mask.has(x, y + 1);
       const outL = !mask.has(x - 1, y), outT = !mask.has(x, y - 1);
+      if (soft && shade && ramp.s && (!mask.has(x + 2, y) || !mask.has(x, y + 2)) && (x + y) % 2 === 0) c = ramp.s;
+      if (soft && light && ramp.l && !mask.has(x - 2, y) && !mask.has(x, y - 2) && (x + y) % 2 === 0) c = ramp.l;
       if (light && (outL || outT) && ramp.l) c = ramp.l;
       if (shade && (outR || outB) && ramp.s) c = ramp.s;
       if (deep && ramp.d && outR && outB) c = ramp.d;
       this.dot(x, y, c);
+      this.ramp[y * this.w + x] = ramp;
     });
     return this;
   }
@@ -127,7 +133,17 @@ export class Layer {
         if (ok) add.push([x, y]);
       }
     }
-    for (const [x, y] of add) this.px[y * this.w + x] = this.outlineColor;
+    // Contorno seletivo: do lado iluminado (em cima/à esquerda da forma) usa o
+    // tom mais escuro da rampa vizinha; embaixo/à direita fica o contorno escuro.
+    for (const [x, y] of add) {
+      let c = this.outlineColor;
+      const below = this.union.has(x, y + 1) ? this.ramp[(y + 1) * this.w + x] : null;
+      const right = this.union.has(x + 1, y) ? this.ramp[y * this.w + x + 1] : null;
+      const lit = below || right;
+      const dark = this.union.has(x, y - 1) || this.union.has(x - 1, y);
+      if (lit && lit.d && !dark) c = lit.d;
+      this.px[y * this.w + x] = c;
+    }
     return this;
   }
   // desenha outra camada por cima

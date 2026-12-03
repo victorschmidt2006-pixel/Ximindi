@@ -131,7 +131,10 @@ function drawStand(p, back, f) {
   const eL = p.ear ? [[10, 17], [10, 5], [18, 12]] : [[10, 16], [12, 4], [19, 12]];
   const earL = S.poly(eL.map(([x, y]) => [x, y + U])), earR = S.poly([[29, 16 + U], [27, 4 + U], [20, 12 + U]]);
   L.part(earL, FUR); L.part(earR, FUR);
-  L.part(head, FUR);
+  L.part(head, FUR, { soft: false });
+  // mechas de pelo com brilho (como no mascote) e focinho um tom mais claro
+  for (const [x, y] of [[11, 16], [12, 15], [27, 15], [28, 16], [10, 21], [29, 21], [11, 28], [28, 28]]) L.detail(x, y + U, FUR.l);
+  if (!back) for (const [x, y] of [[18, 25], [21, 25], [17, 25], [22, 25]]) L.detail(x + f, y + U, '45293f');
   if (!back) {
     const inL = p.ear ? [[11.5, 14], [11.5, 8], [16, 12.5]] : [[12, 14], [13, 7.5], [17, 12.5]];
     L.paint(S.poly(inL.map(([x, y]) => [x, y + U])), RED.b);
