@@ -1,191 +1,171 @@
 // Gatinho mascote do Ximindi (gato preto com fone gamer vermelho).
-// Referência: docs/referencias/mascote-gato-gamer.png
-// Gera public/assets/sprites/mascot/mascot.png — spritesheet 48x48, 6 frames:
-//   0 parado (LED normal)   1 parado (LED aceso)
-//   2 piscando (LED normal) 3 piscando (LED aceso)
-//   4 orelha mexendo (LED normal) 5 orelha mexendo (LED aceso)
+// Feito A PARTIR da arte oficial do canal (docs/referencias/mascote-gato-gamer.png):
+// a imagem é reduzida para pixel art, as cores são presas a uma rampa curta da
+// Resurrect 64 (preto, vermelho e brancos), e depois o contorno é limpo.
+// Saídas em public/assets/sprites/mascot/:
+//   mascot.png        — busto pixel art, frame 0 parado, frame 1 piscando
+//   mascot-glow.png   — máscara do LED/aros do fone (o jogo faz pulsar)
+//   favicon.png       — 32x32
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
 import { PixelCanvas, sheet } from './lib/PixelCanvas.mjs';
+import { HEX, hexToRgb } from '../../src/art/palette.js';
 
-const S = 48;
-const CX = 23.5; // eixo de simetria
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const REF = path.join(ROOT, 'docs/referencias/mascote-gato-gamer.png');
 
-function mirrorX(x) { return 2 * CX - x; }
+/** Tamanho do busto em pixels (altura). Exibido ampliado x3/x4 no jogo. */
+const SIZE = 128;
 
-function drawEar(c, side, twitch) {
-  // side: -1 esquerda, +1 direita. twitch inclina a ponta para fora.
-  const m = (x) => (side < 0 ? x : mirrorX(x));
-  const tipX = 7 - (twitch ? 2 : 0);
-  const tipY = 3 + (twitch ? 1 : 0);
-  c.polygon([[m(tipX), tipY], [m(4), 19], [m(20), 11]].map(([x, y]) => [x, y]), 'night');
-  // Parte interna vermelha, com borda escura e brilho na ponta
-  c.polygon([[m(tipX + 1.5), tipY + 4], [m(7), 16], [m(15.5), 11.5]], 'redDark');
-  c.polygon([[m(tipX + 2), tipY + 5.5], [m(8), 15], [m(14), 11.5]], 'red');
-  // Tufo de pelo saindo da orelha
-  c.set(m(10), 14, 'night'); c.set(m(11), 13, 'night'); c.set(m(9), 15, 'smoke');
-}
+// Rampa permitida no mascote (4 tons de preto, 4 de vermelho, 3 claros)
+const RAMP = ['ink', 'night', 'smoke', 'dusk', 'bloodDark', 'redDark', 'red', 'coral', 'fog', 'mist', 'white'];
+const RAMP_RGB = RAMP.map((n) => [n, hexToRgb(HEX[n])]);
 
-function drawHead(c) {
-  c.ellipse(CX, 22.5, 15.5, 12.5, (x, y, nx, ny) => {
-    if (ny > 0.72) return 'ink';
-    const d = nx * nx + ny * ny;
-    if (d > 0.78 && ny < 0.1 && nx < 0.3) return 'smoke'; // luz de cima-esquerda (borda)
-    if (d > 0.55 && d <= 0.78 && ny < -0.5 && nx < -0.1 && (x + y) % 2 === 0) return 'smoke'; // dither
-    return 'night';
-  });
-  // Bochechas felpudas (zigue-zague)
-  for (const s of [-1, 1]) {
-    const m = (x) => (s < 0 ? x : mirrorX(x));
-    c.polygon([[m(9), 25], [m(5), 31], [m(10), 30], [m(8), 34], [m(14), 32], [m(13), 27]], 'night');
+function nearest([r, g, b]) {
+  let best = null; let bd = Infinity;
+  for (const [n, [R, G, B]] of RAMP_RGB) {
+    // distância "redmean": mais próxima da percepção humana que RGB puro
+    const rm = (r + R) / 2;
+    const d = (2 + rm / 256) * (r - R) ** 2 + 4 * (g - G) ** 2 + (2 + (255 - rm) / 256) * (b - B) ** 2;
+    if (d < bd) { bd = d; best = n; }
   }
-  // Tufo no topo da cabeça
-  c.polygon([[20, 11], [22, 7], [23, 11]], 'night');
-  c.polygon([[24, 11], [26, 8], [27, 11]], 'night');
-  c.set(22, 9, 'smoke'); c.set(26, 10, 'smoke');
+  return best;
 }
 
-function drawHoodie(c) {
-  // Ombros/moletom preto
-  c.polygon([[2, 48], [6, 39], [15, 34.5], [32, 34.5], [41, 39], [45, 48]], (x, y) => {
-    if (x < 9 && y > 41) return 'ink';
-    if (x > 38 && y > 41) return 'ink';
-    return 'night';
-  });
-  // Borda vermelha do capuz (contorna o pescoço)
-  c.line(6, 40, 15, 35, 'red');
-  c.line(mirrorX(6), 40, mirrorX(15), 35, 'red');
-  c.line(7, 40, 15, 36, 'redDark');
-  c.line(mirrorX(7), 40, mirrorX(15), 36, 'redDark');
-  // Gola em V
-  c.line(15, 35, 21, 40, 'red');
-  c.line(mirrorX(15), 35, mirrorX(21), 40, 'red');
-  c.line(15, 36, 21, 41, 'redDark');
-  c.line(mirrorX(15), 36, mirrorX(21), 41, 'redDark');
-  c.line(22, 40, 25, 40, 'red');
-  // Pelo do peito dentro do V
-  c.polygon([[17, 35], [30, 35], [23.5, 40]], 'night');
-  c.set(21, 36, 'smoke'); c.set(23, 37, 'smoke'); c.set(25, 36, 'smoke');
-  // Cordões do capuz
-  for (const x of [20, 27]) {
-    c.fillRect(x, 41, 1, 4, 'red');
-    c.set(x, 45, 'mist');
-  }
-  // Dobras do tecido
-  c.line(9, 44, 12, 47, 'ink');
-  c.line(mirrorX(9), 44, mirrorX(12), 47, 'ink');
-}
-
-function drawHeadband(c) {
-  for (let y = 4; y < 20; y++) {
-    for (let x = 3; x < 45; x++) {
-      const nx = (x + 0.5 - (CX + 0.5)) / 17.5;
-      const ny = (y + 0.5 - 23) / 16;
-      const d = Math.hypot(nx, ny);
-      if (d >= 0.9 && d <= 1.04) {
-        const col = d > 1.0 ? 'coral' : d < 0.95 ? 'redDark' : 'red';
-        c.set(x, y, col);
-      }
+function loadRef() {
+  const src = PNG.sync.read(fs.readFileSync(REF));
+  let x0 = Infinity; let y0 = Infinity; let x1 = 0; let y1 = 0;
+  for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) {
+    if (src.data[(y * src.width + x) * 4 + 3] > 40) {
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
   }
+  return { src, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-function drawEarcup(c, side, ledColor) {
-  const cx = side < 0 ? 6 : mirrorX(6);
-  const cy = 23.5;
-  c.ellipse(cx, cy, 4.6, 7, (x, y, nx, ny) => {
-    const d = Math.hypot(nx, ny);
-    if (d > 0.82) return nx * side > 0.2 ? 'redDark' : (ny < -0.4 ? 'coral' : 'red');
-    if (d > 0.66) return 'ink';
-    if (d > 0.48) return 'red';
-    return 'ink';
-  });
-  // LED no centro do fone
-  c.fillRect(Math.round(cx) - 1, cy - 1, 2, 2, ledColor);
-  if (ledColor === 'coral') c.set(Math.round(cx) - 1, cy - 1, 'white');
+/**
+ * O preto da arte original é quase todo igual; para ganhar 3–4 tons de pelo
+ * em pixel art, os tons escuros são "abertos" antes de quantizar.
+ */
+function liftShadows([r, g, b]) {
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  const isRed = r > g * 1.8 && r > 90;
+  if (isRed || lum > 110) return [r, g, b];
+  const k = 1.75;
+  return [Math.min(255, r * k + 14), Math.min(255, g * k + 10), Math.min(255, b * k + 18)];
 }
 
-const EYE = [
-  'OOO......',
-  'OWWOOOO..',
-  '.OWRRRDOO',
-  '.OWRRKRWO',
-  '..OODDOO.',
-  '....OO...',
-];
-const EYE_CLOSED = [
-  '.........',
-  'OOO......',
-  '..OOOOO..',
-  '.....OOOO',
-  '.........',
-  '.........',
-];
-
-function mirrorRows(rows) { return rows.map((r) => [...r].reverse().join('')); }
-
-function drawFace(c, blink) {
-  const eye = blink ? EYE_CLOSED : EYE;
-  const legend = { O: 'ink', W: 'mist', R: 'red', D: 'redDark', K: 'ink' };
-  c.stamp(11, 18, eye, legend);
-  c.stamp(28, 18, mirrorRows(eye), legend);
-  if (!blink) { c.set(14, 20, 'white'); c.set(31, 20, 'white'); } // brilho no olho
-  // Nariz
-  c.stamp(22, 26, ['OOOO', '.OO.'], { O: 'ink' });
-  c.set(22, 26, 'smoke');
-  // Boca "w" e presinha
-  c.stamp(18, 28, [
-    'O....OO....O',
-    '.OOOO..OOOO.',
-    '...W........',
-    '...M........',
-  ], { O: 'ink', W: 'white', M: 'mist' });
-  // Bigodes
-  c.line(16, 26, 12, 25, 'fog');
-  c.line(16, 27, 12, 28, 'fog');
-  c.line(mirrorX(16), 26, mirrorX(12), 25, 'fog');
-  c.line(mirrorX(16), 27, mirrorX(12), 28, 'fog');
-}
-
-function drawMic(c) {
-  // Haste saindo do fone direito até a boca
-  c.line(39, 30, 36, 33, 'ink');
-  c.line(36, 33, 32, 34, 'ink');
-  c.stamp(28, 33, ['ORRR', 'ODDO'], { O: 'ink', R: 'red', D: 'redDark' });
-  c.set(29, 33, 'coral');
-}
-
-function frame({ blink = false, twitch = false, led = false } = {}) {
-  const c = new PixelCanvas(S, S);
-  drawHoodie(c);
-  drawEar(c, -1, twitch);
-  drawEar(c, 1, false);
-  drawHead(c);
-  drawHeadband(c);
-  drawFace(c, blink);
-  const ledColor = led ? 'coral' : 'pinkRed';
-  drawEarcup(c, -1, ledColor);
-  drawEarcup(c, 1, ledColor);
-  drawMic(c);
-  c.outline('ink');
+/** Reduz por média de área (com alfa pré-multiplicado) e quantiza na rampa. */
+function pixelize({ src, x0, y0, w, h }) {
+  const scale = h / SIZE;
+  const W = Math.ceil(w / scale);
+  const c = new PixelCanvas(W + 4, SIZE + 4);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < W; x++) {
+    let r = 0; let g = 0; let b = 0; let a = 0; let n = 0;
+    const sx0 = Math.floor(x0 + x * scale); const sx1 = Math.floor(x0 + (x + 1) * scale);
+    const sy0 = Math.floor(y0 + y * scale); const sy1 = Math.floor(y0 + (y + 1) * scale);
+    for (let sy = sy0; sy < sy1; sy++) for (let sx = sx0; sx < sx1; sx++) {
+      if (sx >= src.width || sy >= src.height) continue;
+      const o = (sy * src.width + sx) * 4;
+      const al = src.data[o + 3] / 255;
+      r += src.data[o] * al; g += src.data[o + 1] * al; b += src.data[o + 2] * al; a += al; n++;
+    }
+    if (!n || a / n < 0.5) continue;
+    c.set(x + 2, y + 2, nearest(liftShadows([r / a, g / a, b / a])));
+  }
   return c;
 }
 
-/** Versão "adesivo": contorno branco extra (como no logo do canal). */
-function sticker(c) {
-  const s = new PixelCanvas(c.w + 2, c.h + 2);
-  s.blit(c, 1, 1);
-  s.outline('white');
-  return s;
+/** Remove pixels soltos (ruído) trocando pela cor da maioria dos vizinhos. */
+function despeckle(c) {
+  const out = c.clone();
+  for (let y = 1; y < c.h - 1; y++) for (let x = 1; x < c.w - 1; x++) {
+    const me = c.get(x, y);
+    if (!me) continue;
+    const n = [c.get(x + 1, y), c.get(x - 1, y), c.get(x, y + 1), c.get(x, y - 1)];
+    if (n.every((v) => v !== me)) {
+      const count = {};
+      n.forEach((v) => { if (v) count[v] = (count[v] ?? 0) + 1; });
+      const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+      if (top && top[1] >= 3) out.px[y * c.w + x] = top[0];
+    }
+  }
+  return out;
+}
+
+/** Contorno forte: borda externa sempre ink, depois anel branco de adesivo. */
+function strongOutline(c) {
+  const ink = HEX.ink;
+  const edge = [];
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    if (!c.get(x, y)) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !c.get(x + dx, y + dy))) edge.push([x, y]);
+  }
+  edge.forEach(([x, y]) => { c.px[y * c.w + x] = ink; });
+  c.outline('white'); // anel de adesivo, como no logo do canal
+  return c;
+}
+
+// Caixas dos olhos em coordenadas da imagem de referência (1254x1254)
+const EYES_REF = [
+  { x0: 480, y0: 480, x1: 660, y1: 610 },
+  { x0: 770, y0: 560, x1: 930, y1: 660 },
+];
+
+function blinkFrame(base, ref) {
+  const scale = ref.h / SIZE;
+  const f = base.clone();
+  for (const e of EYES_REF) {
+    const bx0 = Math.round((e.x0 - ref.x0) / scale) + 2;
+    const bx1 = Math.round((e.x1 - ref.x0) / scale) + 2;
+    const by0 = Math.round((e.y0 - ref.y0) / scale) + 2;
+    const by1 = Math.round((e.y1 - ref.y0) / scale) + 2;
+    const lid = [];
+    for (let x = bx0; x <= bx1; x++) {
+      let lowest = -1;
+      for (let y = by0; y <= by1; y++) {
+        const v = f.get(x, y);
+        if (v === HEX.red || v === HEX.redDark || v === HEX.mist || v === HEX.white || v === HEX.fog || v === HEX.coral || v === HEX.bloodDark) {
+          f.px[y * f.w + x] = HEX.night;
+          lowest = y;
+        }
+      }
+      if (lowest >= 0) lid.push([x, lowest]);
+    }
+    // pálpebra fechada: linha curva escura com reflexo
+    lid.forEach(([x, y]) => { f.set(x, y, 'ink'); f.set(x, y - 1, 'ink'); f.set(x, y - 2, 'smoke'); });
+  }
+  return f;
+}
+
+/** Máscara de brilho: só os pixels vermelho-claros dos fones (lado esquerdo e direito). */
+function glowMask(base) {
+  const g = new PixelCanvas(base.w, base.h);
+  for (let y = 0; y < base.h; y++) for (let x = 0; x < base.w; x++) {
+    const v = base.get(x, y);
+    const isEarcup = (x < base.w * 0.33 || x > base.w * 0.78) && y > base.h * 0.25 && y < base.h * 0.68;
+    if (isEarcup && (v === HEX.red || v === HEX.coral)) g.set(x, y, 'coral');
+  }
+  return g;
 }
 
 export default function generate(out) {
-  const frames = [
-    frame({}), frame({ led: true }),
-    frame({ blink: true }), frame({ blink: true, led: true }),
-    frame({ twitch: true }), frame({ twitch: true, led: true }),
-  ];
-  sheet(frames).save(`${out}/mascot/mascot.png`);
-  sheet(frames.map(sticker)).save(`${out}/mascot/mascot-sticker.png`);
-  frames[0].save(`${out}/mascot/favicon.png`);
-  frames[0].scaled(8).save(`${out}/mascot/preview-x8.png`);
-  return ['mascot/mascot.png (48x48 x6)', 'mascot/mascot-sticker.png (50x50 x6)'];
+  const ref = loadRef();
+  const base = strongOutline(despeckle(pixelize(ref)));
+  const blink = blinkFrame(base, ref);
+  sheet([base, blink]).save(`${out}/mascot/mascot.png`);
+  glowMask(base).save(`${out}/mascot/mascot-glow.png`);
+  // favicon 32x32: reduz o busto pegando o pixel central de cada bloco
+  const fav = new PixelCanvas(32, 32);
+  const k = base.h / 32;
+  const off = Math.floor((base.w - base.h) / 2);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const v = base.get(Math.floor(off + x * k + k / 2), Math.floor(y * k + k / 2));
+    if (v) fav.set(x, y, v);
+  }
+  fav.save(`${out}/mascot/favicon.png`);
+  base.scaled(4).save(`${out}/mascot/preview-x4.png`);
+  return [`mascot/mascot.png (${base.w}x${base.h} x2)`, 'mascot/mascot-glow.png', 'mascot/favicon.png'];
 }
