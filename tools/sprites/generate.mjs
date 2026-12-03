@@ -1,0 +1,18 @@
+// Gera todos os sprites do Ximindi: `npm run sprites`
+// Cada gerador exporta default (outDir) => string[] com o que foi salvo.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import mascot from './mascot.mjs';
+import logo from './logo.mjs';
+import tiles from './tiles.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const out = path.join(root, 'public/assets/sprites');
+
+const generators = { mascot, logo, tiles };
+const only = process.argv[2];
+for (const [name, gen] of Object.entries(generators)) {
+  if (only && only !== name) continue;
+  const files = await gen(out);
+  console.log(`✔ ${name}: ${files.join(', ')}`);
+}
