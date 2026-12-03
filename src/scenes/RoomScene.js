@@ -8,6 +8,8 @@ import { getTheme, getFurniture } from '../themes/registry.js';
 import { installSimpleNight } from '../lighting/simpleNight.js';
 import { installAvatars } from '../avatars/index.js';
 import startRoom from '../rooms/startRoom.js';
+import { ChatController } from '../chat/ChatController.js';
+import { ChatScene, CHAT_SCENE } from '../chat/ChatScene.js';
 
 /** Camadas de profundidade fixas (o resto usa depthFor). */
 export const DEPTH = {
@@ -49,6 +51,11 @@ export class RoomScene extends Phaser.Scene {
     // Avatares: o dono (humano ou gato exclusivo) e a namorada. scene.walker = o controlado.
     const spawn = this.roomDef.spawn ?? { gx: 0, gy: 0 };
     installAvatars(this, spawn);
+    // Chat com balões + ações/emotes (passam pela conexão da sala; hoje local).
+    this.chat = new ChatController(this, this.avatars);
+    if (!this.scene.get(CHAT_SCENE)) this.scene.add(CHAT_SCENE, ChatScene, false);
+    this.scene.launch(CHAT_SCENE, { room: this });
+    this.events.once('shutdown', () => this.scene.stop(CHAT_SCENE));
     this.events.on(EVENTS.TILE_CLICK, (t) => {
       if (!this.walker) return;
       const path = findPath((x, y) => this.room.isWalkable(x, y), this.walker.currentTile, t);

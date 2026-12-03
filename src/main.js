@@ -16,6 +16,8 @@ const game = new Phaser.Game({
   backgroundColor: P.ink,
   pixelArt: true,
   roundPixels: true,
+  // <input> do chat por cima do canvas (escala junto com o jogo)
+  dom: { createContainer: true },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, LoadingScene, RoomScene, UIScene],
 });

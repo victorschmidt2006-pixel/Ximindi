@@ -46,6 +46,26 @@ export class Avatar extends Actor {
     this.applyFrame(this.frameName());
   }
 
+  /**
+   * Dançar (provisório): reaproveita os quadros de acenar e parado, virando
+   * de lado a cada batida e dando pulinhos. Quando a arte final tiver
+   * quadros de dança próprios, basta criar a animação 'dance' no avatars.json.
+   */
+  dance() { if (this.state !== 'walk') this.setState('dance'); }
+
+  frameName() {
+    if (this.state !== 'dance' || this.meta.anims.dance) return super.frameName();
+    const beat = Math.floor(this.animTime / 260);
+    this.row = Math.floor(beat / 2) % 2 ? 1 : 0; // alterna SE / SW
+    return ['wave0', 'idle0', 'wave1', 'idle0'][beat % 4];
+  }
+
+  tick() {
+    const hop = this.state === 'dance' && !this.meta.anims.dance
+      ? Math.abs(Math.sin((this.animTime / 260) * Math.PI)) * 5 * this.sc : 0;
+    this.root.y = this.y - hop;
+  }
+
   applyFrame(name) {
     const i = this.frameIndex(name);
     for (const s of Object.values(this.sprites)) s.setFrame(i);

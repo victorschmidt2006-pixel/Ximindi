@@ -2,14 +2,18 @@ import { addPanel } from '../assets.js';
 import Phaser from 'phaser';
 import { P, HEX } from '../art/palette.js';
 import { GAME } from '../config.js';
-import { OwnerCat } from './OwnerCat.js';
 import { canUseSkin, OWNER } from './owner.js';
+import { ACTIONS, canDo } from './actions.js';
 
 export const AVATAR_HUD = 'AvatarHud';
 
 /**
- * Painel dos avatares (canto de baixo à esquerda): quem você controla,
- * skin do dono (humano/gato) e as ações. Também tem atalhos de teclado.
+ * Painel dos avatares (canto de baixo à esquerda), em 3 linhas:
+ *   1. quem você controla + skin do dono (humano/gato)
+ *   2. ações (lista central em actions.js; as do gato ficam em vermelho)
+ *   3. cores da roupa e do cabelo (só avatar humano)
+ * Cada botão tem atalho de teclado. As ações passam pelo chat/conexão
+ * (scene.chat.doAction), igual vai ser no multiplayer.
  */
 export class AvatarHud extends Phaser.Scene {
   constructor() { super(AVATAR_HUD); }
@@ -17,61 +21,60 @@ export class AvatarHud extends Phaser.Scene {
   init(data) { this.roomScene = data.room; }
 
   create() {
-    this.ui = this.add.container(12, this.scale.height - 34);
+    this.ui = this.add.container(12, this.scale.height - 12);
     const ctl = () => this.roomScene.avatars;
-    const act = (fn) => () => { const a = ctl()?.current(); if (a) fn(a, ctl()); this.refresh(); };
-    this.actions = {
-      switch: { label: () => `controlando: ${ctl().controlled === 'owner' ? OWNER.name : 'Duda'}`, key: 'TAB', run: act((_, c) => c.switchControlled()) },
-      skin: { label: () => `skin: ${ctl().ownerSkin === 'cat' ? 'gato (dono)' : 'humano'}`, key: 'K', run: act((_, c) => c.toggleOwnerSkin()), show: () => ctl().controlled === 'owner' && canUseSkin(OWNER.skin) },
-      wave: { label: () => 'acenar', key: 'W', run: act((a) => a.wave()) },
-      sit: { label: () => 'sentar', key: 'S', run: act((a) => (a.state === 'sit' ? a.setState('idle') : a.sit())) },
-      play: { label: () => 'jogar', key: 'J', run: act((a) => (a.state === 'play' ? a.setState('idle') : a.play())) },
-      dance: { label: () => 'dançar', key: 'D', run: act((a) => a.dance()), cat: true },
-      lie: { label: () => 'deitar', key: 'L', run: act((a) => (a.state === 'lie' ? a.setState('idle') : a.lie())), cat: true },
-      stretch: { label: () => 'espreguiçar', key: 'E', run: act((a) => a.stretch()), cat: true },
-      top: { label: () => 'cor da roupa', key: 'C', run: act((_, c) => c.cycleColor('top')), human: true },
-      hair: { label: () => 'cor do cabelo', key: 'H', run: act((_, c) => c.cycleColor('hair')), human: true },
-    };
-    for (const [id, a] of Object.entries(this.actions)) {
-      this.input.keyboard.on(`keydown-${a.key}`, (ev) => { ev.preventDefault?.(); if (this.visibleIds().includes(id)) a.run(); });
+    const cur = () => ctl()?.current();
+    const ctlRun = (fn) => () => { if (ctl()) fn(ctl()); this.refresh(); };
+
+    this.buttons = [
+      { row: 0, id: 'switch', label: () => `controlando: ${ctl().controlled === 'owner' ? OWNER.name : 'Duda'}`, key: 'TAB', run: ctlRun((c) => c.switchControlled()) },
+      { row: 0, id: 'skin', cat: true, label: () => `skin: ${ctl().ownerSkin === 'cat' ? 'gato (dono)' : 'humano'}`, key: 'K', run: ctlRun((c) => c.toggleOwnerSkin()), show: () => ctl().controlled === 'owner' && canUseSkin(OWNER.skin) },
+      ...ACTIONS.map((a) => ({
+        row: 1, id: a.id, cat: a.who === 'cat', key: a.key,
+        label: () => (a.toggle && cur()?.state === a.id ? `parar de ${a.label}` : a.label),
+        show: () => canDo(a, cur()),
+        run: () => { this.roomScene.chat?.doAction(a.id); this.time.delayedCall(30, () => this.refresh()); },
+      })),
+      { row: 2, id: 'top', label: () => 'cor da roupa', key: 'C', run: ctlRun((c) => c.cycleColor('top')), show: () => !cur()?.isOwnerSkin },
+      { row: 2, id: 'hair', label: () => 'cor do cabelo', key: 'H', run: ctlRun((c) => c.cycleColor('hair')), show: () => !cur()?.isOwnerSkin },
+    ];
+    for (const b of this.buttons) {
+      this.input.keyboard.on(`keydown-${b.key}`, (ev) => { ev.preventDefault?.(); if (!b.show || b.show()) b.run(); });
     }
     this.input.keyboard.addCapture('TAB');
     this.roomScene.events.on('avatar-changed', () => this.refresh());
+    // ações podem acabar sozinhas (acenar, espreguiçar): atualiza os rótulos
+    this.time.addEvent({ delay: 400, loop: true, callback: () => this.refreshIfChanged() });
     this.refresh();
   }
 
-  visibleIds() {
-    const a = this.roomScene.avatars?.current();
-    const isCat = a instanceof OwnerCat;
-    return Object.entries(this.actions)
-      .filter(([, d]) => (d.show ? d.show() : true) && (!d.cat || isCat) && (!d.human || !isCat))
-      .map(([id]) => id);
+  refreshIfChanged() {
+    const s = this.roomScene.avatars?.current()?.state;
+    if (s !== this.lastState) this.refresh();
   }
 
   refresh() {
+    this.lastState = this.roomScene.avatars?.current()?.state;
     this.ui.removeAll(true);
-    const ids = this.visibleIds();
-    const rows = [ids.filter((i) => i === 'switch' || i === 'skin'), ids.filter((i) => i !== 'switch' && i !== 'skin')];
+    const visible = this.buttons.filter((b) => !b.show || b.show());
     let y = 0;
-    for (const row of rows.reverse()) {
+    for (const r of [2, 1, 0]) {
+      const row = visible.filter((b) => b.row === r);
       if (!row.length) continue;
-      let x = 0;
       y -= 30;
-      for (const id of row) {
-        const d = this.actions[id];
-        const txt = this.add.text(0, 0, `${d.label()} [${d.key === 'TAB' ? 'Tab' : d.key}]`, {
+      let x = 0;
+      for (const b of row) {
+        const txt = this.add.text(0, 0, `${b.label()} [${b.key === 'TAB' ? 'Tab' : b.key}]`, {
           fontFamily: GAME.font, fontSize: '12px', color: HEX.white, fontStyle: 'bold',
         }).setOrigin(0, 0.5);
         const w = txt.width + 16;
-        const isCatBtn = d.cat || id === 'skin';
-        // painel vermelho para ações do gato, painel padrão tingido de cinza para as outras
         const box = addPanel(this, x, y + 12, w, 24).setOrigin(0, 0.5).setAlpha(0.92);
-        if (!isCatBtn) box.setTint(P.fog);
+        if (!b.cat) box.setTint(P.fog);
         txt.setPosition(x + 8, y + 12);
         box.setInteractive({ useHandCursor: true })
           .on('pointerover', () => box.setTexture('ui_panel_hover'))
           .on('pointerout', () => box.setTexture('ui_panel'))
-          .on('pointerdown', (_p, _x, _y, ev) => { ev?.stopPropagation?.(); d.run(); });
+          .on('pointerdown', (_p, _x, _y, ev) => { ev?.stopPropagation?.(); b.run(); });
         this.ui.add([box, txt]);
         x += w + 6;
       }

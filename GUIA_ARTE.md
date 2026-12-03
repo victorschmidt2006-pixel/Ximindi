@@ -180,12 +180,21 @@ Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/them
 | carregamento/estrela.png | 2 x 1 (quadro 1 x 1) | 2 | Estrelinha: 0 branca, 1 rosa (exibida 4x) |
 | carregamento/barra-moldura.png | 428 x 22 | 1 | Moldura da barra de progresso |
 | carregamento/barra-cheia.png | 420 x 14 | 1 | Barra cheia (o jogo mostra só a parte já carregada) |
+| chat/balao.png | 24 x 24 | 1 | Balão de fala comum (nine-slice: bordas de 6 px não esticam). Texto escuro por cima |
+| chat/balao-dono.png | 24 x 24 | 1 | Balão de fala do gato do dono (nine-slice). Texto claro por cima |
+| chat/balao-grito.png | 24 x 24 | 1 | Balão do /gritar (nine-slice). Texto escuro em negrito |
+| chat/ponta.png | 12 x 8 | 1 | Ponta do balão comum, apontando para baixo. A linha de cima encosta na borda de baixo do balão |
+| chat/ponta-dono.png | 12 x 8 | 1 | Ponta do balão do dono |
+| chat/ponta-grito.png | 12 x 8 | 1 | Ponta do balão do grito |
+| emotes/emotes.png | 128 x 16 (quadro 16 x 16) | 8 | Emotes que sobem da cabeça (exibidos 2x; 1.5x nos botões). Ordem: 0 coração, 1 risada, 2 sono (zzz), 3 raiva, 4 nota musical, 5 exclamação, 6 interrogação, 7 estrela |
 
 ---
 
 ## O que continua no código (não é sprite)
 
 - **Textos** (nomes, botões, "carregando…"): fonte do sistema.
+- **Campo de digitar do chat:** é um `<input>` transparente por cima do `ui/painel.png`; só o texto vem do navegador.
+- **Dança do avatar comum:** ainda não tem quadros próprios; reaproveita `wave0`, `idle0` e `wave1`, vira de lado e dá pulinhos. Quando a arte final tiver dança, crie colunas novas e a animação `dance` no `avatars.json`.
 - **Efeitos de luz:** iluminação dinâmica, escurecer à noite, cor da luz das telas e do gabinete, brilho aditivo.
 - **Lógica** do minijogo, relógio e animações: só posicionam e trocam quadros dos PNGs acima.
 - **Paredes de reserva** da RoomScene: só aparecem num tema que ainda não tenha PNGs de parede.
