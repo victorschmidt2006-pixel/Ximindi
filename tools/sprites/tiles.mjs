@@ -1,10 +1,10 @@
 // Tiles base (fallback) usados quando um tema não traz os seus.
-// Piso: losango 64x32 (TILE_W x TILE_H), com borda clara em cima e escura embaixo.
+// Piso: losango 128x64 (TILE_W x TILE_H), com borda clara em cima e escura embaixo.
 // Os temas desenham seus próprios pisos/paredes em sprites/room/<tema>/.
 import { PixelCanvas } from './lib/PixelCanvas.mjs';
 
 export function diamond({ fill, light, dark, pattern }) {
-  const W = 64; const H = 32;
+  const W = 128; const H = 64;
   const c = new PixelCanvas(W, H);
   for (let y = 0; y < H; y++) {
     // largura da linha do losango 2:1
@@ -27,11 +27,11 @@ export function diamond({ fill, light, dark, pattern }) {
 
 export default function generate(out) {
   diamond({ fill: 'fog', light: 'mist', dark: 'dusk' }).save(`${out}/room/default/floor.png`);
-  const hover = new PixelCanvas(64, 32);
+  const hover = new PixelCanvas(128, 64);
   // Contorno de seleção (só as bordas do losango)
-  for (let y = 0; y < 32; y++) {
-    const half = y < 16 ? (y + 1) * 2 : (32 - y) * 2;
-    for (const x of [32 - half, 32 - half + 1, 32 + half - 1, 32 + half - 2]) hover.set(x, y, 'white');
+  for (let y = 0; y < 64; y++) {
+    const half = y < 32 ? (y + 1) * 2 : (64 - y) * 2;
+    for (const x of [64 - half, 64 - half + 1, 64 + half - 1, 64 + half - 2]) hover.set(x, y, 'white');
   }
   hover.save(`${out}/room/default/tile-hover.png`);
   return ['room/default/floor.png', 'room/default/tile-hover.png'];

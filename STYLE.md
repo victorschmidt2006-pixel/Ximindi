@@ -43,10 +43,10 @@ A lista completa de nomes está em `src/art/palette.js`.
 
 ## 3. Grade isométrica
 
-- Projeção **2:1**. Tile = **64 x 32 px** (`TILE_W`, `TILE_H` em `src/iso/IsoMath.js`).
+- Projeção **2:1**. Tile = **128 x 64 px** (`TILE_W`, `TILE_H` em `src/iso/IsoMath.js`).
 - `gx` cresce para baixo-direita, `gy` para baixo-esquerda. `gridToScreen(gx, gy)` dá o **centro** do losango.
-- Degrau de altura (`z`) = 16 px.
-- Paredes: ~120 px de altura (quase 4 tiles), sempre nas bordas de trás do quarto (`gy = 0` à direita, `gx = 0` à esquerda).
+- Degrau de altura (`z`) = 32 px.
+- Paredes: ~240 px de altura (quase 4 tiles), com espessura visível no topo e piso de 28 px de espessura (corte de maquete), sempre nas bordas de trás do quarto (`gy = 0` à direita, `gx = 0` à esquerda).
 - **Profundidade:** `depthFor(gx, gy, camada) = (gx + gy) * 100 + camada`. Camadas: 0 piso, 10 sombra, 50 avatar/móvel, 90 efeitos.
 - Linhas isométricas em pixel art: degraus de **2 px na horizontal para 1 px na vertical**, sem "dentes" irregulares.
 
@@ -57,7 +57,7 @@ Personagens principais: **o dono e a namorada** (referência: `docs/referencias/
 - **Ele:** cabelo castanho cacheado, barba curta, camiseta bege, corrente dourada, calça preta larga, tênis branco.
 - **Ela:** cabelo preto longo e liso, cropped verde-oliva, calça preta larga, tênis branco.
 
-**Proporções (chibi)** — frame de **40 x 64 px**, âncora nos pés (centro-base):
+**Proporções (chibi)** — frame de **80 x 128 px**, âncora nos pés (centro-base):
 
 | Parte | Altura aproximada |
 |---|---|
