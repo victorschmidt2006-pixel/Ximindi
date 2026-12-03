@@ -1,19 +1,57 @@
-// Tema Moderno (Fase 1): quarto do Ximindi com piso de tacos, parede de destaque,
-// janela com vista (dia/noite), porta, quadro Ximindi TV, móveis modernos e o PC gamer.
-// A arte é gerada por tools/sprites/modern (PNGs + manifest.json).
+// Tema Moderno (Fase 1, v2 em 128x64): quarto em corte de maquete com piso de tacos,
+// paredes com lambri, janela com a cidade (dia/noite) e cortinas, mural de cortiça,
+// quadros, prateleiras cheias de objetos e o PC gamer. Arte gerada por tools/sprites/modern.
+import Phaser from 'phaser';
 import { furniture, furnitureAssets } from './furniture.js';
 import { getLighting } from '../../lighting/LightingSystem.js';
 import manifest from './manifest.json';
 
 const R = manifest.room;
 const WALL_DEPTH = -200000; // mesma camada das paredes na RoomScene
+const FLOOR_DEPTH = -100000;
+const k = (id) => `modern_${id.replace(/-/g, '_')}`;
 
-/** Coloca uma decoração de parede alinhada à célula (gx, gy) do lado indicado. */
-function wallDecor(scene, room, side, gx, gy, key, cfg, frame) {
+/** Põe uma peça da casca/decoração no vértice de cima do tile (gx, gy). */
+function put(scene, room, id, gx, gy, depth, frame) {
   const c = room.toScreen(gx, gy);
-  const img = scene.add.image(c.x + cfg.offset.x, c.y + cfg.offset.y, key, frame);
-  img.setOrigin(cfg.origin.x, cfg.origin.y).setDepth(WALL_DEPTH + 500 + gx + gy);
-  return img;
+  const cfg = R[id];
+  return scene.add
+    .image(c.x, c.y - 32, k(id), frame)
+    .setOrigin(cfg.origin.x, cfg.origin.y)
+    .setDepth(depth);
+}
+
+/** Desenha os dígitos do relógio digital (hora real do jogador) numa textura inclinada. */
+function makeClock(scene, room, gx) {
+  const area = R['shelf-tv'].clock;
+  if (!area) return;
+  const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
+  const tex = scene.textures.createCanvas('modern_clock_digits', area.w, area.h + Math.ceil(area.w / 2) + 1);
+  const ctx = tex.getContext();
+  const c = room.toScreen(gx, 0);
+  const img = scene.add.image(c.x + area.x, c.y - 32 + area.y, tex.key).setOrigin(0, 0).setDepth(WALL_DEPTH + 900);
+  img.setData('emissive', true);
+  const draw = () => {
+    const d = new Date();
+    const str = `${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    ctx.clearRect(0, 0, tex.width, tex.height);
+    const plot = (x, y, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y + Math.floor(x / 2), 1, 1);
+    };
+    [...str].forEach((ch, i) => {
+      const g = DIG[+ch];
+      const ox = 1 + i * 4 + (i > 1 ? 2 : 0);
+      for (let n = 0; n < 15; n++) if (g[n] === '1') plot(ox + (n % 3), 2 + Math.floor(n / 3), '#f04f78');
+    });
+    if (d.getSeconds() % 2 === 0) {
+      plot(9, 3, '#f04f78');
+      plot(9, 5, '#f04f78');
+    }
+    tex.refresh();
+  };
+  draw();
+  scene.time.addEvent({ delay: 1000, loop: true, callback: draw });
 }
 
 export default {
@@ -21,91 +59,69 @@ export default {
   name: 'Moderno',
   customLighting: true,
   assets: [
-    { type: 'image', key: 'modern_floor', url: R.floor.url },
-    { type: 'image', key: 'modern_wall_left', url: R['wall-left'].url },
-    { type: 'image', key: 'modern_wall_right', url: R['wall-right'].url },
-    { type: 'image', key: 'modern_wall_left_led', url: R['wall-left'].led },
-    { type: 'image', key: 'modern_wall_right_led', url: R['wall-right'].led },
-    {
-      type: 'spritesheet',
-      key: 'modern_window',
-      url: R.window.url,
-      frameConfig: { frameWidth: R.window.frameWidth, frameHeight: R.window.frameHeight },
-    },
-    { type: 'image', key: 'modern_poster', url: R.poster.url },
-    { type: 'image', key: 'modern_door', url: R.door.url },
-    ...['shelf-left', 'shelf-right', 'socket-left', 'socket-right'].map((id) => ({
-      type: 'image',
-      key: `modern_${id.replace(/-/g, '_')}`,
-      url: R[id].url,
-    })),
-    ...Object.entries(manifest.lighting).map(([k, url]) => ({
-      type: 'image',
-      key: `modern_${k.replace(/-/g, '_')}`,
-      url,
-    })),
+    ...Object.entries(R).map(([id, cfg]) =>
+      cfg.frameWidth
+        ? { type: 'spritesheet', key: k(id), url: cfg.url, frameConfig: { frameWidth: cfg.frameWidth, frameHeight: cfg.frameHeight } }
+        : { type: 'image', key: k(id), url: cfg.url },
+    ),
+    ...Object.entries(manifest.lighting).map(([id, url]) => ({ type: 'image', key: k(id), url })),
     ...furnitureAssets,
   ],
   floor: { texture: 'modern_floor' },
-  wall: {
-    height: R['wall-right'].height,
-    right: { texture: 'modern_wall_right', origin: R['wall-right'].origin, offset: R['wall-right'].offset },
-    left: { texture: 'modern_wall_left', origin: R['wall-left'].origin, offset: R['wall-left'].offset },
-  },
+  wall: { height: manifest.wallHeight },
   furniture,
 
-  /** Decoração das paredes + sistema de luz, depois que piso e móveis existem. */
+  /** Casca do quarto como maquete cortada: paredes com espessura, pontas e borda do piso. */
+  createRoomDecor(scene, room) {
+    const W = room.widthX;
+    const D = room.depthY;
+    for (let gx = 0; gx < W; gx++) if (room.hasFloor(gx, 0)) put(scene, room, gx === 0 ? 'wall-right-corner' : 'wall-right', gx, 0, WALL_DEPTH + gx);
+    for (let gy = 0; gy < D; gy++) if (room.hasFloor(0, gy)) put(scene, room, 'wall-left', 0, gy, WALL_DEPTH + gy);
+    put(scene, room, 'wall-end-right', W - 1, 0, WALL_DEPTH + 300);
+    put(scene, room, 'wall-end-left', 0, D - 1, WALL_DEPTH + 300);
+    for (let gx = 0; gx < W; gx++) put(scene, room, gx === 0 ? 'slab-left-wall' : 'slab-left', gx, D - 1, FLOOR_DEPTH - 10);
+    for (let gy = 0; gy < D; gy++) put(scene, room, gy === 0 ? 'slab-right-wall' : 'slab-right', W - 1, gy, FLOOR_DEPTH - 10);
+  },
+
+  /** Decoração das paredes + luzes, depois que piso e móveis existem. */
   onRoomReady(scene, room) {
     const lighting = getLighting(scene);
     const deco = room.def.decor ?? {};
+    const D1 = WALL_DEPTH + 500;
 
-    // janela (2 células) na parede da direita: quadro 0 dia, 1 noite
-    const win = deco.window ?? { gx: 2 };
-    const winImg = wallDecor(scene, room, 'right', win.gx, 0, 'modern_window', R.window, 0);
-    winImg.setData('emissive', true); // a vista é luz de fora; não escurece com o quarto
-    // luz que entra pela janela (fria à noite = luar, suave)
-    const wc = room.toScreen(win.gx + 0.5, 1);
-    const moon = lighting.addLight({ x: wc.x, y: wc.y, radius: 170, color: 0x8fd3ff, intensity: 0.7, z: 0.4 });
+    // janela: vista (emissiva) + moldura, peitoril, vasinho e cortinas (recebem luz)
+    const win = deco.window ?? { gx: 1 };
+    const view = put(scene, room, 'window-view', win.gx, 0, D1, 0).setData('emissive', true);
+    put(scene, room, 'window-frame', win.gx, 0, D1 + 1);
 
-    // porta
-    if (room.door) wallDecor(scene, room, 'left', room.door.gx, room.door.gy, 'modern_door', R.door);
-    // quadro Ximindi TV
-    const poster = deco.poster ?? { gy: 6 };
-    wallDecor(scene, room, 'left', 0, poster.gy, 'modern_poster', R.poster);
+    for (const d of deco.wall ?? []) put(scene, room, d.id, d.gx ?? 0, d.gy ?? 0, D1 + 2);
+    if (deco.clock) makeClock(scene, room, deco.clock.gx);
 
-    // prateleiras com objetos e tomadas (posições configuráveis em room.def.decor)
-    const shelves = deco.shelves ?? [
-      { id: 'shelf-left', gx: 0, gy: 0 },
-      { id: 'shelf-right', gx: 5, gy: 0 },
-    ];
-    const sockets = deco.sockets ?? [
-      { side: 'right', gx: 7, gy: 0 },
-      { side: 'left', gx: 0, gy: 4 },
-    ];
-    for (const sh of shelves) {
-      const cfg = R[sh.id];
-      wallDecor(scene, room, cfg.side, sh.gx, sh.gy, `modern_${sh.id.replace(/-/g, '_')}`, cfg);
-    }
-    for (const so of sockets) {
-      const id = `socket-${so.side}`;
-      wallDecor(scene, room, so.side, so.gx, so.gy, `modern_${id.replace(/-/g, '_')}`, R[id]);
-    }
+    // luz natural de dia: feixe de sol no chão + luz quente vinda da janela
+    const beam = put(scene, room, 'sunbeam', win.gx, 0, FLOOR_DEPTH + 500);
+    beam.setBlendMode(Phaser.BlendModes.ADD).setData('emissive', true);
+    const wc = room.toScreen(win.gx + 1, 1);
+    const sun = lighting.addLight({ x: wc.x, y: wc.y - 60, radius: 520, color: 0xfbb954, intensity: 0.9, z: 0.5, nightOnly: false, dayOnly: true });
+    // à noite: luz fria/rosada da cidade entrando pela janela
+    const city = lighting.addLight({ x: wc.x, y: wc.y - 40, radius: 330, color: 0xa884f3, intensity: 0.9, z: 0.45 });
 
-    // luz embutida (fita de LED na sanca das duas paredes): acende à noite
-    const strips = [];
-    for (let gx = 0; gx < room.widthX; gx++)
-      if (room.hasFloor(gx, 0)) strips.push(wallDecor(scene, room, 'right', gx, 0, 'modern_wall_right_led', R['wall-right']));
-    for (let gy = 0; gy < room.depthY; gy++)
-      if (room.hasFloor(0, gy)) strips.push(wallDecor(scene, room, 'left', 0, gy, 'modern_wall_left_led', R['wall-left']));
-    strips.forEach((s) => s.setData('emissive', true).setTint(0xf79617));
+    // cantos mais escuros (vinheta), mais forte à noite
+    const vig = scene.add
+      .image(scene.scale.width / 2, scene.scale.height / 2, 'modern_vignette')
+      .setScale(scene.scale.width / 320, scene.scale.height / 180)
+      .setScrollFactor(0)
+      .setDepth(2e6)
+      .setData('emissive', true);
 
     const onChange = (t) => {
-      winImg.setFrame(t > 0.5 ? 1 : 0);
-      // vista mais escura no meio da transição (entardecer)
-      const k = 1 - Math.sin(t * Math.PI) * 0.35;
-      winImg.setTint(((255 * k) << 16) | ((255 * k) << 8) | (255 * (0.9 + 0.1 * k)));
-      strips.forEach((s) => s.setAlpha(0.1 + t * 0.6));
-      moon.setOn(t > 0.5);
+      view.setFrame(t > 0.5 ? 1 : 0);
+      const dusk = 1 - Math.sin(t * Math.PI) * 0.4; // entardecer escurece a vista no meio
+      const g = Math.round(255 * dusk);
+      view.setTint((255 << 16) | (g << 8) | Math.round(255 * (0.85 + 0.15 * dusk)));
+      beam.setAlpha(0.32 * (1 - t));
+      vig.setAlpha(0.35 + 0.65 * t);
+      city.setOn(t > 0.3);
+      void sun;
     };
     scene.events.on('lighting-change', onChange);
     onChange(lighting.t);

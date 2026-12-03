@@ -6,6 +6,7 @@ const TONES = {
   warm: [C.cream, C.yellow, C.amber],
   cool: [C.white, C.sky, C.blue2],
   white: [C.white, C.white, C.grey4],
+  pink: ['#eaaded', '#ed8099', '#cf657f'],
 };
 
 /** Losango achatado 2:1 (como o piso) com 4 faixas de intensidade. */

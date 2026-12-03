@@ -18,8 +18,8 @@ export const LIGHTING_EVENTS = {
 
 // Cores de luz ambiente. São "cores de luz", não de pixel; escolhidas a partir
 // de tons da paleta (branco de dia, azul-noite #323353 clareado à noite).
-const DAY_AMBIENT = 0xffffff;
-const NIGHT_AMBIENT = 0x3a3d63;
+const DAY_AMBIENT = 0xf2e8f0;
+const NIGHT_AMBIENT = 0x3b2f55;
 
 function lerpColor(a, b, t) {
   const ar = (a >> 16) & 255,
@@ -107,6 +107,7 @@ export class LightingSystem {
       base: opts.intensity ?? 1,
       boost: 1,
       nightOnly: opts.nightOnly ?? true,
+      dayOnly: opts.dayOnly ?? false,
       light: null,
     };
     if (this.enabled) {
@@ -160,12 +161,12 @@ export class LightingSystem {
    * Brilho aditivo (mancha de luz em pixel art) desenhado por cima,
    * mais forte à noite. Devolve a Image (use .setData('on', false) para apagar).
    */
-  addGlow(x, y, key, { scale = 2, depth = 100000, alpha = 0.55, dayAlpha = 0, nightOnly = true } = {}) {
+  addGlow(x, y, key, { scale = 2, depth = 100000, alpha = 0.55, dayAlpha = 0, nightOnly = true, dayOnly = false } = {}) {
     const img = this.scene.add.image(x, y, key).setScale(scale).setDepth(depth);
     img.setBlendMode(Phaser.BlendModes.ADD);
     img.setData('emissive', true);
     img.setData('on', true);
-    const g = { img, alpha, dayAlpha, nightOnly };
+    const g = { img, alpha, dayAlpha, nightOnly, dayOnly };
     this.glows.push(g);
     this._refreshGlow(g);
     return img;
@@ -173,13 +174,15 @@ export class LightingSystem {
 
   _refreshLight(entry) {
     if (!entry.light) return;
-    const k = entry.nightOnly ? 0.15 + 0.85 * this.t : 1;
+    let k = entry.nightOnly ? 0.15 + 0.85 * this.t : 1;
+    if (entry.dayOnly) k = 1 - this.t;
     entry.light.setIntensity(entry.on ? entry.base * entry.boost * k : 0);
   }
 
   _refreshGlow(g) {
     const on = g.img.getData('on') !== false;
-    const k = g.nightOnly ? g.dayAlpha + (g.alpha - g.dayAlpha) * this.t : g.alpha;
+    let k = g.nightOnly ? g.dayAlpha + (g.alpha - g.dayAlpha) * this.t : g.alpha;
+    if (g.dayOnly) k = g.alpha * (1 - this.t);
     g.img.setAlpha(on ? k : 0);
   }
 

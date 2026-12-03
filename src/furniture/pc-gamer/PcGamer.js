@@ -60,7 +60,8 @@ export class PcGamer {
 
     // --- Tela: buffer do minijogo + textura inclinada (face isométrica)
     const s = meta.screen;
-    this.game = new ShipGame(s.w, s.h);
+    // minijogo em pixels de 2x2 (visual "poucos pixels" mesmo na tela grande)
+    this.game = new ShipGame(Math.floor(s.w / 2), Math.floor(s.h / 2));
     const th = s.h + Math.ceil(s.w / 2) + 1;
     this.scrTex = scene.textures.createCanvas(`pc-screen-${this.id}`, s.w, th);
     this.scrCtx = this.scrTex.getContext();
@@ -79,7 +80,7 @@ export class PcGamer {
     this.screenLight = lighting.addLight({
       x: lp.x,
       y: lp.y + 10,
-      radius: 190,
+      radius: 360,
       color: 0x4d9be6,
       intensity: 1.6,
       z: 0.45,
@@ -87,10 +88,10 @@ export class PcGamer {
     });
     const gx = sprite.x + s.x + s.w / 2;
     const gy = sprite.y + s.y + s.h / 2 + s.w / 4;
-    this.screenGlow = lighting.addGlow(gx, gy, 'modern_glow_cool', { scale: 0.9, depth: baseDepth + 2, alpha: 0.28 });
+    this.screenGlow = lighting.addGlow(gx, gy, 'modern_glow_cool', { scale: 1.1, depth: baseDepth + 2, alpha: 0.26 });
     this.screenGlow.setData('on', false);
     const cl = { x: sprite.x + meta.caseLight.x, y: sprite.y + meta.caseLight.y };
-    this.caseLight = lighting.addLight({ x: cl.x, y: cl.y, radius: 80, color: 0xe83b3b, intensity: 1.2, z: 0.3, on: false });
+    this.caseLight = lighting.addLight({ x: cl.x, y: cl.y, radius: 150, color: 0xe83b3b, intensity: 1.2, z: 0.3, on: false });
     lighting.refreshGlows();
 
     // --- Clique liga/desliga
@@ -162,28 +163,37 @@ export class PcGamer {
     const d = this.scrData.data;
     const W = this.scrData.width;
     d.fill(0);
+    const gw = this.game.w;
+    const gh = this.game.h;
     const plot = (x, y, hex) => {
-      if (x < 0 || y < 0 || x >= s.w || y >= s.h) return;
-      const yy = y + Math.floor(x / 2); // inclinação isométrica
-      const i = (yy * W + x) * 4;
-      d[i] = parseInt(hex.slice(1, 3), 16);
-      d[i + 1] = parseInt(hex.slice(3, 5), 16);
-      d[i + 2] = parseInt(hex.slice(5, 7), 16);
-      d[i + 3] = 255;
+      if (x < 0 || y < 0 || x >= gw || y >= gh) return;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      for (let j = 0; j < 2; j++)
+        for (let i2 = 0; i2 < 2; i2++) {
+          const X = x * 2 + i2;
+          const Y = y * 2 + j;
+          const i = ((Y + Math.floor(X / 2)) * W + X) * 4; // inclinação isométrica
+          d[i] = r;
+          d[i + 1] = g;
+          d[i + 2] = b;
+          d[i + 3] = 255;
+        }
     };
 
     if (this.booting > 0) {
       // tela de boot: fundo escuro e barra vermelha de carregamento com o "X" da marca
       this.booting--;
-      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) plot(x, y, '#2e222f');
-      const cx = Math.floor(s.w / 2);
-      const cy = Math.floor(s.h / 2) - 3;
+      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) plot(x, y, '#2e222f');
+      const cx = Math.floor(gw / 2);
+      const cy = Math.floor(gh / 2) - 3;
       for (let i = -3; i <= 3; i++) {
         plot(cx + i, cy + i, '#e83b3b');
         plot(cx + i, cy - i, '#e83b3b');
       }
-      const prog = Math.floor(((12 - this.booting) / 12) * (s.w - 10));
-      for (let x = 0; x < s.w - 10; x++) plot(5 + x, cy + 6, x < prog ? '#e83b3b' : '#625565');
+      const prog = Math.floor(((12 - this.booting) / 12) * (gw - 10));
+      for (let x = 0; x < gw - 10; x++) plot(5 + x, cy + 6, x < prog ? '#e83b3b' : '#625565');
       this.screenLight.setColor(0xe83b3b);
     } else {
       this.game.step();

@@ -1,405 +1,660 @@
-// Piso, paredes e janela do tema Moderno.
+// Casca do quarto (maquete cortada) e decoração de parede do tema Moderno — v2 (tile 128x64).
+//
+// Convenção de encaixe de TODAS as peças deste arquivo: a imagem tem uma âncora que
+// corresponde ao vértice de cima do losango do tile (gx, gy) indicado, ou seja,
+// room.toScreen(gx, gy) + (0, -32). O manifest guarda origin normalizada e offset {0,-32}.
 import { PixelCanvas, iso, isoBox, hash, dither } from '../lib/canvas.js';
-import { C } from '../lib/palette.js';
+import { RAMPS, outlineSelective, roundOff, rampAt, darker } from '../lib/shade.js';
 
-export const WALL_H = 112;
+export const WALL_H = 240; // altura da parede em px
+export const WALL_T = 12; // espessura da parede (unidades de mundo)
+export const SLAB = 28; // espessura do piso (px)
+const U = 64;
 
-/** Converte pixel de tela (relativo ao vértice de cima do tile) em coordenada de mundo no piso. */
-function screenToWorld(px, py) {
+/** Tela grande com âncora; no fim recortamos para o conteúdo. */
+function piece(w = 320, h = 420, ax = 160, ay = 300) {
+  const cv = new PixelCanvas(w, h);
+  const P = (x, y, z = 0) => iso(ax, ay, x, y, z);
+  const box = (x, y, z, sx, sy, sz, faces) => isoBox(cv, ax, ay, x, y, z, sx, sy, sz, faces);
+  /** Recorta para o conteúdo e devolve { cv, origin }. */
+  const done = () => {
+    let x0 = w,
+      y0 = h,
+      x1 = -1,
+      y1 = -1;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (cv.alphaAt(x, y) > 0) {
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+    if (x1 < 0) return { cv: new PixelCanvas(1, 1), origin: { x: 0, y: 0 } };
+    // mantém a âncora dentro da imagem para o Phaser não se perder
+    x0 = Math.min(x0, ax);
+    x1 = Math.max(x1, ax);
+    y0 = Math.min(y0, ay);
+    y1 = Math.max(y1, ay);
+    const out = cv.crop(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    return { cv: out, origin: { x: (ax - x0) / out.width, y: (ay - y0) / out.height } };
+  };
+  return { cv, P, box, done, ax, ay };
+}
+
+/** Coordenadas de mundo (x,y) de um pixel do piso relativo ao vértice de cima. */
+function floorWorld(px, py) {
   return [py + px / 2, py - px / 2];
 }
 
-/** Piso de tacos de madeira clara, 64x32. */
+// ---------------------------------------------------------------- piso
+
+/** Taco de madeira 128x64 em tons de marrom-ameixa, com juntas, veios e brilho. */
 export function floorTile(variant = 0) {
-  const cv = new PixelCanvas(64, 32);
-  const pts = [
-    [32, 0],
-    [64, 16],
-    [32, 32],
-    [0, 16],
-  ];
-  cv.poly(pts, (x, y) => {
-    const [wx, wy] = screenToWorld(x + 0.5 - 32, y + 0.5);
-    // tábuas correm ao longo do eixo X, com 8 unidades de largura em Y
-    const row = Math.floor(wy / 8);
-    const inRow = wy - row * 8;
-    const offset = ((row * 5 + variant * 7) % 4) * 16;
-    const along = (wx + offset + 64) % 64;
-    const plankId = row * 7 + Math.floor((wx + offset + 64) / 64);
-    if (inRow < 0.9) return C.wood0; // junta entre tábuas
-    if (along < 1.2) return C.wood0; // junta de topo
-    const tone = hash(plankId, 3, 9 + variant);
-    const base = tone < 0.12 ? C.wood0 : C.wood1;
-    if (inRow > 6.6) return base === C.wood1 ? C.wood2 : C.wood1; // brilho na borda
-    const grain = hash(Math.floor(wx / 5), row, plankId);
-    if (grain > 0.9 && Math.floor(inRow) === 3) return base === C.wood1 ? C.wood0 : C.redD; // veio
-    return base;
-  });
+  const cv = new PixelCanvas(128, 64);
+  const ramp = ['#ab947a', '#966c6c', '#694f62', '#45293f'];
+  cv.poly(
+    [
+      [64, 0],
+      [128, 32],
+      [64, 64],
+      [0, 32],
+    ],
+    (x, y) => {
+      const [wx, wy] = floorWorld(x + 0.5 - 64, y + 0.5);
+      const row = Math.floor(wy / 16);
+      const inRow = wy - row * 16;
+      const offset = ((row * 3 + variant * 5) % 4) * 32;
+      const along = (wx + offset + 256) % 128;
+      const plank = row * 31 + Math.floor((wx + offset + 256) / 128) + variant * 7;
+      if (inRow < 1) return ramp[3]; // junta longa
+      if (along < 1.5) return ramp[3]; // junta de topo
+      if (along < 2.5) return ramp[2];
+      const tone = hash(plank, 1, 3);
+      let base = tone < 0.25 ? ramp[2] : ramp[1];
+      // brilho na borda de cima da tábua (luz vem de trás)
+      if (inRow < 2.2) return base === ramp[1] ? ramp[0] : ramp[1];
+      if (inRow > 14.5) return ramp[2];
+      // veios longos e nós
+      const g = Math.sin(wx * 0.18 + plank * 1.7 + Math.sin(wx * 0.05) * 2) + (inRow - 8) * 0.12;
+      if (Math.abs(g) < 0.08) return base === ramp[1] ? ramp[2] : ramp[3];
+      if (hash(Math.floor(wx / 2), Math.floor(inRow), plank) > 0.985) return ramp[0];
+      return base;
+    },
+  );
   return cv;
 }
 
-/**
- * Célula de parede. side 'right' = parede de trás-direita (borda gy=0),
- * side 'left' = parede de trás-esquerda (borda gx=0).
- * Retorna { cv, led, anchor } onde anchor é o ponto que vai em
- * gridToScreen(gx,gy) + offset (right: +16,-8 / left: -16,-8).
- */
-export function wallCell(side, H = WALL_H) {
-  const W = 48;
-  const Hc = H + 40;
-  const cv = new PixelCanvas(W, Hc);
-  const led = new PixelCanvas(W, Hc);
-  // âncora = ponto médio da base da parede nesta célula
-  const ax = 24;
-  const ay = H + 20;
-  const T = 5; // espessura da parede
-  // origem do mundo de forma que o ponto médio caia na âncora
-  // right: mundo (16,0,0) -> âncora ; left: mundo (0,16,0) -> âncora
-  const ox = side === 'right' ? ax - 16 : ax + 16;
-  const oy = side === 'right' ? ay - 8 : ay - 8;
-  const P = (x, y, z) => iso(ox, oy, x, y, z);
+// ---------------------------------------------------------------- paredes
 
-  const accent = side === 'right';
+const WALL = {
+  right: { main: '#7f708a', light: '#9babb2', shade: '#625565', panel: '#694f62', panelL: '#7f708a', panelD: '#45293f' },
+  left: { main: '#694f62', light: '#7f708a', shade: '#45293f', panel: '#45293f', panelL: '#694f62', panelD: '#2e222f' },
+};
 
-  // face principal
+/** Cor da parede num ponto (t ao longo da parede 0..64, z altura). */
+function wallColor(side, t, z, x, y, cell) {
+  const c = WALL[side];
+  const H = WALL_H;
+  if (z < 3) return c.panelD; // encontro com o piso
+  if (z < 14) return z < 5 ? '#45293f' : z > 12 ? '#7f708a' : '#625565'; // rodapé
+  if (z < 84) {
+    // lambri ripado na parte de baixo
+    const s = Math.floor(t + cell * 64) % 8;
+    if (z > 80) return z > 82 ? c.light : c.panelL; // moldura do lambri
+    if (s === 0) return c.panelD;
+    if (s === 1) return c.panelL;
+    return z < 20 ? c.panelD : c.panel;
+  }
+  if (z > H - 10) return z > H - 3 ? c.shade : c.light; // sanca
+  // reboco com textura bem sutil e luz que desce da sanca
+  const n = hash(Math.floor((t + cell * 64) / 2), Math.floor(z / 2), side === 'right' ? 3 : 4);
+  if (z > H - 40 && dither(x, y) && z > H - 26) return c.light;
+  if (n > 0.93) return c.shade;
+  if (n > 0.88 && dither(x, y)) return c.light;
+  return c.main;
+}
+
+/** Célula de parede (com espessura no topo, como maquete cortada). */
+export function wallCell(side, cell = 0) {
+  const p = piece();
+  const { cv, P } = p;
+  const H = WALL_H;
+  const T = WALL_T;
   const face =
     side === 'right'
-      ? [P(0, 0, 0), P(32, 0, 0), P(32, 0, H), P(0, 0, H)]
-      : [P(0, 0, 0), P(0, 32, 0), P(0, 32, H), P(0, 0, H)];
-
+      ? [P(0, 0, 0), P(U, 0, 0), P(U, 0, H), P(0, 0, H)]
+      : [P(0, 0, 0), P(0, U, 0), P(0, U, H), P(0, 0, H)];
   cv.poly(face, (x, y) => {
-    const t = side === 'right' ? x - ox : ox - x; // 0..32 ao longo da parede
-    const z = oy + t / 2 - y; // altura aproximada
-    if (z < 2) return C.grey3; // sombra do rodapé no chão
-    if (z < 8) return z < 3 ? C.grey4 : C.white; // rodapé
-    if (z < 9) return accent ? C.purpD : C.tan1; // sombra logo acima do rodapé
-    if (z >= H - 12 && z < H - 9) return C.ink; // fenda da luz embutida
-    if (z >= H - 9) return accent ? '#45293f' : C.tan2; // sanca
-    if (accent) {
-      // parede ripada de madeira escura (ripas de 4 px com fresta)
-      const slat = Math.floor(t) % 4;
-      if (slat === 3) return '#45293f'; // fresta
-      if (slat === 0) return C.wood0; // lado iluminado da ripa
-      const grain = hash(Math.floor(t / 4), Math.floor(z / 6), 21);
-      if (grain > 0.82 && slat === 1) return C.redD;
-      return '#7a3045';
-    }
-    // reboco creme quente com textura bem sutil
-    const n = hash(Math.floor(t / 2), Math.floor(z / 2), 11);
-    if (n > 0.9 && dither(x, y)) return C.tan2 === undefined ? C.peach : '#fca790';
-    if (z < 30 && dither(x, y) && z > 26) return '#fca790'; // meia-luz perto do rodapé
-    return C.peach;
+    const t = side === 'right' ? x - p.ax : p.ax - x;
+    const z = p.ay + t / 2 - y;
+    return wallColor(side, t, z, x, y, cell);
   });
-
-  // fenda de LED (máscara branca para tingir em tempo real)
-  led.poly(face, (x, y) => {
-    const t = side === 'right' ? x - ox : ox - x;
-    const z = oy + t / 2 - y;
-    if (z >= H - 12 && z < H - 9) return C.white;
-    return null;
-  });
-
-  // topo (espessura)
+  // topo cortado da parede
   const cap =
     side === 'right'
-      ? [P(0, 0, H), P(32, 0, H), P(32, -T, H), P(0, -T, H)]
-      : [P(0, 0, H), P(0, 32, H), P(-T, 32, H), P(-T, 0, H)];
-  cv.poly(cap, accent ? '#45293f' : C.tan2);
-  // linha de luz no topo da espessura
+      ? [P(-(cell === 0 ? T : 0), 0, H), P(U, 0, H), P(U, -T, H), P(-(cell === 0 ? T : 0), -T, H)]
+      : [P(0, 0, H), P(0, U, H), P(-T, U, H), P(-T, 0, H)];
+  cv.poly(cap, '#3e3546');
+  // filete de luz na quina interna do corte
   cv.poly(
     side === 'right'
-      ? [P(0, 0, H), P(32, 0, H), P(32, -1, H), P(0, -1, H)]
-      : [P(0, 0, H), P(0, 32, H), P(-1, 32, H), P(-1, 0, H)],
-    accent ? C.wood0 : '#fca790',
+      ? [P(0, 0, H), P(U, 0, H), P(U, -1.5, H), P(0, -1.5, H)]
+      : [P(0, 0, H), P(0, U, H), P(-1.5, U, H), P(-1.5, 0, H)],
+    '#625565',
   );
-
-  return { cv, led, anchor: { x: ax, y: ay }, origin: { x: ax / W, y: ay / Hc } };
+  return p.done();
 }
 
-/**
- * Janela de 2 células na parede de trás-direita. Mesmo encaixe de uma célula
- * de parede posicionada na primeira célula (gx menor).
- * frame 0 = dia, frame 1 = noite.
- */
-export function windowRight(night, H = WALL_H) {
-  const W = 80;
-  const Hc = H + 56;
-  const cv = new PixelCanvas(W, Hc);
-  const ax = 24;
-  const ay = H + 20;
-  const ox = ax - 16;
-  const oy = ay - 8;
-  const P = (x, y, z) => iso(ox, oy, x, y, z);
-  const x0 = 8;
-  const x1 = 56;
-  const z0 = 38;
-  const z1 = 92;
+/** Ponta da parede (corte transversal) no fim da parede direita (x = W*64) ou esquerda (y = D*64). */
+export function wallEnd(side) {
+  const p = piece();
+  const { cv, P } = p;
+  const H = WALL_H;
+  const T = WALL_T;
+  if (side === 'right') {
+    // face voltada para +x em x=64 (do tile), de y=-T a 0
+    cv.poly([P(U, -T, -SLAB), P(U, 0, -SLAB), P(U, 0, H), P(U, -T, H)], (x, y) => (y % 7 === 0 ? '#3e3546' : '#45293f'));
+  } else {
+    cv.poly([P(-T, U, -SLAB), P(0, U, -SLAB), P(0, U, H), P(-T, U, H)], (x, y) => (y % 7 === 0 ? '#45293f' : '#694f62'));
+  }
+  return p.done();
+}
 
-  // vidro/céu
+/** Borda do piso (espessura da maquete) na frente: side 'left' (y = 64) ou 'right' (x = 64). */
+export function slabEdge(side, withWall = false) {
+  const p = piece();
+  const { cv, P } = p;
+  const T = withWall ? WALL_T : 0;
+  const plankLine = (z) => z > -3;
+  if (side === 'left') {
+    cv.poly([P(-T, U, -SLAB), P(U, U, -SLAB), P(U, U, 0), P(-T, U, 0)], (x, y) => {
+      const z = p.ay + (x - p.ax) / 2 + U - y; // aproximado
+      if (plankLine(-(p.ay - y + (x - p.ax) / 2 - U))) return '#966c6c';
+      return dither(x, y) && y % 3 === 0 ? '#694f62' : '#45293f';
+    });
+    // linha clara do taco na borda
+    for (let x = -T; x < U; x++) {
+      const [a, b] = P(x, U, 0);
+      cv.set(a, b, '#ab947a');
+      cv.set(a, b + 1, '#966c6c');
+      cv.set(a, b + 2, '#694f62');
+    }
+  } else {
+    cv.poly([P(U, -T, -SLAB), P(U, U, -SLAB), P(U, U, 0), P(U, -T, 0)], (x, y) =>
+      dither(x, y) && y % 3 === 0 ? '#45293f' : '#2e222f',
+    );
+    for (let y = -T; y < U; y++) {
+      const [a, b] = P(U, y, 0);
+      cv.set(a, b, '#966c6c');
+      cv.set(a, b + 1, '#694f62');
+      cv.set(a, b + 2, '#45293f');
+    }
+  }
+  return p.done();
+}
+
+// ---------------------------------------------------------------- janela com cortinas
+
+const WIN = { x0: 26, x1: 104, z0: 96, z1: 196 };
+
+/** Vista da janela (2 células na parede direita). night=false dia, true noite. Emissiva. */
+export function windowView(night) {
+  const p = piece();
+  const { cv, P } = p;
+  const { x0, x1, z0, z1 } = WIN;
+  const bld = (t) => {
+    // silhuetas de prédios em 2 planos
+    const far = [22, 30, 18, 36, 26, 40, 20, 32, 28][Math.floor(t / 9) % 9];
+    const near = [10, 16, 8, 22, 14, 12, 18][Math.floor((t + 4) / 12) % 7];
+    return { far, near };
+  };
   cv.poly([P(x0, 0, z0), P(x1, 0, z0), P(x1, 0, z1), P(x0, 0, z1)], (x, y) => {
-    const t = x - ox;
-    const z = oy + t / 2 - y;
-    const k = (z - z0) / (z1 - z0); // 0 embaixo, 1 em cima
+    const t = x - p.ax - x0;
+    const z = p.ay + (x - p.ax) / 2 - y - z0; // 0 embaixo
+    const k = z / (z1 - z0);
+    const { far, near } = bld(t);
     if (!night) {
-      // nuvenzinhas
-      const cx1 = Math.abs(t - 22) < 7 && Math.abs(z - 74) < 2.5;
-      const cx2 = Math.abs(t - 26) < 4 && Math.abs(z - 77) < 2;
-      const cx3 = Math.abs(t - 44) < 5 && Math.abs(z - 58) < 2;
-      if (cx1 || cx2 || cx3) return C.white;
-      if (k > 0.7) return C.blue2;
-      if (k > 0.35) return dither(x, y) && k < 0.42 ? C.blue2 : C.sky;
-      // prédios ao longe
-      const bh = [6, 12, 9, 15, 7, 11, 5][Math.floor(t / 7) % 7];
-      if (z - z0 < bh) return C.grey3;
-      return C.sky;
-    }
-    // noite: céu escuro, lua e estrelas, prédios com janelas acesas
-    const moon = (t - 42) ** 2 + ((z - 80) * 1.2) ** 2;
-    if (moon < 16) return moon < 6 ? C.cream : C.yellow;
-    if (hash(Math.floor(t), Math.floor(z), 77) > 0.975 && k > 0.35) return C.white;
-    const bh = [6, 12, 9, 15, 7, 11, 5][Math.floor(t / 7) % 7];
-    if (z - z0 < bh) {
-      const lit = hash(Math.floor(t / 2), Math.floor((z - z0) / 3), 3) > 0.78;
-      return lit && Math.floor(t) % 2 === 0 ? C.yellow : C.night1;
-    }
-    if (k > 0.6) return C.ink;
-    return k > 0.3 ? (dither(x, y) ? C.slate1 : C.ink) : C.slate1;
-  });
-
-  // reflexo diagonal no vidro (só de dia)
-  if (!night) {
-    for (let i = 0; i < 10; i++) {
-      const [px, py] = P(x0 + 6 + i, 0, z0 + 14 + i * 2.2);
-      cv.set(px, py, C.white);
-      cv.set(px + 1, py, C.white);
-    }
-  }
-
-  // moldura
-  const frame = night ? C.grey3 : C.white;
-  const frameD = night ? C.grey2 : C.grey4;
-  const bar = (xa, xb, za, zb, col) =>
-    cv.poly([P(xa, 0, za), P(xb, 0, za), P(xb, 0, zb), P(xa, 0, zb)], col);
-  bar(x0 - 3, x1 + 3, z1, z1 + 3, frame);
-  bar(x0 - 3, x0, z0, z1, frame);
-  bar(x1, x1 + 3, z0, z1, frameD);
-  bar(31, 33, z0, z1, frame); // montante central
-  bar(x0, x1, 64, 65, frameD); // travessa
-  // peitoril com profundidade
-  cv.poly([P(x0 - 5, 0, z0), P(x1 + 5, 0, z0), P(x1 + 5, 6, z0), P(x0 - 5, 6, z0)], frame);
-  cv.poly([P(x0 - 5, 6, z0), P(x1 + 5, 6, z0), P(x1 + 5, 6, z0 - 3), P(x0 - 5, 6, z0 - 3)], frameD);
-  cv.poly([P(x1 + 5, 0, z0), P(x1 + 5, 6, z0), P(x1 + 5, 6, z0 - 3), P(x1 + 5, 0, z0 - 3)], C.grey3);
-  cv.outline(C.ink);
-  return { cv, anchor: { x: ax, y: ay }, origin: { x: ax / W, y: ay / Hc } };
-}
-
-/**
- * Quadro "Ximindi TV" com o gatinho mascote, para a parede de trás-esquerda.
- * Mesmo encaixe de uma célula de parede esquerda.
- */
-export function posterLeft(H = WALL_H) {
-  const W = 48;
-  const Hc = H + 40;
-  const cv = new PixelCanvas(W, Hc);
-  const ax = 24;
-  const ay = H + 20;
-  const ox = ax + 16;
-  const oy = ay - 8;
-  const P = (x, y, z) => iso(ox, oy, x, y, z);
-  const t0 = 4,
-    t1 = 28,
-    z0 = 44,
-    z1 = 84;
-  cv.poly([P(0, t0, z0), P(0, t1, z0), P(0, t1, z1), P(0, t0, z1)], (x, y) => {
-    const t = ox - x - 0.5;
-    const z = oy + t / 2 - y;
-    const u = t - 16; // -12..12 (horizontal no quadro)
-    const v = z - 66; // vertical, positivo para cima
-    if (t < t0 + 1.5 || t > t1 - 1.5 || z < z0 + 1.5 || z > z1 - 1.5) return C.ink; // moldura
-    // faixa "TV" embaixo
-    if (z < z0 + 9) {
-      // letras "TV" em glifos 3x5
-      const GL = { T: ['111', '010', '010', '010', '010'], V: ['101', '101', '101', '101', '010'] };
-      const gz = Math.floor(z0 + 7.5 - z); // linha do glifo (0 em cima)
-      const gu = Math.floor(u + 4);
-      if (gz >= 0 && gz < 5) {
-        if (gu >= 0 && gu < 3 && GL.T[gz][gu] === '1') return C.white;
-        if (gu >= 4 && gu < 7 && GL.V[gz][gu - 4] === '1') return C.white;
+      if (z < near) {
+        if (Math.floor(t) % 5 === 1 && Math.floor(z) % 4 === 2) return '#c7dcd0';
+        return '#9babb2';
       }
-      return C.red1;
+      if (z < far) return Math.floor(t) % 6 === 2 && Math.floor(z) % 5 === 1 ? '#ffffff' : '#c7dcd0';
+      // céu: rosado perto do horizonte, azul em cima, nuvens
+      const cloud = Math.sin(t * 0.25) * 3 + Math.sin(t * 0.09 + 1) * 4;
+      if (Math.abs(z - 70 - cloud) < 3 && t > 10 && t < 60) return '#ffffff';
+      if (Math.abs(z - 74 - cloud) < 2 && t > 16 && t < 48) return '#ffffff';
+      return rampAt(['#eaaded', '#8fd3ff', '#8fd3ff', '#4d9be6'], k, x, y);
     }
-    // gatinho: cabeça
-    const head = (u / 8) ** 2 + (v / 7) ** 2 < 1;
-    const earL = v > 4 && v < 11 && u > -8 && u < -2 && v - 4 < (u + 8) * 1.4 && v - 4 < (-2 - u) * 1.4;
-    const earR = v > 4 && v < 11 && u > 2 && u < 8 && v - 4 < (u - 2) * 1.4 && v - 4 < (8 - u) * 1.4;
-    const band = Math.abs((u / 9.5) ** 2 + ((v - 1) / 8.5) ** 2 - 1) < 0.18 && v > -1;
-    const cupL = Math.abs(u + 8.5) < 2.2 && Math.abs(v + 1) < 3.5;
-    const cupR = Math.abs(u - 8.5) < 2.2 && Math.abs(v + 1) < 3.5;
-    if (cupL || cupR || band) return C.red2;
-    if ((earL || earR) && Math.abs(u) > 3.5 && Math.abs(u) < 6.5 && v < 9) return C.red1; // orelha por dentro
-    if (head || earL || earR) {
-      if (Math.abs(v - 0) < 1.2 && (Math.abs(u + 3) < 1.2 || Math.abs(u - 3) < 1.2)) return C.red2; // olhos
-      if (Math.abs(v + 3) < 0.6 && Math.abs(u) < 0.6) return C.grey3; // nariz
-      return C.ink;
+    // noite
+    if (z < near) {
+      const lit = hash(Math.floor(t / 3), Math.floor(z / 3), 9) > 0.62 && Math.floor(t) % 3 !== 0 && Math.floor(z) % 3 !== 0;
+      if (lit) return hash(Math.floor(t / 3), Math.floor(z / 3), 2) > 0.5 ? '#f9c22b' : '#fbb954';
+      return '#2e222f';
     }
-    // fundo com raios
-    return Math.floor((Math.atan2(v, u) + Math.PI) * 3) % 2 ? C.night1 : C.charcoal;
+    if (z < far) {
+      const lit = hash(Math.floor(t / 2), Math.floor(z / 3), 5) > 0.75 && Math.floor(t) % 2 === 0 && Math.floor(z) % 3 === 1;
+      if (lit) return hash(Math.floor(t / 2), Math.floor(z / 3), 6) > 0.6 ? '#8fd3ff' : '#f68181';
+      return '#3e3546';
+    }
+    // letreiro neon rosa num prédio
+    const moon = (t - 58) ** 2 + ((z - 82) * 1.1) ** 2;
+    if (moon < 30) return moon < 14 ? '#fbff86' : '#f9c22b';
+    if (hash(Math.floor(t), Math.floor(z), 77) > 0.975 && k > 0.45) return '#ffffff';
+    return rampAt(['#a24b6f', '#6b3e75', '#45293f', '#323353', '#2e222f'], Math.min(1, k * 1.2), x, y);
   });
-  return { cv, anchor: { x: ax, y: ay }, origin: { x: ax / W, y: ay / Hc } };
+  return p.done();
 }
 
-/** Porta moderna (parede de trás-esquerda), mesmo encaixe de uma célula de parede esquerda. */
-export function doorLeft(H = WALL_H) {
-  const W = 48;
-  const Hc = H + 40;
-  const cv = new PixelCanvas(W, Hc);
-  const ax = 24;
-  const ay = H + 20;
-  const ox = ax + 16;
-  const oy = ay - 8;
-  const P = (x, y, z) => iso(ox, oy, x, y, z);
-  const t0 = 5,
-    t1 = 27,
-    z1 = 78;
-  // batente (moldura)
-  cv.poly([P(0, t0 - 2, 0), P(0, t1 + 2, 0), P(0, t1 + 2, z1 + 3), P(0, t0 - 2, z1 + 3)], C.grey3);
-  // folha da porta (madeira clara, frisos horizontais)
-  cv.poly([P(0.5, t0, 0), P(0.5, t1, 0), P(0.5, t1, z1), P(0.5, t0, z1)], (x, y) => {
-    const t = ox - x - 0.5;
-    const z = oy + t / 2 - y;
-    if (Math.floor(z) % 13 === 0 && z > 8) return C.wood1;
-    if (t > t1 - 2) return C.wood1; // sombra da borda
-    return C.wood2;
+/** Moldura, peitoril, vasinho, varão com argolas e cortinas com dobras. */
+export function windowFrame() {
+  const p = piece();
+  const { cv, P, box } = p;
+  const { x0, x1, z0, z1 } = WIN;
+  const fr = { top: '#c7dcd0', left: '#9babb2', right: '#7f708a' };
+  // moldura e travessas (face y=0..3)
+  const bar = (xa, xb, za, zb) => box(xa, 0, za, xb - xa, 3, zb - za, fr);
+  bar(x0 - 5, x1 + 5, z1, z1 + 5);
+  bar(x0 - 5, x0, z0, z1);
+  bar(x1, x1 + 5, z0, z1);
+  bar((x0 + x1) / 2 - 2, (x0 + x1) / 2 + 2, z0, z1);
+  bar(x0, x1, z0 + 48, z0 + 51);
+  // peitoril
+  box(x0 - 9, 0, z0 - 6, x1 - x0 + 18, 10, 6, fr);
+  // vasinho com suculenta no peitoril
+  box(x0 + 8, 2, z0, 8, 7, 9, { top: '#cf657f', left: '#a24b6f', right: '#753c54' });
+  const [px, py] = P(x0 + 12, 5, z0 + 9);
+  const leaves = [
+    [-5, -2],
+    [5, -2],
+    [-3, -6],
+    [3, -6],
+    [0, -9],
+    [-7, -5],
+    [7, -5],
+  ];
+  leaves.forEach(([dx, dy], i) => {
+    cv.ellipse(px + dx, py + dy, 3, 2, i % 2 ? '#91db69' : '#1ebc73');
+    cv.set(px + dx - 1, py + dy - 1, '#cddf6c');
   });
-  // maçaneta preta
-  const [hx, hy] = P(0.5, t0 + 3, 38);
-  cv.rect(hx - 1, hy, 3, 1, C.ink);
-  cv.set(hx - 1, hy + 1, C.ink);
-  // capacho na frente (no piso, para dentro do quarto)
-  cv.poly([P(1, t0 + 1, 0), P(12, t0 + 1, 0), P(12, t1 - 1, 0), P(1, t1 - 1, 0)], (x, y) =>
-    (x + y) % 3 === 0 ? C.tan1 : C.tan2,
-  );
-  cv.outline(C.ink);
-  return { cv, anchor: { x: ax, y: ay }, origin: { x: ax / W, y: ay / Hc } };
-}
+  outlineSelective(cv);
 
-/**
- * Tela para decoração de parede (prateleiras, tomadas, quadros) que se projeta
- * para dentro do quarto. Encaixe: igual à célula de parede (mesmo offset), na
- * célula de menor índice. Mundo: right -> parede em y=0 (avança +y), left -> x=0 (avança +x).
- */
-function wallDecorCanvas(side, H = WALL_H) {
-  const W = 128;
-  const Hc = H + 80;
-  const cv = new PixelCanvas(W, Hc);
-  const ax = side === 'right' ? 32 : 96;
-  const ay = H + 40;
-  const ox = side === 'right' ? ax - 16 : ax + 16;
-  const oy = ay - 8;
-  const P = (x, y, z) => iso(ox, oy, x, y, z);
-  const box = (x, y, z, sx, sy, sz, faces) => isoBox(cv, ox, oy, x, y, z, sx, sy, sz, faces);
-  return { cv, P, box, origin: { x: ax / W, y: ay / Hc } };
-}
-
-const Fc = (a, b, c) => ({ top: a, left: b, right: c });
-const WALNUT = Fc(C.wood1, C.wood0, C.redD);
-
-/** Gatinho mascote em miniatura (bonequinho de 6x8 px) em cima de uma prateleira. */
-function catFigure(cv, px, py) {
-  const k = C.ink;
-  // orelhas
-  cv.set(px, py - 7, k);
-  cv.set(px + 4, py - 7, k);
-  cv.rect(px, py - 6, 5, 4, C.night1);
-  cv.set(px + 1, py - 5, C.red2); // olhos
-  cv.set(px + 3, py - 5, C.red2);
-  cv.rect(px - 1, py - 6, 1, 3, C.red2); // fone
-  cv.rect(px + 5, py - 6, 1, 3, C.red2);
-  cv.rect(px, py - 8, 5, 1, C.red1); // arco do fone
-  cv.rect(px, py - 2, 5, 2, C.night1); // corpo
-  cv.set(px + 5, py - 1, C.night1); // rabo
-  cv.set(px + 6, py - 2, C.night1);
-}
-
-/** Prateleira flutuante na parede esquerda (2 células) com objetos. */
-export function shelfLeft() {
-  const d = wallDecorCanvas('left');
-  const { cv, P, box } = d;
-  const z = 74;
-  // objetos (de trás pra frente em y)
-  box(1, 8, z + 3, 6, 4, 7, Fc(C.white, C.grey4, C.grey3)); // vasinho
-  for (let i = 0; i < 5; i++) {
-    const [lx, ly] = P(4, 10, z + 10 + i);
-    cv.set(lx + ((i % 2) * 2 - 1), ly - 1, i % 2 ? C.leaf2 : C.leaf1); // cacto/suculenta
-    cv.set(lx, ly - 1, C.leaf1);
+  // cortinas (por cima da moldura): duas folhas com dobras verticais
+  const curtain = new PixelCanvas(cv.width, cv.height);
+  const ramp = RAMPS.purple.slice(1); // a884f3 905ea9 6b3e75 45293f
+  const cp = (x, y, z) => iso(p.ax, p.ay, x, y, z);
+  const rodZ = z1 + 18;
+  const panel = (xa, xb, flip) => {
+    curtain.poly([cp(xa, 6, 10), cp(xb, 6, 10), cp(xb, 6, rodZ - 2), cp(xa, 6, rodZ - 2)], (x, y) => {
+      const t = x - p.ax - xa; // 0..largura
+      const z = p.ay + (x - p.ax) / 2 - 3 - y;
+      const w = xb - xa;
+      // dobras: seno com período ~7 px, mais fundas embaixo
+      const fold = Math.sin((t / w) * Math.PI * 4.5 + (flip ? 1 : 0)) * 0.5 + 0.5;
+      let v = 0.15 + fold * 0.6;
+      if (z < 16) v += 0.15; // barra mais escura
+      if (flip ? t < 3 : t > w - 3) v += 0.25; // borda interna em sombra
+      // estrelinhas bordadas
+      if (hash(Math.floor(t / 4), Math.floor(z / 5), 3) > 0.94 && (Math.floor(t) + Math.floor(z)) % 3 === 0) return '#eaaded';
+      return rampAt(ramp, Math.min(1, v), x, y);
+    });
+  };
+  panel(x0 - 22, x0 + 10, false);
+  panel(x1 - 10, x1 + 22, true);
+  // franzido em cima: corta pixels alternados na borda de cima
+  roundOff(curtain, 1, 3);
+  outlineSelective(curtain);
+  cv.blit(curtain, 0, 0);
+  // varão com argolas e ponteiras
+  for (let x = x0 - 30; x <= x1 + 30; x++) {
+    const [a, b] = P(x, 7, rodZ);
+    cv.set(a, b, '#7a3045');
+    cv.set(a, b + 1, '#45293f');
+    cv.set(a, b - 1, '#9e4539');
   }
-  // pilha de livros deitados
-  box(1, 18, z + 3, 6, 9, 2, Fc(C.red2, C.red1, C.redD));
-  box(1, 19, z + 5, 6, 8, 2, Fc(C.sky, C.blue2, C.blue1));
-  box(1, 18, z + 7, 6, 9, 2, Fc(C.cream, C.yellow, C.amber));
-  // livros em pé
-  const cols = [C.leaf2, C.purp2, C.teal2, C.pink2, C.amber];
-  cols.forEach((c, i) => box(1, 32 + i * 2, z + 3, 5, 2, 10 + (i % 2) * 2, Fc(c, c, C.ink)));
-  // vela/luminariazinha
-  box(2, 46, z + 3, 4, 4, 4, Fc(C.white, C.grey4, C.grey3));
-  const [vx, vy] = P(4, 48, z + 9);
-  cv.set(vx, vy, C.yellow);
-  cv.set(vx, vy - 1, C.cream);
-  // tábua da prateleira (por cima da base dos objetos)
-  box(0, 4, z, 8, 56, 3, WALNUT);
-  // gatinho mascote
-  const [cx, cy] = P(4, 55, z + 3);
-  catFigure(cv, cx - 2, cy);
-  // suportes de metal
-  for (const y of [12, 50]) box(0, y, z - 4, 4, 1, 4, Fc(C.charcoal, C.charcoal, C.ink));
-  cv.outline(C.ink);
-  return d;
+  for (const xe of [x0 - 32, x1 + 32]) {
+    const [a, b] = P(xe, 7, rodZ);
+    cv.circle(a, b, 2, '#e6904e');
+    cv.set(a - 1, b - 1, '#fbb954');
+  }
+  const rings = [];
+  for (let i = 0; i < 4; i++) rings.push(x0 - 20 + i * 9, x1 - 7 + i * 9);
+  for (const xr of rings) {
+    const [a, b] = P(xr, 7, rodZ);
+    for (const [dx, dy] of [
+      [-2, 0],
+      [-1, -2],
+      [1, -2],
+      [2, 0],
+      [-1, 2],
+      [1, 2],
+      [0, -2],
+      [0, 2],
+    ])
+      cv.set(a + dx, b + dy, dy < 0 ? '#c7dcd0' : '#9babb2');
+  }
+  return p.done();
 }
 
-/** Prateleira flutuante na parede direita (2 células) acima da mesa gamer. */
-export function shelfRight() {
-  const d = wallDecorCanvas('right');
-  const { cv, P, box } = d;
-  const z = 82;
-  // troféu dourado
-  box(10, 1, z + 3, 5, 5, 2, Fc(C.night1, C.charcoal, C.ink));
-  box(11, 2, z + 5, 3, 3, 6, Fc(C.yellow, C.amber, C.orange));
-  box(10, 1, z + 11, 5, 5, 3, Fc(C.cream, C.yellow, C.amber));
-  // suporte com fone gamer vermelho
-  box(24, 2, z + 3, 6, 4, 1, Fc(C.night1, C.charcoal, C.ink));
-  box(26, 3, z + 4, 2, 2, 12, Fc(C.night1, C.charcoal, C.ink));
-  const [hx, hy] = P(27, 4, z + 16);
-  cv.rect(hx - 4, hy - 1, 9, 2, C.red1);
-  cv.rect(hx - 5, hy + 1, 3, 5, C.red2);
-  cv.rect(hx + 3, hy + 1, 3, 5, C.red2);
-  cv.set(hx - 4, hy + 2, C.white);
-  // caixinhas de jogos
-  [C.blue1, C.leaf1, C.purp1].forEach((c, i) => box(36 + i * 3, 1, z + 3, 2, 6, 9, Fc(c, c, C.ink)));
-  // suculenta
-  box(48, 1, z + 3, 5, 5, 4, Fc(C.tan2, C.tan1, C.plum));
-  const [sx, sy] = P(50, 3, z + 8);
-  cv.rect(sx - 2, sy - 2, 5, 2, C.leaf2);
-  cv.set(sx, sy - 3, C.leaf3);
-  // tábua
-  box(4, 0, z, 52, 8, 3, WALNUT);
-  for (const x of [12, 48]) box(x, 0, z - 4, 1, 4, 4, Fc(C.charcoal, C.charcoal, C.ink));
-  cv.outline(C.ink);
-  return d;
+// ---------------------------------------------------------------- parede esquerda: mural, quadros
+
+/** Desenha num retângulo da parede esquerda (face x=0): fn(u, v) com u 0..w ao longo de y, v 0..h para cima. */
+function leftWallRect(p, y0, z0, w, h, fn, dx = 0.5) {
+  const { cv, P } = p;
+  cv.poly([P(dx, y0, z0), P(dx, y0 + w, z0), P(dx, y0 + w, z0 + h), P(dx, y0, z0 + h)], (x, y) => {
+    const u = p.ax - x - 0.5 - y0;
+    const v = p.ay - (p.ax - x) / 2 - y - z0;
+    return fn(u, v, x, y);
+  });
 }
 
-/** Tomada dupla perto do rodapé. */
+/** Mural de cortiça com bilhetes, alfinetes e uma foto (parede esquerda, 2 células). */
+export function corkBoard() {
+  const p = piece();
+  const { cv } = p;
+  const y0 = 10,
+    z0 = 116,
+    w = 96,
+    h = 62;
+  const notes = [
+    { u: 8, v: 36, w: 16, h: 16, c: ['#fbff86', '#f9c22b'] },
+    { u: 28, v: 40, w: 14, h: 14, c: ['#ed8099', '#cf657f'] },
+    { u: 12, v: 10, w: 15, h: 15, c: ['#8ff8e2', '#30e1b9'] },
+    { u: 66, v: 34, w: 18, h: 20, c: ['#ffffff', '#c7dcd0'], lines: true },
+    { u: 46, v: 8, w: 16, h: 14, c: ['#f9c22b', '#f79617'] },
+    { u: 70, v: 8, w: 14, h: 15, c: ['#a884f3', '#905ea9'] },
+  ];
+  leftWallRect(p, y0, z0, w, h, (u, v, x, y) => {
+    if (u < 3 || u > w - 3 || v < 3 || v > h - 3) return u < 1.5 || v > h - 1.5 ? '#9e4539' : '#7a3045'; // moldura
+    // foto polaroide do casal
+    if (u > 44 && u < 62 && v > 28 && v < 52) {
+      if (u < 46 || u > 60 || v < 33 || v > 50) return '#ffffff';
+      const cu = u - 53;
+      const cv2 = v - 41;
+      // ele (cabelo castanho cacheado) e ela (cabelo preto longo)
+      if (cu < 0) {
+        if ((cu + 4) ** 2 + (cv2 - 2) ** 2 < 9) return '#7a3045';
+        if ((cu + 4) ** 2 + (cv2 + 2) ** 2 < 7) return '#e6904e';
+      } else {
+        if ((cu - 3) ** 2 + (cv2 - 2) ** 2 < 9 || (Math.abs(cu - 3) < 4 && cv2 < 1 && cv2 > -7)) return '#2e222f';
+        if ((cu - 3) ** 2 + (cv2 + 1) ** 2 < 6) return '#fdcbb0';
+      }
+      return cv2 > 0 ? '#8fd3ff' : '#91db69';
+    }
+    for (const n of notes) {
+      if (u >= n.u && u < n.u + n.w && v >= n.v && v < n.v + n.h) {
+        if (Math.abs(u - n.u - n.w / 2) < 1 && v > n.v + n.h - 3) return '#e83b3b'; // alfinete
+        if (n.lines && Math.floor(v) % 3 === 0 && u > n.u + 2 && u < n.u + n.w - 2) return '#9babb2';
+        if (!n.lines && Math.floor(v) % 4 === 1 && u > n.u + 3 && u < n.u + n.w - 5) return n.c[1];
+        return v < n.v + 2 ? n.c[1] : n.c[0];
+      }
+    }
+    const k = hash(Math.floor(u), Math.floor(v), 4);
+    return k > 0.85 ? '#9e4539' : k > 0.6 ? '#cd683d' : '#e6904e';
+  });
+  outlineSelective(cv, 1);
+  return p.done();
+}
+
+/** Quadros na parede esquerda: paisagem, foto do casal e pôster do Ximindi TV (2 células). */
+export function frames() {
+  const p = piece();
+  const { cv } = p;
+  // paisagem (montanhas e sol)
+  leftWallRect(p, 6, 120, 34, 26, (u, v) => {
+    if (u < 2 || u > 32 || v < 2 || v > 24) return '#2e222f';
+    if ((u - 22) ** 2 + (v - 17) ** 2 < 10) return '#f9c22b';
+    const m1 = 4 + Math.abs(((u * 1.3) % 20) - 10) * -0.8 + 10;
+    if (v < 6) return '#239063';
+    if (v < m1 * 0.9) return u % 2 ? '#7f708a' : '#694f62';
+    return v > 18 ? '#a884f3' : '#eaaded';
+  });
+  // foto de nós dois (moldura dourada)
+  leftWallRect(p, 46, 132, 22, 28, (u, v) => {
+    if (u < 2 || u > 20 || v < 2 || v > 26) return u < 1 || v > 27 ? '#f9c22b' : '#f79617';
+    const a = u - 7,
+      b = u - 15;
+    if ((a ** 2 + (v - 15) ** 2 < 14) && v > 12) return '#7a3045'; // cabelo dele
+    if (a ** 2 + (v - 12) ** 2 < 10) return '#e6904e';
+    if ((b ** 2 + (v - 15) ** 2 < 14) || (Math.abs(b) < 4 && v > 6 && v < 15)) return '#2e222f'; // cabelo dela
+    if (b ** 2 + (v - 12) ** 2 < 9) return '#fdcbb0';
+    if (v < 8) return u < 11 ? '#ab947a' : '#676633';
+    return '#eaaded';
+  });
+  // pôster Ximindi TV
+  leftWallRect(p, 76, 112, 36, 52, (u, v) => {
+    if (u < 2 || u > 34 || v < 2 || v > 50) return '#2e222f';
+    const cu = u - 18,
+      cv2 = v - 30;
+    if (v < 12) {
+      const G = { T: ['111', '010', '010', '010', '010'], V: ['101', '101', '101', '101', '010'] };
+      const gz = Math.floor((10 - v) / 1.6);
+      const gu = Math.floor((u - 10) / 2);
+      if (gz >= 0 && gz < 5 && gu >= 0 && gu < 3 && G.T[gz][gu] === '1') return '#ffffff';
+      if (gz >= 0 && gz < 5 && gu >= 4 && gu < 7 && G.V[gz][gu - 4] === '1') return '#ffffff';
+      return '#ae2334';
+    }
+    const head = (cu / 11) ** 2 + (cv2 / 9) ** 2 < 1;
+    const ear = cv2 > 5 && cv2 < 15 && Math.abs(Math.abs(cu) - 7) < 4 - (cv2 - 5) * 0.4;
+    const band = Math.abs((cu / 13) ** 2 + ((cv2 - 1) / 11) ** 2 - 1) < 0.16 && cv2 > -1;
+    const cup = Math.abs(Math.abs(cu) - 12) < 3 && Math.abs(cv2 + 1) < 5;
+    if (cup || band) return cup && cv2 > 1 ? '#f68181' : '#e83b3b';
+    if (head || ear) {
+      if (Math.abs(cv2) < 1.6 && Math.abs(Math.abs(cu) - 4) < 1.6) return '#e83b3b';
+      if (Math.abs(cv2 + 4) < 0.8 && Math.abs(cu) < 1) return '#9babb2';
+      return ear && Math.abs(Math.abs(cu) - 7) < 1.5 && cv2 < 12 ? '#ae2334' : '#3e3546';
+    }
+    return Math.floor((Math.atan2(cv2, cu) + Math.PI) * 4) % 2 ? '#45293f' : '#6b3e75';
+  });
+  outlineSelective(cv, 1);
+  return p.done();
+}
+
+// ---------------------------------------------------------------- prateleiras (parede direita)
+
+const SHELF_WOOD = { top: '#e6904e', left: '#cd683d', right: '#9e4539' };
+const F3 = (r) => ({ top: r[0], left: r[1], right: r[2] });
+
+/** Livros em pé numa prateleira (face y). */
+function books(p, x, z, n, seed, maxH = 22) {
+  const cols = ['#a24b6f', '#4d65b4', '#239063', '#f79617', '#6b3e75', '#cf657f', '#0b8a8f', '#e83b3b'];
+  let cx = x;
+  for (let i = 0; i < n; i++) {
+    const w = 3 + Math.floor(hash(i, seed, 1) * 2);
+    const h = maxH - 6 + Math.floor(hash(i, seed, 2) * 6);
+    const c = cols[Math.floor(hash(i, seed, 3) * cols.length)];
+    p.box(cx, 2, z, w, 12, h, { top: c, left: c, right: darker(c) });
+    // lombada com faixa
+    const [a, b] = p.P(cx + w / 2, 14, z + h - 5);
+    p.cv.set(Math.round(a), Math.round(b), '#fbb954');
+    cx += w;
+  }
+  return cx;
+}
+
+/** Ursinho de pelúcia sentado (centro em px,py na tela). */
+function teddy(cv, px, py) {
+  const R = ['#e6904e', '#cd683d', '#9e4539', '#7a3045'];
+  cv.ellipse(px, py - 6, 7, 6, R[1]); // corpo
+  cv.ellipse(px - 1, py - 7, 4, 4, R[0]);
+  cv.ellipse(px, py - 16, 7, 6, R[1]); // cabeça
+  cv.ellipse(px - 2, py - 17, 4, 3, R[0]);
+  cv.circle(px - 6, py - 22, 2, R[2]); // orelhas
+  cv.circle(px + 6, py - 22, 2, R[2]);
+  cv.ellipse(px, py - 13, 3, 2, '#fdcbb0'); // focinho
+  cv.set(px, py - 14, '#2e222f');
+  cv.set(px - 3, py - 17, '#2e222f');
+  cv.set(px + 3, py - 17, '#2e222f');
+  cv.ellipse(px - 5, py - 1, 3, 2, R[2]); // pés
+  cv.ellipse(px + 5, py - 1, 3, 2, R[2]);
+  cv.rect(px - 3, py - 11, 7, 2, '#e83b3b'); // lacinho
+}
+
+/** Prateleira acima do rack da TV: ursinho, relógio digital, livros em pé e deitados, plantinha. */
+export function shelfTv() {
+  const p = piece();
+  const { cv, P, box } = p;
+  const z = 168;
+  // suportes
+  for (const x of [14, 104]) box(x, 0, z - 10, 2, 8, 10, F3(['#3e3546', '#2e222f', '#2e222f']));
+  box(4, 0, z, 116, 16, 4, SHELF_WOOD); // tábua
+  // livros em pé + deitados
+  const end = books(p, 8, z + 4, 6, 11);
+  box(end + 2, 2, z + 4, 16, 12, 3, F3(RAMPS.blue));
+  box(end + 3, 3, z + 7, 14, 10, 3, F3(RAMPS.gold));
+  box(end + 2, 2, z + 10, 15, 11, 3, F3(RAMPS.pink));
+  // relógio digital (os dígitos acesos são desenhados no jogo)
+  box(58, 3, z + 4, 22, 9, 13, F3(['#3e3546', '#2e222f', '#2e222f']));
+  box(59, 12, z + 6, 20, 1, 9, { left: '#2e222f' });
+  // ursinho sentado na ponta
+  const [tx, ty] = P(96, 8, z + 4);
+  teddy(cv, Math.round(tx), Math.round(ty));
+  // plantinha
+  box(108, 3, z + 4, 9, 9, 9, F3(RAMPS.white));
+  const [qx, qy] = P(112, 7, z + 13);
+  for (const [dx, dy, c] of [
+    [-4, -2, '#1ebc73'],
+    [4, -3, '#239063'],
+    [0, -6, '#91db69'],
+    [-2, -9, '#1ebc73'],
+    [3, -8, '#91db69'],
+  ])
+    cv.ellipse(qx + dx, qy + dy, 3, 2, c);
+  outlineSelective(cv);
+  const out = p.done();
+  // área do visor do relógio (para o jogo desenhar a hora), relativa à âncora
+  const [cx0, cy0] = P(59.5, 12.5, z + 14.5);
+  out.clock = { x: Math.round(cx0 - p.ax), y: Math.round(cy0 - p.ay), w: 20, h: 9 };
+  return out;
+}
+
+/** Globo de neve com casinha. */
+function snowGlobe(p, x, y, z) {
+  const { cv, P, box } = p;
+  box(x, y, z, 10, 10, 4, F3(RAMPS.wood));
+  const [gx, gy] = P(x + 5, y + 5, z + 12);
+  cv.circle(gx, gy, 7, '#8ff8e2');
+  cv.circle(gx, gy + 1, 6, '#30e1b9');
+  cv.rect(gx - 2, gy, 5, 3, '#cf657f'); // casinha
+  cv.set(gx - 3, gy, '#a24b6f');
+  cv.set(gx + 3, gy, '#a24b6f');
+  cv.rect(gx - 1, gy - 1, 3, 1, '#a24b6f');
+  cv.set(gx - 3, gy - 4, '#ffffff');
+  cv.set(gx + 2, gy - 3, '#ffffff');
+  cv.set(gx - 4, gy - 3, '#ffffff'); // brilho do vidro
+  cv.set(gx - 4, gy - 2, '#ffffff');
+}
+
+/** Prateleiras acima da mesa do PC: porta-retrato, globo de neve, livros, jiboia pendente. */
+export function shelfDesk() {
+  const p = piece();
+  const { cv, P, box } = p;
+  const z1 = 150,
+    z2 = 190;
+  for (const z of [z1, z2]) {
+    for (const x of [16, 76]) box(x, 0, z - 10, 2, 8, 10, F3(['#3e3546', '#2e222f', '#2e222f']));
+    box(6, 0, z, 84, 16, 4, SHELF_WOOD);
+  }
+  // prateleira de baixo: porta-retrato + globo de neve + livros deitados
+  box(10, 3, z1 + 4, 16, 4, 20, F3(RAMPS.gold));
+  box(12, 7, z1 + 6, 12, 1, 16, { left: '#eaaded' });
+  const [fx, fy] = P(18, 8, z1 + 13);
+  cv.ellipse(fx - 2, fy, 2, 3, '#7a3045');
+  cv.ellipse(fx + 2, fy, 2, 3, '#2e222f');
+  snowGlobe(p, 34, 3, z1 + 4);
+  box(56, 2, z1 + 4, 18, 12, 3, F3(RAMPS.purple));
+  box(57, 3, z1 + 7, 16, 10, 3, F3(RAMPS.teal));
+  // prateleira de cima: livros em pé, bonequinho do gato e vaso com jiboia
+  const end = books(p, 10, z2 + 4, 7, 5, 24);
+  // gatinho (bonequinho)
+  const [kx, ky] = P(end + 8, 8, z2 + 4);
+  const k = (dx, dy, c) => cv.set(Math.round(kx) + dx, Math.round(ky) + dy, c);
+  for (let yy = -9; yy <= -1; yy++) for (let xx = -3; xx <= 3; xx++) k(xx, yy, '#3e3546');
+  k(-3, -10, '#3e3546');
+  k(3, -10, '#3e3546');
+  k(-2, -7, '#e83b3b');
+  k(2, -7, '#e83b3b');
+  for (let yy = -9; yy <= -5; yy++) {
+    k(-4, yy, '#e83b3b');
+    k(4, yy, '#e83b3b');
+  }
+  for (let xx = -3; xx <= 3; xx++) k(xx, -11, '#ae2334');
+  // vaso com jiboia (folhas descendo pela frente da prateleira)
+  box(70, 3, z2 + 4, 12, 11, 11, F3(RAMPS.rose));
+  const [vx, vy] = P(76, 9, z2 + 15);
+  for (let i = 0; i < 4; i++) cv.ellipse(vx - 6 + i * 4, vy - 3, 3, 2, i % 2 ? '#1ebc73' : '#239063');
+  const vines = [
+    [0, 36],
+    [8, 52],
+    [-8, 24],
+  ];
+  vines.forEach(([dx, len], vi) => {
+    for (let s = 0; s < len; s++) {
+      const px = Math.round(vx + dx + Math.sin(s / 5 + vi) * 2);
+      const py = Math.round(vy + s);
+      cv.set(px, py, '#165a4c');
+      if (s % 6 === 3) {
+        cv.ellipse(px + (s % 12 === 3 ? 3 : -3), py, 2, 2, s % 12 === 3 ? '#1ebc73' : '#91db69');
+      }
+    }
+  });
+  outlineSelective(cv);
+  return p.done();
+}
+
+/** Tomada dupla perto do rodapé (side = parede). */
 export function socket(side) {
-  const d = wallDecorCanvas(side);
-  const { cv, P } = d;
-  const w = side === 'right' ? (a, z) => P(a, 0, z) : (a, z) => P(0, a, z);
-  cv.poly([w(12, 12), w(20, 12), w(20, 22), w(12, 22)], (x, y) => C.white);
-  // furinhos
-  const [a, b] = w(15, 19);
-  const [c2, e] = w(17, 15);
-  cv.set(a, b, C.grey2);
-  cv.set(a + (side === 'right' ? 2 : -2), b + 1, C.grey2);
-  cv.set(c2, e, C.grey2);
-  cv.set(c2 + (side === 'right' ? 2 : -2), e + 1, C.grey2);
-  cv.outline(C.grey3);
-  return d;
+  const p = piece();
+  const { cv } = p;
+  const at = (a, z) => (side === 'right' ? p.P(a, 0.5, z) : p.P(0.5, a, z));
+  cv.poly([at(20, 22), at(34, 22), at(34, 36), at(20, 36)], '#c7dcd0');
+  for (const [a, z] of [
+    [24, 31],
+    [30, 31],
+    [24, 27],
+    [30, 27],
+  ]) {
+    const [x, y] = at(a, z);
+    cv.set(x, y, '#625565');
+  }
+  outlineSelective(cv, 1);
+  return p.done();
+}
+
+// ---------------------------------------------------------------- luz
+
+/** Feixe de sol entrando pela janela e batendo no chão (para brilho aditivo de dia). */
+export function sunbeam() {
+  const p = piece(480, 420, 200, 120);
+  const { cv, P } = p;
+  const { x0, x1 } = WIN;
+  // projeção da janela no piso, esticada para dentro do quarto (+y) e um pouco para +x
+  const quad = [P(x0 + 10, 4, 0), P(x1 + 10, 4, 0), P(x1 + 70, 150, 0), P(x0 + 70, 150, 0)];
+  cv.poly(quad, (x, y) => {
+    const [, wy] = [0, y];
+    void wy;
+    // faixas da travessa e do montante da janela
+    const t = (x - p.ax) - (y - p.ay) * 0.8;
+    if (Math.abs(((t - 46) % 78) - 0) < 3) return null;
+    return dither(x, y) || (x + y) % 3 === 0 ? '#fbb954' : null;
+  });
+  return p.done();
+}
+
+/** Vinheta para escurecer os cantos (alfa em degraus), 320x180 esticada no jogo. */
+export function vignette() {
+  const w = 320,
+    h = 180;
+  const cv = new PixelCanvas(w, h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const dx = (x + 0.5 - w / 2) / (w / 2);
+      const dy = (y + 0.5 - h / 2) / (h / 2);
+      const d = Math.sqrt(dx * dx * 0.9 + dy * dy * 1.1);
+      if (d < 0.62) continue;
+      const a = Math.min(220, Math.floor((d - 0.62) * 420));
+      const step = Math.floor(a / 30) * 30;
+      if (step > 0) cv.set(x, y, '#2e222f', step);
+    }
+  return cv;
 }
