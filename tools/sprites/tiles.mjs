@@ -26,13 +26,13 @@ export function diamond({ fill, light, dark, pattern }) {
 }
 
 export default function generate(out) {
-  diamond({ fill: 'fog', light: 'mist', dark: 'dusk' }).save(`${out}/room/default/floor.png`);
+  diamond({ fill: 'fog', light: 'mist', dark: 'dusk' }).save(`${out}/cenario/padrao/floor.png`);
   const hover = new PixelCanvas(128, 64);
   // Contorno de seleção (só as bordas do losango)
   for (let y = 0; y < 64; y++) {
     const half = y < 32 ? (y + 1) * 2 : (64 - y) * 2;
     for (const x of [64 - half, 64 - half + 1, 64 + half - 1, 64 + half - 2]) hover.set(x, y, 'white');
   }
-  hover.save(`${out}/room/default/tile-hover.png`);
-  return ['room/default/floor.png', 'room/default/tile-hover.png'];
+  hover.save(`${out}/cenario/padrao/tile-hover.png`);
+  return ['cenario/padrao/floor.png', 'cenario/padrao/tile-hover.png'];
 }

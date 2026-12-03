@@ -1,3 +1,4 @@
+import { addPanel } from '../assets.js';
 import Phaser from 'phaser';
 import { P, HEX } from '../art/palette.js';
 import { GAME } from '../config.js';
@@ -63,12 +64,13 @@ export class AvatarHud extends Phaser.Scene {
         }).setOrigin(0, 0.5);
         const w = txt.width + 16;
         const isCatBtn = d.cat || id === 'skin';
-        const box = this.add.rectangle(x, y + 12, w, 24, P.ink, 0.88).setOrigin(0, 0.5)
-          .setStrokeStyle(2, isCatBtn ? P.red : P.dusk);
+        // painel vermelho para ações do gato, painel padrão tingido de cinza para as outras
+        const box = addPanel(this, x, y + 12, w, 24).setOrigin(0, 0.5).setAlpha(0.92);
+        if (!isCatBtn) box.setTint(P.fog);
         txt.setPosition(x + 8, y + 12);
         box.setInteractive({ useHandCursor: true })
-          .on('pointerover', () => box.setFillStyle(P.plum, 0.95))
-          .on('pointerout', () => box.setFillStyle(P.ink, 0.88))
+          .on('pointerover', () => box.setTexture('ui_panel_hover'))
+          .on('pointerout', () => box.setTexture('ui_panel'))
           .on('pointerdown', (_p, _x, _y, ev) => { ev?.stopPropagation?.(); d.run(); });
         this.ui.add([box, txt]);
         x += w + 6;

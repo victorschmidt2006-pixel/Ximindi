@@ -13,7 +13,7 @@ const DIR8_TO_ROW = [ROW.NE, ROW.NE, ROW.SE, ROW.SE, ROW.SE, ROW.SW, ROW.SW, ROW
  * pelo A*, direção, relógio de animação, sombra e plaquinha de nome.
  * Subclasses (Avatar, OwnerCat) criam os sprites e implementam applyFrame().
  *
- * Interface usada pela RoomScene (mesma do PlaceholderWalker):
+ * Interface usada pela RoomScene:
  *   currentTile, followPath(path)
  */
 export class Actor {
@@ -31,7 +31,7 @@ export class Actor {
     this.name = name;
 
     const sc = meta.scale ?? 1; this.sc = sc;
-    this.shadow = scene.add.ellipse(0, 0, 26 * sc, 11 * sc, P.ink, 0.35);
+    this.shadow = scene.add.image(0, 0, 'fx_shadow').setDisplaySize(26 * sc, 11 * sc).setAlpha(0.35);
     this.root = scene.add.container(0, 0);
     this.label = this.makeLabel(name);
 

@@ -18,7 +18,7 @@
 // }
 //
 // AssetDef = { type: 'image' | 'spritesheet', key, url, frameConfig? }
-//   url relativa a public/assets/sprites/
+//   url relativa a public/assets/
 //
 // FurnitureDef = {
 //   id: 'modern_sofa', name: 'Sofá modular',

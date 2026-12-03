@@ -1,50 +1,191 @@
 # Guia de arte do Ximindi
 
-Lista de todos os sprites que o jogo usa, para gerar a arte final e trocar os PNGs sem mexer no código. Cada parte do jogo tem sua seção; quem criar um item, móvel ou animação novo atualiza a seção correspondente.
+Lista de **todos** os sprites que o jogo usa. É a referência para gerar a arte final e trocar os PNGs sem mexer no código.
 
-## Quarto moderno (cenário, móveis e luz)
+> **Regra da casa:** sempre que alguém criar um item, móvel ou animação nova, adiciona a linha aqui no mesmo PR.
 
-Pasta: `public/assets/sprites/` (caminhos abaixo são relativos a ela). Fundo **transparente** (PNG RGBA) em todos. Escala: tile isométrico 2:1 de **128x64 px**, 1 pixel de arte = 1 pixel do jogo, luz vindo de cima-esquerda. Quadros de animação ficam lado a lado na horizontal (spritesheet), todos do mesmo tamanho.
+## Como trocar a arte
 
-Móveis têm uma direção só por enquanto (vista padrão: frente para baixo-esquerda/baixo-direita). Ao trocar a arte, mantenha o tamanho do quadro e o ponto de encaixe; se mudar, ajuste `src/themes/modern/manifest.json` (origin/anchor). O PC gamer também usa posições de LEDs, tela, luz e vapor guardadas no manifest.
+1. Gere o PNG novo com **o mesmo nome, o mesmo tamanho total e o mesmo tamanho de quadro** da tabela.
+2. Substitua o arquivo em `public/assets/<pasta>/`.
+3. Rode `npm run dev` e confira.
 
-| Tipo | Arquivo | Tamanho do quadro (px) | Quadros | O que é | Encaixe |
+Regras que valem para todos os arquivos:
+
+- **Fundo transparente** (PNG com canal alfa). Nenhum sprite tem cor de fundo, a não ser os marcados como "opaco".
+- **Escala:** tile isométrico 2:1 de **128 x 64 px**. 1 pixel da arte = 1 pixel do jogo (exceto onde a tabela diz "exibido 2x" ou "4x").
+- **Luz** vem de cima-esquerda.
+- **Spritesheets:** quadros do mesmo tamanho, lado a lado da esquerda para a direita. Quando há **direções**, cada direção é uma linha (de cima para baixo).
+- **Ponto de encaixe ("pés")**: o pixel do quadro que fica apoiado no chão. Se mudar, ajuste o `anchor`/`origin` no JSON indicado na seção.
+- **Paleta:** a provisória usa a Resurrect 64. A arte final pode usar outras cores, **exceto** nas camadas dos avatares (ver seção Personagens).
+- **Atenção:** `npm run sprites:provisorios` gera de novo a arte provisória e **sobrescreve** os PNGs. Depois de colocar a arte final, não rode esse comando.
+
+## Pastas
+
+```
+public/assets/
+  personagens/   avatar/ (camadas do avatar comum) e gato-dono/ (skin exclusiva)
+  moveis/        moderno/ (móveis do tema; pc-gamer-tela/ = minijogo do PC)
+  cenario/       moderno/ (piso, paredes, janela, decoração de parede) e padrao/
+  efeitos/       sombra, vapor, faíscas e luz/ (manchas de luz)
+  ui/            painéis, ícones, logo/, mascote/ e carregamento/
+```
+
+---
+
+## Personagens
+
+### Avatar comum (camadas): `personagens/avatar/`
+
+O avatar é montado empilhando camadas. **Todas têm o mesmo formato:**
+
+- Quadro **80 x 128 px**, folha de **720 x 512 px** = **9 colunas x 4 linhas**. Exibido 2x no jogo.
+- Pés em **(40, 123)** de cada quadro.
+- **Linhas = direções:** 0 SE (frente-direita), 1 SW (frente-esquerda), 2 NE (costas-direita), 3 NW (costas-esquerda).
+- **Colunas = quadros:** idle0, idle1 (piscar), walk0, walk1, walk2, walk3, sit, wave0, wave1.
+- Ordem das camadas (de trás para frente): cabelo de trás, corpo, tênis, calça, blusa, barba, cabelo, acessório.
+- **Troca de cor:** cada camada é pintada com uma "rampa" de 4 a 5 tons, e o jogo troca esses tons exatos pelos de outra rampa. Pinte a arte nova **só com os tons da rampa padrão** da camada (lista em `personagens/avatar/avatars.json`, campo `ramps`), ou atualize as rampas nesse JSON.
+
+| Arquivo | Camada | Rampa padrão | O que é |
+|---|---|---|---|
+| body/m.png | corpo | skin_tan | Corpo masculino (Schmidt) |
+| body/f.png | corpo | skin_tan | Corpo feminino (Duda) |
+| hair/curly.png | cabelo | hair_brown | Cabelo cacheado (Schmidt) |
+| hair/long.png | cabelo | hair_brown | Cabelo longo liso, parte da frente (Duda) |
+| hair/long_back.png | cabelo de trás | hair_brown | Cabelo longo, parte que fica atrás do corpo |
+| beard/short.png | barba | hair_brown | Barba curta |
+| top/tee_m.png | blusa | cloth_beige | Camiseta |
+| top/crop_f.png | blusa | cloth_olive | Cropped |
+| bottom/baggy_m.png | calça | cloth_black | Calça larga masculina |
+| bottom/baggy_f.png | calça | cloth_black | Calça larga feminina |
+| shoes/sneakers.png | tênis | cloth_white | Tênis branco |
+| acc/chain.png | acessório | gold | Corrente dourada |
+| acc/earrings.png | acessório | gold | Brincos |
+
+### Gato do dono (skin exclusiva): `personagens/gato-dono/`
+
+| Arquivo | Tamanho | Quadros | Direções | O que é |
+|---|---|---|---|---|
+| cat.png | 1680 x 512 (quadro 80 x 128) | 21 colunas | 4 linhas (SE, SW, NE, NW) | Gato completo. Colunas: idle0, idle_blink, idle_ear, walk0-3, sit, wave0-1, dance0-3, lie0-1, stretch0-2 (visto de lado), play0-1. Pés em (40, 123) |
+| led.png | 1680 x 512 (quadro 80 x 128) | 21 | 4 | Só os pixels do LED do fone, nos mesmos quadros do cat.png (o jogo faz pulsar com brilho aditivo) |
+| tail.png | 320 x 512 (quadro 80 x 128) | 4 (balanço) | 4 | Rabo, separado para balançar |
+| badge.png | 11 x 9 | 1 | - | Coroa do selo "Dono" ao lado do nome |
+
+Posições e animações: `personagens/gato-dono/owner-cat.json`.
+
+---
+
+## Móveis: `moveis/moderno/`
+
+Móveis têm uma direção por enquanto. Encaixe = pés do quadro. Dados em `src/themes/modern/manifest.json`.
+
+| Arquivo | Tamanho total | Quadro | Quadros | O que é | Pés |
 |---|---|---|---|---|---|
-| cenário | room/modern/floor.png | 128x64 | 1 | Taco de madeira do piso (losango 128x64) | - |
-| cenário | room/modern/floor-b.png | 128x64 | 1 | Variação do taco (reserva) | - |
-| cenário | room/modern/wall-right.png | 75x278 | 1 | Parede de trás-direita, 1 tile (com lambri, rodapé e topo cortado) | vértice de cima do tile |
-| cenário | room/modern/wall-right-corner.png | 86x284 | 1 | Mesma parede, tile do canto (topo cobre a quina) | vértice de cima do tile |
-| cenário | room/modern/wall-left.png | 76x278 | 1 | Parede de trás-esquerda, 1 tile | vértice de cima do tile |
-| cenário | room/modern/wall-end-right.png | 76x274 | 1 | Ponta cortada da parede direita (maquete) | vértice de cima do tile |
-| cenário | room/modern/wall-end-left.png | 77x274 | 1 | Ponta cortada da parede esquerda (maquete) | vértice de cima do tile |
-| cenário | room/modern/slab-left.png | 65x92 | 1 | Espessura do piso na frente-esquerda, 1 tile | vértice de cima do tile |
-| cenário | room/modern/slab-left-wall.png | 77x92 | 1 | Idem, tile do canto (inclui espessura da parede) | vértice de cima do tile |
-| cenário | room/modern/slab-right.png | 65x92 | 1 | Espessura do piso na frente-direita, 1 tile | vértice de cima do tile |
-| cenário | room/modern/slab-right-wall.png | 77x92 | 1 | Idem, tile do canto | vértice de cima do tile |
-| cenário | room/modern/window-view.png | 104x184 | 2 | Vista da janela (cidade): quadro 0 dia, 1 noite. Brilha no escuro | vértice de cima do tile |
-| cenário | room/modern/window-frame.png | 147x272 | 1 | Moldura, peitoril com vasinho, varão com argolas e cortinas | vértice de cima do tile |
-| cenário | room/modern/cork-board.png | 108x174 | 1 | Mural de cortiça com bilhetes e foto (parede esquerda, ~1,5 tile) | vértice de cima do tile |
-| cenário | room/modern/frames.png | 114x144 | 1 | Quadros: paisagem, foto do casal e pôster Ximindi TV (parede esquerda, 2 tiles) | vértice de cima do tile |
-| cenário | room/modern/shelf-tv.png | 134x186 | 1 | Prateleira acima da TV: livros, relógio digital (visor vazio, a hora é desenhada pelo jogo), ursinho, plantinha | vértice de cima do tile |
-| cenário | room/modern/shelf-desk.png | 102x211 | 1 | Duas prateleiras acima do PC: porta-retrato, globo de neve, livros, bonequinho do gato, jiboia | vértice de cima do tile |
-| cenário | room/modern/socket-left.png | 36x27 | 1 | Tomada (parede esquerda) | vértice de cima do tile |
-| cenário | room/modern/socket-right.png | 34x28 | 1 | Tomada (parede direita) | vértice de cima do tile |
-| cenário | room/modern/sunbeam.png | 164x162 | 1 | Feixe de sol no chão (brilho aditivo, só de dia) | vértice de cima do tile |
-| cenário | room/modern/vignette.png | 320x180 | 1 | Vinheta dos cantos (escurece a tela, esticada para 1280x720) | - |
-| móvel | furniture/modern/bed.png | 326x276 | 1 | Cama de casal com cabeceira, colcha, travesseiros e pelúcia do gatinho (ocupa 3x2 tiles) | pés: (163,273) |
-| móvel | furniture/modern/nightstand.png | 134x180 | 2 | Mesinha de cabeceira com abajur: quadro 0 apagado, 1 aceso (ocupa 1x1 tiles) | pés: (67,177) |
-| móvel | furniture/modern/tv-rack.png | 198x232 | 2 | Rack com TV e videogame: quadro 0 TV desligada, 1 ligada (ocupa 2x1 tiles) | pés: (99,229) |
-| móvel | furniture/modern/gaming-desk.png | 198x242 | 1 | Mesa do PC gamer (monitor, gabinete, teclado, lanche, caneca, cabos). LEDs e tela são desenhados pelo jogo por cima, nas posições do manifest (ocupa 2x1 tiles) | pés: (99,239) |
-| móvel | furniture/modern/gaming-chair.png | 134x200 | 1 | Cadeira gamer: assento (fica embaixo do avatar) (ocupa 1x1 tiles) | pés: (67,197) |
-| móvel | furniture/modern/gaming-chair-back.png | 134x200 | 1 | Cadeira gamer: encosto (fica por cima do avatar) | pés: (67,197) |
-| móvel | furniture/modern/rug.png | 326x170 | 1 | Tapete ondulado (ocupa 3x2 tiles) | pés: (163,167) |
-| móvel | furniture/modern/cushion-sage.png | 134x94 | 1 | Almofada de chão verde (ocupa 1x1 tiles) | pés: (67,91) |
-| móvel | furniture/modern/cushion-rose.png | 134x94 | 1 | Almofada de chão rosa (ocupa 1x1 tiles) | pés: (67,91) |
-| móvel | furniture/modern/slippers.png | 134x82 | 1 | Pantufas (ocupa 1x1 tiles) | pés: (67,79) |
-| móvel | furniture/modern/tall-plant.png | 134x240 | 4 | Figueira-lira em vaso (balança) (ocupa 1x1 tiles) | pés: (67,237) |
-| luz | lighting/glow-warm.png | 192x96 | 1 | Mancha de luz warm (mistura aditiva) | centro |
-| luz | lighting/glow-cool.png | 192x96 | 1 | Mancha de luz cool (mistura aditiva) | centro |
-| luz | lighting/glow-white.png | 192x96 | 1 | Mancha de luz white (mistura aditiva) | centro |
-| luz | lighting/glow-pink.png | 192x96 | 1 | Mancha de luz pink (mistura aditiva) | centro |
+| bed.png | 326 x 276 | 326 x 276 | 1 | Cama de casal com cabeceira, colcha, travesseiros e pelúcia (3x2 tiles) | (163, 273) |
+| nightstand.png | 268 x 180 | 134 x 180 | 2 | Mesinha com abajur: 0 apagado, 1 aceso (1x1) | (67, 177) |
+| tv-rack.png | 396 x 232 | 198 x 232 | 2 | Rack com TV e videogame: 0 TV desligada, 1 ligada (2x1) | (99, 229) |
+| gaming-desk.png | 198 x 242 | 198 x 242 | 1 | Mesa do PC gamer com monitor (tela apagada), gabinete, teclado, lanche, caneca, cabos (2x1) | (99, 239) |
+| gaming-chair.png | 134 x 200 | 134 x 200 | 1 | Cadeira gamer: assento (fica embaixo do avatar) (1x1) | (67, 197) |
+| gaming-chair-back.png | 134 x 200 | 134 x 200 | 1 | Cadeira gamer: encosto (fica por cima do avatar) | (67, 197) |
+| rug.png | 326 x 170 | 326 x 170 | 1 | Tapete ondulado (3x2) | (163, 167) |
+| cushion-sage.png | 134 x 94 | 134 x 94 | 1 | Almofada de chão verde (1x1) | (67, 91) |
+| cushion-rose.png | 134 x 94 | 134 x 94 | 1 | Almofada de chão rosa (1x1) | (67, 91) |
+| slippers.png | 134 x 82 | 134 x 82 | 1 | Pantufas (1x1) | (67, 79) |
+| tall-plant.png | 536 x 240 | 134 x 240 | 4 | Figueira em vaso balançando (1x1) | (67, 237) |
 
-**Desenhado pelo jogo (não precisa de PNG):** cor dos LEDs RGB, conteúdo da tela do PC (minijogo da navezinha), dígitos do relógio digital e vapor da caneca.
+### PC gamer
+
+| Arquivo | Tamanho total | Quadro | Quadros | O que é |
+|---|---|---|---|---|
+| pc-gamer-leds.png | 2376 x 242 | 198 x 242 | 12 | Só os LEDs RGB da mesa (gabinete, fans, teclado, mouse, fita), mesmo enquadramento do gaming-desk.png. Cada quadro é um passo do arco-íris; o jogo toca em loop quando o PC está ligado |
+
+**Tela do minijogo:** `moveis/moderno/pc-gamer-tela/`. A tela tem **35 x 22 pixels de jogo**; o jogo amplia 2x e inclina na face do monitor. Fundo transparente, exceto `fundo.png` e `boot.png` (opacos).
+
+| Arquivo | Tamanho total | Quadro | Quadros | O que é |
+|---|---|---|---|---|
+| fundo.png | 35 x 22 | 35 x 22 | 1 | Espaço com a linha do placar (opaco) |
+| boot.png | 420 x 22 | 35 x 22 | 12 | Tela de ligar: logo X e barra enchendo (opaco) |
+| nave.png | 10 x 3 | 5 x 3 | 2 | Navezinha: 0 com chama, 1 sem chama (coluna 0 = chama) |
+| inimigo.png | 6 x 3 | 3 x 3 | 2 | Inimigo: 0 com brilho, 1 sem |
+| tiro.png | 2 x 1 | 2 x 1 | 1 | Tiro |
+| estrela.png | 2 x 1 | 1 x 1 | 2 | Estrela: 0 fraca, 1 forte |
+| explosao.png | 78 x 13 | 13 x 13 | 6 | Explosão pequena (inimigo), centro (6, 6) |
+| explosao-grande.png | 130 x 13 | 13 x 13 | 10 | Explosão grande (nave), centro (6, 6) |
+| digitos.png | 30 x 5 | 3 x 5 | 10 | Números 0 a 9 do placar |
+| coracao.png | 3 x 3 | 3 x 3 | 1 | Vida |
+
+---
+
+## Cenário: `cenario/`
+
+Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/themes/modern/manifest.json`.
+
+| Arquivo | Tamanho total | Quadros | O que é | Encaixe |
+|---|---|---|---|---|
+| moderno/floor.png | 128 x 64 | 1 | Taco de madeira do piso (losango) | centro do tile |
+| moderno/floor-b.png | 128 x 64 | 1 | Variação do taco (reserva) | centro do tile |
+| moderno/wall-right.png | 75 x 278 | 1 | Parede de trás-direita, 1 tile (lambri, rodapé, topo cortado) | topo do tile |
+| moderno/wall-right-corner.png | 86 x 284 | 1 | Mesma parede, tile do canto | topo do tile |
+| moderno/wall-left.png | 76 x 278 | 1 | Parede de trás-esquerda, 1 tile | topo do tile |
+| moderno/wall-end-right.png | 76 x 274 | 1 | Ponta cortada da parede direita (maquete) | topo do tile |
+| moderno/wall-end-left.png | 77 x 274 | 1 | Ponta cortada da parede esquerda (maquete) | topo do tile |
+| moderno/slab-left.png | 65 x 92 | 1 | Espessura do piso, frente-esquerda | topo do tile |
+| moderno/slab-left-wall.png | 77 x 92 | 1 | Idem, tile do canto | topo do tile |
+| moderno/slab-right.png | 65 x 92 | 1 | Espessura do piso, frente-direita | topo do tile |
+| moderno/slab-right-wall.png | 77 x 92 | 1 | Idem, tile do canto | topo do tile |
+| moderno/window-view.png | 208 x 184 (quadro 104 x 184) | 2 | Vista da janela: 0 dia, 1 noite (cidade) | topo do tile |
+| moderno/window-frame.png | 147 x 272 | 1 | Moldura, peitoril com vasinho, varão com argolas e cortinas | topo do tile |
+| moderno/cork-board.png | 108 x 174 | 1 | Mural de cortiça com bilhetes e foto | topo do tile |
+| moderno/frames.png | 114 x 144 | 1 | Quadros: paisagem, foto do casal, pôster Ximindi TV | topo do tile |
+| moderno/shelf-tv.png | 134 x 186 | 1 | Prateleira acima da TV: livros, relógio digital (visor vazio), ursinho, plantinha | topo do tile |
+| moderno/relogio-digitos.png | 33 x 5 (quadro 3 x 5) | 11 | Números do relógio digital: 0 a 9 e dois-pontos (quadro 10). O jogo monta a hora real e inclina no visor | visor do shelf-tv |
+| moderno/shelf-desk.png | 102 x 211 | 1 | Prateleiras acima do PC: porta-retrato, globo de neve, livros, bonequinho, jiboia | topo do tile |
+| moderno/socket-left.png | 36 x 27 | 1 | Tomada (parede esquerda) | topo do tile |
+| moderno/socket-right.png | 34 x 28 | 1 | Tomada (parede direita) | topo do tile |
+| moderno/sunbeam.png | 164 x 162 | 1 | Feixe de sol no chão (brilho aditivo, só de dia) | topo do tile |
+| moderno/vignette.png | 320 x 180 | 1 | Vinheta dos cantos, esticada para 1280 x 720 | tela toda |
+| padrao/floor.png | 128 x 64 | 1 | Piso reserva para temas sem arte | centro do tile |
+| padrao/tile-hover.png | 128 x 64 | 1 | Contorno do tile sob o mouse | centro do tile |
+
+---
+
+## Efeitos: `efeitos/`
+
+| Arquivo | Tamanho total | Quadros | O que é |
+|---|---|---|---|
+| sombra.png | 26 x 11 | 1 | Sombra no chão sob os personagens (o jogo aplica transparência e escala) |
+| vapor.png | 12 x 4 (quadro 4 x 4) | 3 | Fumacinha da caneca, 3 tamanhos |
+| faisca.png | 4 x 4 | 1 | Partícula (aura do gato, faíscas do carregamento). Branca: o jogo pinta de vermelho/laranja |
+| luz/glow-warm.png | 192 x 96 | 1 | Mancha de luz quente (abajur), brilho aditivo |
+| luz/glow-cool.png | 192 x 96 | 1 | Mancha de luz fria (telas) |
+| luz/glow-white.png | 192 x 96 | 1 | Mancha de luz branca |
+| luz/glow-pink.png | 192 x 96 | 1 | Mancha de luz rosa (LEDs) |
+
+---
+
+## Interface: `ui/`
+
+| Arquivo | Tamanho total | Quadros | O que é |
+|---|---|---|---|
+| painel.png | 24 x 24 | 1 | Painel/botão esticável (nine-slice: bordas de 6 px não esticam). Usado no nome do quarto, botão dia/noite e botões de ação |
+| painel-hover.png | 24 x 24 | 1 | Mesmo painel com o mouse em cima |
+| icone-dia.png | 24 x 24 | 1 | Ícone de sol do botão dia/noite |
+| icone-noite.png | 24 x 24 | 1 | Ícone de lua |
+| logo/logo.png | 178 x 42 | 1 | Logo "XIMINDI" (exibido 3x na tela de carregamento) |
+| mascote/mascot.png | 256 x 132 (quadro 128 x 132) | 2 | Gatinho mascote em busto: 0 normal, 1 piscando (exibido 3x) |
+| mascote/mascot-glow.png | 128 x 132 | 1 | Só os aros do fone do mascote, para o brilho pulsante |
+| mascote/favicon.png | 32 x 32 | 1 | Ícone da aba do navegador |
+| carregamento/fundo.png | 320 x 180 | 1 | Fundo da tela de carregamento (opaco, exibido 4x = 1280 x 720) |
+| carregamento/brilho.png | 100 x 100 | 1 | Brilho vermelho atrás do mascote (aditivo, exibido 4x) |
+| carregamento/estrela.png | 2 x 1 (quadro 1 x 1) | 2 | Estrelinha: 0 branca, 1 rosa (exibida 4x) |
+| carregamento/barra-moldura.png | 428 x 22 | 1 | Moldura da barra de progresso |
+| carregamento/barra-cheia.png | 420 x 14 | 1 | Barra cheia (o jogo mostra só a parte já carregada) |
+
+---
+
+## O que continua no código (não é sprite)
+
+- **Textos** (nomes, botões, "carregando…"): fonte do sistema.
+- **Efeitos de luz:** iluminação dinâmica, escurecer à noite, cor da luz das telas e do gabinete, brilho aditivo.
+- **Lógica** do minijogo, relógio e animações: só posicionam e trocam quadros dos PNGs acima.
+- **Paredes de reserva** da RoomScene: só aparecem num tema que ainda não tenha PNGs de parede.

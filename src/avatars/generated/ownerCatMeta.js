@@ -1,4 +1,4 @@
-// GERADO por tools/sprites (npm run sprites). Não edite à mão.
+// GERADO por tools/sprites (npm run sprites:provisorios). Não edite à mão.
 export const OWNER_CAT_META = {
   "frameWidth": 80,
   "frameHeight": 128,

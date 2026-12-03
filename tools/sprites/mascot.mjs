@@ -2,7 +2,7 @@
 // Feito A PARTIR da arte oficial do canal (docs/referencias/mascote-gato-gamer.png):
 // a imagem é reduzida para pixel art, as cores são presas a uma rampa curta da
 // Resurrect 64 (preto, vermelho e brancos), e depois o contorno é limpo.
-// Saídas em public/assets/sprites/mascot/:
+// Saídas em public/assets/mascot/:
 //   mascot.png        — busto pixel art, frame 0 parado, frame 1 piscando
 //   mascot-glow.png   — máscara do LED/aros do fone (o jogo faz pulsar)
 //   favicon.png       — 32x32
@@ -155,8 +155,8 @@ export default function generate(out) {
   const ref = loadRef();
   const base = strongOutline(despeckle(pixelize(ref)));
   const blink = blinkFrame(base, ref);
-  sheet([base, blink]).save(`${out}/mascot/mascot.png`);
-  glowMask(base).save(`${out}/mascot/mascot-glow.png`);
+  sheet([base, blink]).save(`${out}/ui/mascote/mascot.png`);
+  glowMask(base).save(`${out}/ui/mascote/mascot-glow.png`);
   // favicon 32x32: reduz o busto pegando o pixel central de cada bloco
   const fav = new PixelCanvas(32, 32);
   const k = base.h / 32;
@@ -165,7 +165,6 @@ export default function generate(out) {
     const v = base.get(Math.floor(off + x * k + k / 2), Math.floor(y * k + k / 2));
     if (v) fav.set(x, y, v);
   }
-  fav.save(`${out}/mascot/favicon.png`);
-  base.scaled(4).save(`${out}/mascot/preview-x4.png`);
-  return [`mascot/mascot.png (${base.w}x${base.h} x2)`, 'mascot/mascot-glow.png', 'mascot/favicon.png'];
+  fav.save(`${out}/ui/mascote/favicon.png`);
+  return [`ui/mascote/mascot.png (${base.w}x${base.h} x2)`, 'ui/mascote/mascot-glow.png', 'ui/mascote/favicon.png'];
 }

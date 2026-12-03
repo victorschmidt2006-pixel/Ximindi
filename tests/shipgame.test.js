@@ -1,15 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ShipGame } from '../src/furniture/pc-gamer/ShipGame.js';
-import { R64 } from '../tools/sprites/lib/palette.js';
+import fs from 'node:fs';
+import { PNG } from 'pngjs';
+import { ShipGame, SHIP_SPRITES } from '../src/furniture/pc-gamer/ShipGame.js';
 
-test('minijogo da tela roda em loop só com cores da paleta', () => {
-  const g = new ShipGame(38, 21);
-  const used = new Set();
+const frames = Object.fromEntries(Object.entries(SHIP_SPRITES).map(([k, v]) => {
+  const png = PNG.sync.read(fs.readFileSync(`public/assets/${v.url}`));
+  return [k, v.frameWidth ? (png.width / v.frameWidth) * (png.height / v.frameHeight) : 1];
+}));
+
+test('minijogo da tela roda em loop usando só os sprites dos PNGs', () => {
+  const g = new ShipGame(35, 22);
   for (let i = 0; i < 600; i++) {
     g.step();
-    g.draw((x, y, c) => used.add(c));
+    g.draw((key, frame) => {
+      assert.ok(key in frames, `sprite desconhecido: ${key}`);
+      assert.ok(frame >= 0 && frame < frames[key], `${key} sem o quadro ${frame}`);
+    });
   }
-  for (const c of used) assert.ok(R64.includes(c), `cor fora da Resurrect 64: ${c}`);
-  assert.ok(g.tick === 600);
+  assert.equal(g.tick, 600);
 });

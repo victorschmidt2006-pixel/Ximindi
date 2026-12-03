@@ -2,7 +2,7 @@
 // canal Ximindi TV): olhos vermelhos marotos, orelhas com interior vermelho,
 // headset vermelho com microfone e moletom preto com debrum e cordões vermelhos.
 //
-// Gera em public/assets/sprites/owner-cat/:
+// Gera em public/assets/owner-cat/:
 //   cat.png  — corpo (sem rabo), 21 colunas x 4 linhas, frame 40x64
 //   led.png  — só os pixels de LED do fone (mesma grade), para pulsar com brilho aditivo
 //   tail.png — rabo separado, 4 frames de balanço x 4 direções (mesma âncora)
@@ -311,7 +311,7 @@ function render(frame, dirIdx) {
 }
 
 export function buildOwnerCat(outRoot) {
-  const outDir = path.join(outRoot, 'owner-cat');
+  const outDir = path.join(outRoot, 'personagens/gato-dono');
   const cat = new Sheet(FW, FH, FRAMES.length, 4), led = new Sheet(FW, FH, FRAMES.length, 4), tail = new Sheet(FW, FH, 4, 4);
   DIRS.forEach((_, d) => {
     FRAMES.forEach((fr, c) => { const r = render(fr, d); cat.put(r.body, c, d); led.put(r.led, c, d); });
@@ -348,11 +348,11 @@ export function buildOwnerCat(outRoot) {
 
 export default async function generate(outRoot) {
   buildOwnerCat(outRoot);
-  return ['owner-cat/cat.png', 'owner-cat/led.png', 'owner-cat/tail.png', 'owner-cat/badge.png'];
+  return ['personagens/gato-dono/cat.png', 'personagens/gato-dono/led.png', 'personagens/gato-dono/tail.png', 'personagens/gato-dono/badge.png'];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/assets/sprites');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/assets');
   buildOwnerCat(root);
   console.log('gato do dono gerado em', path.join(root, 'owner-cat'));
 }
