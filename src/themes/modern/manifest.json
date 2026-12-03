@@ -3,76 +3,76 @@
   "slab": 28,
   "room": {
     "floor": {
-      "url": "room/modern/floor.png"
+      "url": "cenario/moderno/floor.png"
     },
     "floor-b": {
-      "url": "room/modern/floor-b.png"
+      "url": "cenario/moderno/floor-b.png"
     },
     "wall-right": {
-      "url": "room/modern/wall-right.png",
+      "url": "cenario/moderno/wall-right.png",
       "origin": {
         "x": 0,
         "y": 0.88489
       }
     },
     "wall-right-corner": {
-      "url": "room/modern/wall-right-corner.png",
+      "url": "cenario/moderno/wall-right-corner.png",
       "origin": {
         "x": 0.12791,
         "y": 0.88732
       }
     },
     "wall-left": {
-      "url": "room/modern/wall-left.png",
+      "url": "cenario/moderno/wall-left.png",
       "origin": {
         "x": 0.98684,
         "y": 0.88489
       }
     },
     "wall-end-right": {
-      "url": "room/modern/wall-end-right.png",
+      "url": "cenario/moderno/wall-end-right.png",
       "origin": {
         "x": 0,
         "y": 0.78102
       }
     },
     "wall-end-left": {
-      "url": "room/modern/wall-end-left.png",
+      "url": "cenario/moderno/wall-end-left.png",
       "origin": {
         "x": 0.98701,
         "y": 0.78102
       }
     },
     "slab-left": {
-      "url": "room/modern/slab-left.png",
+      "url": "cenario/moderno/slab-left.png",
       "origin": {
         "x": 0.98462,
         "y": 0
       }
     },
     "slab-left-wall": {
-      "url": "room/modern/slab-left-wall.png",
+      "url": "cenario/moderno/slab-left-wall.png",
       "origin": {
         "x": 0.98701,
         "y": 0
       }
     },
     "slab-right": {
-      "url": "room/modern/slab-right.png",
+      "url": "cenario/moderno/slab-right.png",
       "origin": {
         "x": 0,
         "y": 0
       }
     },
     "slab-right-wall": {
-      "url": "room/modern/slab-right-wall.png",
+      "url": "cenario/moderno/slab-right-wall.png",
       "origin": {
         "x": 0,
         "y": 0
       }
     },
     "window-view": {
-      "url": "room/modern/window-view.png",
+      "url": "cenario/moderno/window-view.png",
       "frameWidth": 104,
       "frameHeight": 184,
       "origin": {
@@ -81,28 +81,28 @@
       }
     },
     "window-frame": {
-      "url": "room/modern/window-frame.png",
+      "url": "cenario/moderno/window-frame.png",
       "origin": {
         "x": 0.10204,
         "y": 0.79412
       }
     },
     "cork-board": {
-      "url": "room/modern/cork-board.png",
+      "url": "cenario/moderno/cork-board.png",
       "origin": {
         "x": 0.99074,
         "y": 0.99425
       }
     },
     "frames": {
-      "url": "room/modern/frames.png",
+      "url": "cenario/moderno/frames.png",
       "origin": {
         "x": 0.99123,
         "y": 0.99306
       }
     },
     "shelf-tv": {
-      "url": "room/modern/shelf-tv.png",
+      "url": "cenario/moderno/shelf-tv.png",
       "origin": {
         "x": 0.09701,
         "y": 0.99462
@@ -115,40 +115,40 @@
       }
     },
     "shelf-desk": {
-      "url": "room/modern/shelf-desk.png",
+      "url": "cenario/moderno/shelf-desk.png",
       "origin": {
         "x": 0.10784,
         "y": 0.99526
       }
     },
     "socket-left": {
-      "url": "room/modern/socket-left.png",
+      "url": "cenario/moderno/socket-left.png",
       "origin": {
         "x": 0.97222,
         "y": 0.96296
       }
     },
     "socket-right": {
-      "url": "room/modern/socket-right.png",
+      "url": "cenario/moderno/socket-right.png",
       "origin": {
         "x": 0,
         "y": 0.96429
       }
     },
     "sunbeam": {
-      "url": "room/modern/sunbeam.png",
+      "url": "cenario/moderno/sunbeam.png",
       "origin": {
         "x": 0.32927,
         "y": 0
       }
     },
     "vignette": {
-      "url": "room/modern/vignette.png"
+      "url": "cenario/moderno/vignette.png"
     }
   },
   "furniture": {
     "bed": {
-      "url": "furniture/modern/bed.png",
+      "url": "moveis/moderno/bed.png",
       "frameWidth": 326,
       "frameHeight": 276,
       "frames": 1,
@@ -168,7 +168,7 @@
       }
     },
     "nightstand": {
-      "url": "furniture/modern/nightstand.png",
+      "url": "moveis/moderno/nightstand.png",
       "frameWidth": 134,
       "frameHeight": 180,
       "frames": 2,
@@ -192,7 +192,7 @@
       }
     },
     "tv-rack": {
-      "url": "furniture/modern/tv-rack.png",
+      "url": "moveis/moderno/tv-rack.png",
       "frameWidth": 198,
       "frameHeight": 232,
       "frames": 2,
@@ -216,7 +216,7 @@
       }
     },
     "gaming-desk": {
-      "url": "furniture/modern/gaming-desk.png",
+      "url": "moveis/moderno/gaming-desk.png",
       "frameWidth": 198,
       "frameHeight": 242,
       "frames": 1,
@@ -2252,7 +2252,7 @@
       }
     },
     "gaming-chair": {
-      "url": "furniture/modern/gaming-chair.png",
+      "url": "moveis/moderno/gaming-chair.png",
       "frameWidth": 134,
       "frameHeight": 200,
       "frames": 1,
@@ -2270,10 +2270,10 @@
         "x": 0.5,
         "y": 0.985
       },
-      "back": "furniture/modern/gaming-chair-back.png"
+      "back": "moveis/moderno/gaming-chair-back.png"
     },
     "rug": {
-      "url": "furniture/modern/rug.png",
+      "url": "moveis/moderno/rug.png",
       "frameWidth": 326,
       "frameHeight": 170,
       "frames": 1,
@@ -2293,7 +2293,7 @@
       }
     },
     "cushion-sage": {
-      "url": "furniture/modern/cushion-sage.png",
+      "url": "moveis/moderno/cushion-sage.png",
       "frameWidth": 134,
       "frameHeight": 94,
       "frames": 1,
@@ -2313,7 +2313,7 @@
       }
     },
     "cushion-rose": {
-      "url": "furniture/modern/cushion-rose.png",
+      "url": "moveis/moderno/cushion-rose.png",
       "frameWidth": 134,
       "frameHeight": 94,
       "frames": 1,
@@ -2333,7 +2333,7 @@
       }
     },
     "slippers": {
-      "url": "furniture/modern/slippers.png",
+      "url": "moveis/moderno/slippers.png",
       "frameWidth": 134,
       "frameHeight": 82,
       "frames": 1,
@@ -2353,7 +2353,7 @@
       }
     },
     "tall-plant": {
-      "url": "furniture/modern/tall-plant.png",
+      "url": "moveis/moderno/tall-plant.png",
       "frameWidth": 134,
       "frameHeight": 240,
       "frames": 4,
@@ -2374,9 +2374,9 @@
     }
   },
   "lighting": {
-    "glow-warm": "lighting/glow-warm.png",
-    "glow-cool": "lighting/glow-cool.png",
-    "glow-white": "lighting/glow-white.png",
-    "glow-pink": "lighting/glow-pink.png"
+    "glow-warm": "efeitos/luz/glow-warm.png",
+    "glow-cool": "efeitos/luz/glow-cool.png",
+    "glow-white": "efeitos/luz/glow-white.png",
+    "glow-pink": "efeitos/luz/glow-pink.png"
   }
 }

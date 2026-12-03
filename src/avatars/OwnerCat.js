@@ -36,7 +36,7 @@ export class OwnerCat extends Actor {
     this.makeOwnerTag(name);
 
     // aura vermelha ao andar
-    this.aura = scene.add.particles(0, 0, '__WHITE', {
+    this.aura = scene.add.particles(0, 0, 'fx_spark', {
       lifespan: { min: 500, max: 900 },
       speedY: { min: -26 * sc, max: -8 * sc },
       speedX: { min: -10 * sc, max: 10 * sc },

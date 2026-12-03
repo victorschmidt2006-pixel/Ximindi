@@ -100,7 +100,6 @@ export function renderWord(word) {
 
 export default function generate(out) {
   const word = renderWord('XIMINDI');
-  word.save(`${out}/logo/logo.png`);
-  word.scaled(4).save(`${out}/logo/preview-x4.png`);
-  return [`logo/logo.png (${word.w}x${word.h})`];
+  word.save(`${out}/ui/logo/logo.png`);
+  return [`ui/logo/logo.png (${word.w}x${word.h})`];
 }

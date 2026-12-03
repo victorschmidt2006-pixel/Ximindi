@@ -83,7 +83,7 @@ O **gatinho preto com fone gamer vermelho** é o avatar do dono e ninguém mais 
 
 ### Mascote (logo e carregamento)
 
-- `public/assets/sprites/mascot/mascot.png`: busto 48 x 48, 6 frames (parado, piscando, orelha mexendo; cada um com LED normal e aceso).
+- `public/assets/mascot/mascot.png`: busto 48 x 48, 6 frames (parado, piscando, orelha mexendo; cada um com LED normal e aceso).
 - `mascot-sticker.png`: mesma coisa com borda branca de "adesivo", como no logo do canal.
 - Exibido ampliado em fator inteiro (x4) para manter os pixels nítidos.
 
@@ -97,14 +97,14 @@ O **gatinho preto com fone gamer vermelho** é o avatar do dono e ninguém mais 
 
 ## 6. Interface
 
-- Caixas com fundo `ink` (~85–90% opacidade) e borda `red` de 2 px.
+- Caixas e botões usam `ui/painel.png` (nine-slice): fundo `ink`, borda `red`.
 - Texto `white` para títulos, `mist` para dicas.
 - Fonte provisória: monoespaçada do sistema. Uma fonte pixel própria está planejada.
 - Ícones desenhados em pixel art com a mesma paleta.
 
 ## 7. Arquivos e ferramentas
 
-- Sprites são gerados por código: `npm run sprites` roda `tools/sprites/generate.mjs`.
-- Saída em `public/assets/sprites/<categoria>/` — PNGs normais, dá para abrir e editar no **Piskel** ou **LibreSprite**.
-- **Atenção:** se você editar um PNG à mão, rodar `npm run sprites` de novo sobrescreve esse arquivo. Para manter a edição manual, tire o gerador correspondente da lista em `tools/sprites/generate.mjs` (ou salve com outro nome).
+- **A arte atual é provisória.** A arte final entra trocando os PNGs em `public/assets/` (personagens, moveis, cenario, efeitos, ui). Tudo está listado no `GUIA_ARTE.md` com nome, tamanho e quadros.
+- Nada visual é desenhado direto no código do jogo; o código só posiciona e anima os PNGs (exceto efeitos de luz).
+- A arte provisória vem de `npm run sprites:provisorios` (`tools/sprites/generate.mjs`). **Esse comando sobrescreve os PNGs**: não rode depois de colocar a arte final.
 - Helper de desenho: `tools/sprites/lib/PixelCanvas.mjs` (pixels, retângulos, elipses, polígonos, linhas, mapas ASCII, contorno automático, spritesheet).

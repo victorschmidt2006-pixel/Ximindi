@@ -1,8 +1,8 @@
 // Móveis do tema Moderno (v2). Imagens e âncoras vêm do manifest.json gerado por
-// tools/sprites/modern/build.js (rode `npm run sprites modern` depois de mudar a arte).
+// tools/sprites/modern/build.js (rode `npm run sprites:provisorios modern` depois de mudar a arte).
 import { depthFor } from '../../iso/IsoMath.js';
 import { getLighting } from '../../lighting/LightingSystem.js';
-import { PcGamer } from '../../furniture/pc-gamer/PcGamer.js';
+import { PcGamer, PC_SPRITES } from '../../furniture/pc-gamer/PcGamer.js';
 import manifest from './manifest.json';
 
 const M = manifest.furniture;
@@ -29,13 +29,14 @@ const flat = (layer) => ({
   },
 });
 
-/** Vapor subindo da caneca (pixels que sobem e somem). */
+/** Vapor subindo da caneca (sprite efeitos/vapor.png, 3 tamanhos de fumacinha). */
 function steam(scene, x, y, depth) {
   scene.time.addEvent({
     delay: 380,
     loop: true,
     callback: () => {
-      const p = scene.add.rectangle(x + Math.round(Math.random() * 4 - 2), y, 2, 2, 0xc7dcd0).setDepth(depth).setAlpha(0.8);
+      const p = scene.add.image(x + Math.round(Math.random() * 4 - 2), y, 'fx_steam', Math.floor(Math.random() * 3))
+        .setDepth(depth).setAlpha(0.8);
       p.setData('emissive', true);
       scene.tweens.add({ targets: p, y: y - 18, x: p.x + (Math.random() < 0.5 ? -3 : 3), alpha: 0, duration: 1600, onComplete: () => p.destroy() });
     },
@@ -150,4 +151,6 @@ export const furnitureAssets = Object.entries(M).flatMap(([id, m]) => {
   const list = [{ type: 'spritesheet', key: key(id), url: m.url, frameConfig: { frameWidth: m.frameWidth, frameHeight: m.frameHeight } }];
   if (m.back) list.push({ type: 'image', key: `${key(id)}_back`, url: m.back });
   return list;
-});
+}).concat(Object.entries(PC_SPRITES).map(([k, v]) => (v.frameWidth
+  ? { type: 'spritesheet', key: k, url: v.url, frameConfig: { frameWidth: v.frameWidth, frameHeight: v.frameHeight } }
+  : { type: 'image', key: k, url: v.url })));

@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { furniture, furnitureAssets } from './furniture.js';
 import { getLighting } from '../../lighting/LightingSystem.js';
 import manifest from './manifest.json';
+import { SkewedScreen } from '../../art/SkewedScreen.js';
 
 const R = manifest.room;
 const WALL_DEPTH = -200000; // mesma camada das paredes na RoomScene
@@ -21,37 +22,25 @@ function put(scene, room, id, gx, gy, depth, frame) {
     .setDepth(depth);
 }
 
-/** Desenha os dígitos do relógio digital (hora real do jogador) numa textura inclinada. */
+/** Relógio digital (hora real do jogador), montado com cenario/moderno/relogio-digitos.png. */
 function makeClock(scene, room, gx) {
   const area = R['shelf-tv'].clock;
   if (!area) return;
-  const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
-  const tex = scene.textures.createCanvas('modern_clock_digits', area.w, area.h + Math.ceil(area.w / 2) + 1);
-  const ctx = tex.getContext();
+  const screen = new SkewedScreen(scene, area.w, area.h, { scale: 1, shear: 0.5 });
   const c = room.toScreen(gx, 0);
-  const img = scene.add.image(c.x + area.x, c.y - 32 + area.y, tex.key).setOrigin(0, 0).setDepth(WALL_DEPTH + 900);
+  const img = scene.add.image(c.x + area.x, c.y - 32 + area.y, screen.key).setOrigin(0, 0).setDepth(WALL_DEPTH + 900);
   img.setData('emissive', true);
   const draw = () => {
     const d = new Date();
     const str = `${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
-    ctx.clearRect(0, 0, tex.width, tex.height);
-    const plot = (x, y, col) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(x, y + Math.floor(x / 2), 1, 1);
-    };
-    [...str].forEach((ch, i) => {
-      const g = DIG[+ch];
-      const ox = 1 + i * 4 + (i > 1 ? 2 : 0);
-      for (let n = 0; n < 15; n++) if (g[n] === '1') plot(ox + (n % 3), 2 + Math.floor(n / 3), '#f04f78');
+    screen.render((blit) => {
+      [...str].forEach((ch, i) => blit('modern_clock_digits', +ch, 1 + i * 4 + (i > 1 ? 2 : 0), 2));
+      if (d.getSeconds() % 2 === 0) blit('modern_clock_digits', 10, 9, 2); // dois-pontos piscando
     });
-    if (d.getSeconds() % 2 === 0) {
-      plot(9, 3, '#f04f78');
-      plot(9, 5, '#f04f78');
-    }
-    tex.refresh();
   };
   draw();
   scene.time.addEvent({ delay: 1000, loop: true, callback: draw });
+  scene.events.once('shutdown', () => screen.destroy());
 }
 
 export default {
@@ -66,6 +55,7 @@ export default {
     ),
     ...Object.entries(manifest.lighting).map(([id, url]) => ({ type: 'image', key: k(id), url })),
     ...furnitureAssets,
+    { type: 'spritesheet', key: 'modern_clock_digits', url: 'cenario/moderno/relogio-digitos.png', frameConfig: { frameWidth: 3, frameHeight: 5 } },
   ],
   floor: { texture: 'modern_floor' },
   wall: { height: manifest.wallHeight },

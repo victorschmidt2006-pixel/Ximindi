@@ -1,36 +1,24 @@
 // Minijogo de navezinha que roda sozinho na tela do PC gamer.
-// Desenha num buffer de poucos pixels (ex.: 38x21) usando só cores da paleta.
+// A arte (nave, inimigos, explosões, números) vem dos PNGs em
+// public/assets/moveis/moderno/pc-gamer-tela/.
 // Não depende do Phaser: dá para testar em Node.
 
-const COL = {
-  space: '#2e222f',
-  star1: '#7f708a',
-  star2: '#c7dcd0',
-  ship: '#8fd3ff',
-  shipDark: '#4d65b4',
-  flame: '#f9c22b',
-  shot: '#30e1b9',
-  enemy: '#e83b3b',
-  enemyDark: '#ae2334',
-  boom1: '#ffffff',
-  boom2: '#f9c22b',
-  boom3: '#fb6b1d',
-  score: '#91db69',
+/**
+ * Sprites do minijogo (chave da textura -> arquivo em public/assets/).
+ * A arte fica toda nos PNGs; aqui só tem a lógica e as posições.
+ */
+export const SHIP_SPRITES = {
+  ship_bg: { url: 'moveis/moderno/pc-gamer-tela/fundo.png' },
+  ship_star: { url: 'moveis/moderno/pc-gamer-tela/estrela.png', frameWidth: 1, frameHeight: 1 },
+  ship_player: { url: 'moveis/moderno/pc-gamer-tela/nave.png', frameWidth: 5, frameHeight: 3 },
+  ship_enemy: { url: 'moveis/moderno/pc-gamer-tela/inimigo.png', frameWidth: 3, frameHeight: 3 },
+  ship_shot: { url: 'moveis/moderno/pc-gamer-tela/tiro.png' },
+  ship_boom: { url: 'moveis/moderno/pc-gamer-tela/explosao.png', frameWidth: 13, frameHeight: 13 },
+  ship_boom_big: { url: 'moveis/moderno/pc-gamer-tela/explosao-grande.png', frameWidth: 13, frameHeight: 13 },
+  ship_digits: { url: 'moveis/moderno/pc-gamer-tela/digitos.png', frameWidth: 3, frameHeight: 5 },
+  ship_heart: { url: 'moveis/moderno/pc-gamer-tela/coracao.png' },
+  ship_boot: { url: 'moveis/moderno/pc-gamer-tela/boot.png', frameWidth: 35, frameHeight: 22 },
 };
-
-// Glifos 3x5 para o placar
-const DIGITS = [
-  '111101101101111',
-  '010110010010111',
-  '111001111100111',
-  '111001111001111',
-  '101101111001001',
-  '111100111001111',
-  '111100111101111',
-  '111001001001001',
-  '111101111101111',
-  '111101111001111',
-];
 
 export class ShipGame {
   constructor(w, h, seed = 7) {
@@ -123,64 +111,26 @@ export class ShipGame {
     this.booms = this.booms.filter((b) => b.t < (b.big ? 10 : 6));
   }
 
-  /** Desenha no plot(x, y, cor). */
-  draw(plot) {
-    const { w, h } = this;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) plot(x, y, COL.space);
-    for (const s of this.stars) plot(Math.floor(s.x), Math.floor(s.y), s.s === 2 ? COL.star2 : COL.star1);
+  /**
+   * Desenha a cena chamando blit(chave, quadro, x, y) para cada sprite
+   * (x, y = canto de cima-esquerda, em pixels do minijogo).
+   */
+  draw(blit) {
+    const { w } = this;
+    blit('ship_bg', 0, 0, 0);
+    for (const s of this.stars) blit('ship_star', s.s === 2 ? 1 : 0, Math.floor(s.x), Math.floor(s.y));
 
-    // nave (5x3) com chama piscando
-    const sx = this.ship.x;
-    const sy = Math.round(this.ship.y);
-    plot(sx, sy - 1, COL.shipDark);
-    plot(sx, sy, COL.ship);
-    plot(sx + 1, sy, COL.ship);
-    plot(sx + 2, sy, COL.ship);
-    plot(sx + 3, sy, COL.star2);
-    plot(sx + 1, sy - 1, COL.ship);
-    plot(sx, sy + 1, COL.shipDark);
-    plot(sx + 1, sy + 1, COL.ship);
-    if (this.tick % 2 === 0) plot(sx - 1, sy, COL.flame);
-
-    for (const s of this.shots) {
-      plot(s.x, s.y, COL.shot);
-      plot(s.x - 1, s.y, COL.shot);
-    }
-    for (const e of this.enemies) {
-      const ex = Math.round(e.x);
-      const ey = Math.round(e.y);
-      plot(ex, ey, COL.enemy);
-      plot(ex - 1, ey, COL.enemy);
-      plot(ex + 1, ey, COL.enemyDark);
-      plot(ex, ey - 1, COL.enemyDark);
-      plot(ex, ey + 1, COL.enemyDark);
-      if (this.tick % 4 < 2) plot(ex - 1, ey - 1, COL.boom2);
-    }
+    // nave: quadro 0 com chama (pisca a cada passo)
+    blit('ship_player', this.tick % 2 === 0 ? 0 : 1, this.ship.x - 1, Math.round(this.ship.y) - 1);
+    for (const s of this.shots) blit('ship_shot', 0, s.x - 1, s.y);
+    for (const e of this.enemies) blit('ship_enemy', this.tick % 4 < 2 ? 0 : 1, Math.round(e.x) - 1, Math.round(e.y) - 1);
     for (const b of this.booms) {
-      const r = b.big ? b.t * 0.6 : b.t * 0.5;
-      const c = b.t < 2 ? COL.boom1 : b.t < 4 ? COL.boom2 : COL.boom3;
-      for (let a = 0; a < 8; a++) {
-        const ang = (a / 8) * Math.PI * 2;
-        plot(Math.round(b.x + Math.cos(ang) * r), Math.round(b.y + Math.sin(ang) * r), c);
-      }
+      blit(b.big ? 'ship_boom_big' : 'ship_boom', b.t, Math.round(b.x) - 6, Math.round(b.y) - 6);
     }
 
-    // placar (3 dígitos) e barra de topo
-    for (let x = 0; x < w; x++) plot(x, 5, COL.star1);
-    const str = String(this.score).padStart(3, '0');
-    [...str].forEach((d, i) => {
-      const g = DIGITS[+d];
-      for (let k = 0; k < 15; k++) if (g[k] === '1') plot(1 + i * 4 + (k % 3), (k / 3) | 0, COL.score);
-    });
-    // vidas (coraçõezinhos) no canto direito
-    for (let i = 0; i < 3; i++) {
-      plot(w - 3 - i * 4, 1, COL.enemy);
-      plot(w - 1 - i * 4, 1, COL.enemy);
-      plot(w - 3 - i * 4, 2, COL.enemy);
-      plot(w - 2 - i * 4, 2, COL.enemy);
-      plot(w - 1 - i * 4, 2, COL.enemy);
-      plot(w - 2 - i * 4, 3, COL.enemy);
-    }
+    // placar (3 dígitos) e vidas
+    [...String(this.score).padStart(3, '0')].forEach((d, i) => blit('ship_digits', +d, 1 + i * 4, 0));
+    for (let i = 0; i < 3; i++) blit('ship_heart', 0, w - 3 - i * 4, 1);
   }
 
   /** Cor "média" da cena para tingir a luz da tela (número 0xRRGGBB). */

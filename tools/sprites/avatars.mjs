@@ -8,7 +8,7 @@
 //           2 NE (costas), 3 NW (costas, espelhado)
 //   colunas: idle0 idle1(piscar) walk0 walk1 walk2 walk3 sit wave0 wave1
 //
-// Uso: node tools/sprites/avatars.mjs   (ou npm run sprites)
+// Uso: node tools/sprites/avatars.mjs   (ou npm run sprites:provisorios)
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -363,7 +363,7 @@ function renderFrame(layerName, spec, frame, dirIdx) {
 }
 
 export function buildAvatars(outRoot) {
-  const outDir = path.join(outRoot, 'avatars');
+  const outDir = path.join(outRoot, 'personagens/avatar');
   const meta = {
     frameWidth: FW, frameHeight: FH, anchor: { x: 40, y: 123 }, scale: K,
     directions: DIRS, frames: FRAMES.map((f) => f.name),
@@ -391,12 +391,12 @@ export function buildAvatars(outRoot) {
 export function writeMetaModule(file, name, meta) {
   const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/avatars/generated');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, file), `// GERADO por tools/sprites (npm run sprites). Não edite à mão.\nexport const ${name} = ${JSON.stringify(meta, null, 2)};\n`);
+  fs.writeFileSync(path.join(dir, file), `// GERADO por tools/sprites (npm run sprites:provisorios). Não edite à mão.\nexport const ${name} = ${JSON.stringify(meta, null, 2)};\n`);
 }
 
 export default async function generate(outRoot) {
   const meta = buildAvatars(outRoot);
-  return Object.values(meta.pieces).map((p) => `avatars/${p.file}`);
+  return Object.values(meta.pieces).map((p) => `personagens/avatar/${p.file}`);
 }
 
 // Prévia composta (para conferir a arte; não é usada pelo jogo)
@@ -411,7 +411,7 @@ export function compose(presetKey, frameName, dirIdx, recolor = (c) => c) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/assets/sprites');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/assets');
   buildAvatars(root);
   console.log('avatares gerados em', path.join(root, 'avatars'));
 }

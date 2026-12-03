@@ -1,6 +1,6 @@
 # Ximindi
 
-Jogo social isométrico em pixel art, feito com [Phaser](https://phaser.io) e rodando no navegador. Ximindi é também o canal **Ximindi TV**: o jogo e o canal são uma marca só.
+Jogo social isométrico em pixel art (arte atual provisória; a final entra trocando os PNGs, veja `GUIA_ARTE.md`), feito com [Phaser](https://phaser.io) e rodando no navegador. Ximindi é também o canal **Ximindi TV**: o jogo e o canal são uma marca só.
 
 ![Tela de carregamento](docs/tela-carregamento.png)
 
@@ -19,8 +19,8 @@ Outros comandos:
 |---|---|
 | `npm run build` | Gera a versão final em `dist/` (pronta para o GitHub Pages) |
 | `npm run preview` | Abre a versão de `dist/` localmente |
-| `npm run sprites` | Gera de novo todos os PNGs a partir dos scripts em `tools/sprites/` |
-| `npm test` | Testa a matemática isométrica e o pathfinding |
+| `npm run sprites:provisorios` | Gera de novo a arte PROVISÓRIA (sobrescreve os PNGs; não rode depois de colocar a arte final) |
+| `npm test` | Testa a matemática isométrica, o pathfinding, o minijogo e se todos os PNGs existem |
 
 No jogo: clique no chão para andar; botão no canto (ou tecla **N**) alterna dia/noite.
 
@@ -28,9 +28,10 @@ No jogo: clique no chão para andar; botão no canto (ou tecla **N**) alterna di
 
 ```
 STYLE.md                 guia de estilo (paleta, proporções, tiles, clima)
+GUIA_ARTE.md             lista de TODOS os sprites (arquivo, tamanho, quadros, direções)
 docs/referencias/        imagens de referência (mascote, personagens)
-public/assets/sprites/   PNGs gerados (editáveis no Piskel/LibreSprite)
-tools/sprites/           scripts que desenham os sprites por código
+public/assets/           todos os PNGs do jogo: personagens/ moveis/ cenario/ efeitos/ ui/
+tools/sprites/           scripts que geram a arte provisória
 src/
   main.js                configuração do Phaser
   art/palette.js         paleta Resurrect 64 (nomes -> cores)
@@ -39,14 +40,15 @@ src/
   themes/                registro de temas; um tema por pasta (modern/, ...)
   rooms/                 definição dos quartos (heightmap, móveis, porta)
   lighting/              dia/noite e iluminação
-  actors/                avatares e afins
+  avatars/               avatares (casal) e gato do dono
+  furniture/             objetos vivos (PC gamer)
 ```
 
 ### Adicionar um tema novo
 
 1. Crie `src/themes/<id>/index.js` exportando um objeto de tema (formato documentado em `src/themes/registry.js`).
 2. Registre em `src/themes/index.js`.
-3. Gere os sprites do tema com um script em `tools/sprites/` salvando em `public/assets/sprites/room/<id>/` e `furniture/<id>/`.
+3. Gere os sprites do tema com um script em `tools/sprites/` salvando em `public/assets/cenario/<id>/` e `public/assets/moveis/<id>/`, e liste os arquivos no `GUIA_ARTE.md`.
 
 ## Roteiro
 
