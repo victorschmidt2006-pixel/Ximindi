@@ -6,7 +6,7 @@ import { Room } from '../iso/Room.js';
 import { findPath } from '../iso/Pathfinder.js';
 import { getTheme, getFurniture } from '../themes/registry.js';
 import { installSimpleNight } from '../lighting/simpleNight.js';
-import { PlaceholderWalker } from '../actors/PlaceholderWalker.js';
+import { installAvatars } from '../avatars/index.js';
 import startRoom from '../rooms/startRoom.js';
 
 /** Camadas de profundidade fixas (o resto usa depthFor). */
@@ -46,9 +46,9 @@ export class RoomScene extends Phaser.Scene {
     this.setupInput();
     this.centerCamera();
 
-    // Marcador provisório: será trocado pelos avatares (thread dos avatares).
+    // Avatares: o dono (humano ou gato exclusivo) e a namorada. scene.walker = o controlado.
     const spawn = this.roomDef.spawn ?? { gx: 0, gy: 0 };
-    this.walker = new PlaceholderWalker(this, this.room, spawn);
+    installAvatars(this, spawn);
     this.events.on(EVENTS.TILE_CLICK, (t) => {
       if (!this.walker) return;
       const path = findPath((x, y) => this.room.isWalkable(x, y), this.walker.currentTile, t);

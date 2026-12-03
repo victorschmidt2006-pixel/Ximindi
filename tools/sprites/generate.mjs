@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 import mascot from './mascot.mjs';
 import logo from './logo.mjs';
 import tiles from './tiles.mjs';
+import avatars from './avatars.mjs';
+import ownerCat from './ownerCat.mjs';
 import modern from './modern/build.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.join(root, 'public/assets/sprites');
 
-const generators = { mascot, logo, tiles, modern };
+const generators = { mascot, logo, tiles, modern, avatars, ownerCat };
 const only = process.argv[2];
 for (const [name, gen] of Object.entries(generators)) {
   if (only && only !== name) continue;
