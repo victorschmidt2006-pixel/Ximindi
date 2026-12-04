@@ -16,6 +16,8 @@ import { wasUiClick } from '../ui/retro.js';
 import { loadRoom, currentRoomId, setCurrentRoomId, GRID } from '../rooms/storage.js';
 import { FLOOR_DEPTH } from '../rooms/RoomShell.js';
 import { EditorScene, EDITOR_SCENE } from '../editor/EditorScene.js';
+import { CatalogScene, CATALOG_SCENE } from '../catalog/CatalogScene.js';
+import { MENU_SCENE as MENUS } from '../ui/MenuScene.js';
 
 /** Camadas de profundidade fixas (o resto usa depthFor). */
 export const DEPTH = {
@@ -83,7 +85,7 @@ export class RoomScene extends Phaser.Scene {
 
     if (!this.theme.customLighting) installSimpleNight(this);
     this.theme.onRoomReady?.(this, this.room);
-    this.events.once('shutdown', () => this.scene.stop(EDITOR_SCENE));
+    this.events.once('shutdown', () => { this.scene.stop(EDITOR_SCENE); this.scene.stop(CATALOG_SCENE); });
     // quarto recém-criado: abre o construtor direto
     if (this.registry.get('abrirEditor')) { this.registry.set('abrirEditor', false); this.time.delayedCall(450, () => this.openEditor()); }
   }
@@ -190,6 +192,13 @@ export class RoomScene extends Phaser.Scene {
         cam.scrollY -= (ptr.y - ptr.prevPosition.y) / cam.zoom;
         return;
       }
+      if (this.items?.placing) {
+        const wall = this.items.placing.it.place === 'wall';
+        const c = wall ? this.cellAt(ptr) : this.floorTileAt(ptr);
+        this.items.hover(c, ptr);
+        this.hover.setVisible(false);
+        return;
+      }
       const t = this.editor ? this.cellAt(ptr) : this.floorTileAt(ptr);
       this.showHover(t);
       this.events.emit(EVENTS.TILE_HOVER, t && this.room.hasFloor(t.gx, t.gy) ? t : null);
@@ -198,6 +207,12 @@ export class RoomScene extends Phaser.Scene {
       }
     });
     this.input.on('pointerdown', (ptr) => {
+      if (this.items?.placing && !wasUiClick(this)) {
+        if (ptr.rightButtonDown()) { this.items.cancelPlacing(); return; }
+        const err = this.items.commit();
+        if (err) this.flash(err);
+        return;
+      }
       if (ptr.rightButtonDown()) return;
       // Ignora cliques que acertaram um objeto interativo (ex.: PC gamer) ou a interface.
       if (wasUiClick(this)) return;
@@ -221,6 +236,9 @@ export class RoomScene extends Phaser.Scene {
       this.zoomAuto = false;
       cam.setZoom(z);
     });
+    // colocando móvel: G gira, Esc cancela
+    this.input.keyboard.on('keydown-G', () => this.items?.rotateGhost());
+    this.input.keyboard.on('keydown-ESC', () => this.items?.cancelPlacing());
     // setas movem a câmera (quartos grandes)
     const keys = this.input.keyboard.createCursorKeys();
     this.events.on('update', (_t, dt) => {
@@ -250,6 +268,7 @@ export class RoomScene extends Phaser.Scene {
     this.roomDef = def;
     this.room.load(def);
     this.shell?.rebuild();
+    this.items?.rebuild();
     this.drawGhostGrid(!!this.editor?.showGhost);
     const ctl = this.avatars;
     if (!ctl) return;
@@ -289,6 +308,25 @@ export class RoomScene extends Phaser.Scene {
     this.ghost = g;
   }
 
+  flash(msg) { this.scene.get(MENUS)?.flash?.(msg); }
+
+  /** Abre o catálogo (mode 0) ou o inventário (mode 1). */
+  openCatalog(mode = 0) {
+    if (!this.items) return false;
+    if (!this.scene.get(CATALOG_SCENE)) this.scene.add(CATALOG_SCENE, CatalogScene, false);
+    if (this.scene.isActive(CATALOG_SCENE)) this.scene.stop(CATALOG_SCENE);
+    this.scene.launch(CATALOG_SCENE, { room: this, mode });
+    return true;
+  }
+
+  /** Começa a colocar um item (vindo do catálogo ou do inventário). */
+  beginPlacing(id, from) {
+    if (!this.items) return false;
+    if (this.editor) this.editor.win.close();
+    this.items.startPlacing({ id, from });
+    return true;
+  }
+
   /** Abre/fecha o construtor (só em quartos editáveis). */
   toggleEditor() {
     if (this.editor) { this.editor.win.close(); return true; }
@@ -297,6 +335,7 @@ export class RoomScene extends Phaser.Scene {
 
   openEditor() {
     if (!this.editable) return false;
+    this.items?.cancelPlacing();
     if (!this.scene.get(EDITOR_SCENE)) this.scene.add(EDITOR_SCENE, EditorScene, false);
     this.scene.launch(EDITOR_SCENE, { room: this });
     return true;

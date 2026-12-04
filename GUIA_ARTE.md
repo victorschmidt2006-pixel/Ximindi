@@ -179,6 +179,16 @@ Gerados por `npm run sprites:provisorios builder` (`tools/sprites/builder.mjs`).
 
 ---
 
+## Catálogo de móveis: `moveis/catalogo/<categoria>/`
+
+Regras de tamanho e encaixe no `PLANO_EDITOR.md` ("Contrato do catálogo de móveis"). Resumo: móvel de chão com pegada w x h e altura `tall` tem quadros de `(w+h)*64` x `((w+h)*32 + tall)`, ordem [dir. 0, dir. 1] por estado; item de parede tem quadros de `w*64` x `(w*32 + tall)`, ordem [parede esq., parede dir.]. Gerados por `npm run sprites:provisorios catalogo` (`tools/sprites/catalogo/`). A lista de ids, nomes e medidas fica em `src/catalog/items/<categoria>.js`.
+
+| Categoria | Itens (id: pegada, tall, quadros) |
+|---|---|
+| sala | sala-sofa-vermelho (2x1, 56, 2), sala-poltrona-verde (1x1, 56, 2), sala-mesa-centro (2x1, 24, 2), sala-tapete-listrado (2x2 plano, 0, 2), sala-estante-livros (1x1, 120, 2), sala-abajur-chao (1x1, 110, 4: desligado/ligado), sala-quadro-gato (parede 1, 72, 2), sala-cortina-vinho (parede 1, 150, 2) |
+
+---
+
 ## Efeitos: `efeitos/`
 
 | Arquivo | Tamanho total | Quadros | O que é |
@@ -238,7 +248,7 @@ Peças "esticáveis" (nine-slice) mantêm as bordas e esticam o meio; mantenha a
 | retro/balao-acao.png / balao-acao-hover.png | 28 x 28 | 1 cada | Balão redondo do menu de ações ao redor do avatar (exibido 1.5x) |
 | retro/dica.png | 16 x 16 | 1 | Fundo da dica (tooltip), nine-slice 4 |
 | retro/slot.png / slot-ativo.png | 40 x 40 | 1 cada | Quadradinho da grade de itens (catálogo/inventário) |
-| retro/icones.png | 560 x 16 (quadro 16 x 16) | 35 | Ícones (exibidos 1.5x ou 2x). Ordem: 0 acenar, 1 beijo, 2 dançar, 3 sentar, 4 deitar, 5 rir, 6 apontar, 7 perfil, 8 jogar, 9 espreguiçar, 10 ligar, 11 usar, 12 fechar, 13 som, 14 mudo, 15 amigo, 16 presente, 17 info; construtor: 18 pincel, 19 borracha, 20 porta, 21 subir, 22 descer, 23 escada, 24 rampa, 25 desfazer, 26 refazer, 27 grade, 28 construir, 29 salvar, 30 quartos, 31 lixeira, 32 mais, 33 menos, 34 olho |
+| retro/icones.png | 624 x 16 (quadro 16 x 16) | 39 | Ícones (exibidos 1.5x ou 2x). Ordem: 0 acenar, 1 beijo, 2 dançar, 3 sentar, 4 deitar, 5 rir, 6 apontar, 7 perfil, 8 jogar, 9 espreguiçar, 10 ligar, 11 usar, 12 fechar, 13 som, 14 mudo, 15 amigo, 16 presente, 17 info; construtor: 18 pincel, 19 borracha, 20 porta, 21 subir, 22 descer, 23 escada, 24 rampa, 25 desfazer, 26 refazer, 27 grade, 28 construir, 29 salvar, 30 quartos, 31 lixeira, 32 mais, 33 menos, 34 olho; catálogo: 35 girar, 36 mover, 37 caixa (inventário/guardar), 38 sacola (catálogo) |
 | fonte/texto.png + texto.xml | 224 x 234 | 133 letras | Fonte bitmap (formato BMFont), letras BRANCAS: o jogo pinta com a cor. Gerada da VT323 (licença OFL) por `node tools/fonte/gerar-fonte.cjs`. Tamanho nativo 25 px, sempre em escala inteira |
 | fonte/texto-contorno.png + .xml | 256 x 252 | 133 letras | Mesma fonte com contorno escuro de 1 px (nomes sobre o cenário, histórico do chat) |
 
