@@ -5,6 +5,7 @@ import { getLighting } from '../../lighting/LightingSystem.js';
 import { PcGamer, PC_SPRITES } from '../../furniture/pc-gamer/PcGamer.js';
 import manifest from './manifest.json';
 import { makeSeatable } from '../../furniture/seats.js';
+import { furnitureClickable } from '../../furniture/menu.js';
 
 const M = manifest.furniture;
 export const key = (id) => `modern_${id.replace(/-/g, '_')}`;
@@ -25,6 +26,7 @@ function loopAnim(scene, sprite, texKey, frames, frameRate) {
 /** Objetos que ficam no chão sem bloquear e abaixo de quem pisa neles. */
 const flat = (layer) => ({
   blocks: false,
+  noClick: true,
   create(scene, ctx) {
     ctx.sprite.setDepth(-99500 + layer + ctx.gx + ctx.gy);
   },
@@ -61,10 +63,9 @@ function autoLamp(scene, ctx, m, color, radius, glowKey) {
   };
   scene.events.on('lighting-change', sync);
   scene.game.events.on('daynight', () => (manual = null));
-  ctx.sprite.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', () => {
-    manual = !(manual ?? lighting.isNight);
-    sync();
-  });
+  const isOn = () => manual ?? lighting.isNight;
+  ctx.actions = () => [{ id: 'light', label: isOn() ? 'apagar o abajur' : 'acender o abajur', icon: 'ligar', run: () => { manual = !isOn(); sync(); } }];
+  furnitureClickable(scene, ctx);
   sync();
 }
 
@@ -119,7 +120,8 @@ export const furniture = [
       };
       // a tela "respira" devagar quando ligada
       scene.time.addEvent({ delay: 120, loop: true, callback: () => on && light.setBoost(1 + Math.sin(scene.time.now / 700) * 0.15) });
-      ctx.sprite.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', () => set(!on));
+      ctx.actions = () => [{ id: 'tv', label: on ? 'desligar a TV' : 'ligar a TV', icon: 'ligar', run: () => set(!on) }];
+      furnitureClickable(scene, ctx);
       set(ctx.on ?? true);
     },
   }),

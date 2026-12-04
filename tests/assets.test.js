@@ -35,3 +35,9 @@ test('nenhum desenho de forma direto no código do jogo', () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+test('ordem dos ícones da interface bate com o gerador', async () => {
+  const { ICON_ORDER } = await import('../tools/sprites/retroUi.mjs');
+  const { ICONS } = await import('../src/ui/icons.js');
+  assert.deepEqual(ICONS, ICON_ORDER);
+});

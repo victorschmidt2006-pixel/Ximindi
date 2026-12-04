@@ -1,10 +1,9 @@
 import Phaser from 'phaser';
 import { SCENES, EVENTS, REG } from './keys.js';
-import { GAME } from '../config.js';
-import { HEX } from '../art/palette.js';
-import { addPanel } from '../assets.js';
+import { P } from '../art/palette.js';
+import { rText, rButton } from '../ui/retro.js';
 
-/** Interface por cima do quarto: nome do quarto, dica e botão dia/noite. */
+/** Interface por cima do quarto: nome do quarto e botão dia/noite (visual retrô). */
 export class UIScene extends Phaser.Scene {
   constructor() { super(SCENES.UI); }
 
@@ -12,46 +11,29 @@ export class UIScene extends Phaser.Scene {
     const { width: W } = this.scale;
     const room = this.scene.get(SCENES.ROOM);
 
-    // Faixa do nome do quarto
-    addPanel(this, 12, 12, 230, 34).setOrigin(0).setAlpha(0.9);
-    this.add.text(24, 20, room?.roomDef?.name ?? 'Ximindi', {
-      fontFamily: GAME.font, fontSize: '16px', color: HEX.white, fontStyle: 'bold',
-    });
+    // Placa do nome do quarto
+    const name = room?.roomDef?.name ?? 'Ximindi';
+    const t = rText(this, 0, 0, name, { outline: true });
+    const w = Math.ceil(t.width) + 32;
+    this.add.nineslice(12, 12, 'retro_titulo', undefined, w, 34, 6, 6, 6, 6).setOrigin(0);
+    t.setPosition(28, 17);
+    this.children.bringToTop(t);
+    rText(this, 24 + w, 20, 'clique no chão para andar', { outline: true, color: P.mist }).setAlpha(0.8);
 
-    this.add.text(254, 29, 'clique no chão para andar', {
-      fontFamily: GAME.font, fontSize: '13px', color: HEX.mist,
-    }).setOrigin(0, 0.5).setAlpha(0.7);
-
-    this.makeDayNightButton(W - 60, 30);
+    this.makeDayNightButton(W - 132, 12);
   }
 
   makeDayNightButton(x, y) {
-    const box = addPanel(this, x, y, 96, 34).setAlpha(0.95);
-    const hover = addPanel(this, x, y, 96, 34, true).setVisible(false);
-    const icon = this.add.image(x - 28, y, 'ui_icon_day');
-    const label = this.add.text(x + 10, y, '', {
-      fontFamily: GAME.font, fontSize: '13px', color: HEX.white, fontStyle: 'bold',
-    }).setOrigin(0.5);
-
-    const draw = () => {
-      const night = this.registry.get(REG.IS_NIGHT) === true;
-      icon.setTexture(night ? 'ui_icon_night' : 'ui_icon_day');
-      label.setText(night ? 'noite' : 'dia');
+    const label = () => (this.registry.get(REG.IS_NIGHT) === true ? 'noite' : 'dia');
+    const img = () => (this.registry.get(REG.IS_NIGHT) === true ? 'ui_icon_night' : 'ui_icon_day');
+    const toggle = () => {
+      const night = !(this.registry.get(REG.IS_NIGHT) === true);
+      this.registry.set(REG.IS_NIGHT, night);
+      this.game.events.emit(EVENTS.DAYNIGHT, night);
+      btn.setLabel(`${label()} [N]`);
+      btn.icon.setTexture(img());
     };
-    draw();
-
-    box.setInteractive({ useHandCursor: true })
-      .on('pointerover', () => hover.setVisible(true))
-      .on('pointerout', () => hover.setVisible(false))
-      .on('pointerdown', () => {
-        const night = !(this.registry.get(REG.IS_NIGHT) === true);
-        this.registry.set(REG.IS_NIGHT, night);
-        this.game.events.emit(EVENTS.DAYNIGHT, night);
-        draw();
-      });
-    this.children.bringToTop(icon);
-    this.children.bringToTop(label);
-    // Atalho de teclado: N
-    this.input.keyboard.on('keydown-N', () => box.emit('pointerdown'));
+    const btn = rButton(this, x, y, 120, 38, { image: img(), text: `${label()} [N]` }, toggle, { tip: 'alternar dia e noite' });
+    this.input.keyboard.on('keydown-N', toggle);
   }
 }

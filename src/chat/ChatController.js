@@ -10,8 +10,9 @@ export const CHAT_EVENTS = {
 };
 
 const HELP = [
-  'ações: /acenar /sentar /dancar /jogar',
-  'gato do dono: /deitar /espreguicar',
+  'ações: /acenar /beijo /rir /apontar /sentar /deitar',
+  'danças: /dancar /danca2 /danca3 · clique no avatar!',
+  'gato do dono: /espreguicar',
   'outros: /gritar <texto>  /limpar',
   'emotes no texto: <3 kkk zzz grr ?? !!',
 ];
@@ -34,7 +35,12 @@ export class ChatController {
     this.conn = new LocalConnection((id) => this.whoIs(id));
 
     this.conn.on('chat', (m) => this.onChat(m));
-    this.conn.on('action', (m) => { const a = this.actorFor(m.from.id); if (a) applyAction(a, m.action); });
+    this.conn.on('action', (m) => {
+      const a = this.actorFor(m.from.id);
+      if (a) applyAction(a, m.action, m.target ? this.actorFor(m.target) : null);
+    });
+    // poses com emote (beijo, rir, apontar) mostram o ícone sobre a cabeça
+    scene.events.on('actor-emote', ({ actor, id }) => this.bubbles.emote(actor, id));
     this.conn.on('emote', (m) => { const a = this.actorFor(m.from.id); if (a) this.bubbles.emote(a, m.emote); });
 
     scene.events.once('shutdown', () => this.destroy());
@@ -91,9 +97,17 @@ export class ChatController {
     return false;
   }
 
-  doAction(id) {
+  /** Ação do personagem controlado; target = id de outro jogador (acenar PARA alguém). */
+  doAction(id, target) {
     if (!ACTION_BY_ID[id]) return false;
-    return !this.conn.send({ t: 'action', from: this.myId, action: id });
+    return !this.conn.send({ t: 'action', from: this.myId, action: id, ...(target ? { target } : {}) });
+  }
+
+  /** Id de jogador de um personagem (inverso de actorFor). */
+  idOf(actor) {
+    if (actor === this.avatars.owner) return 'owner';
+    if (actor === this.avatars.girlfriend) return 'duda';
+    return null;
   }
 
   doEmote(id) {

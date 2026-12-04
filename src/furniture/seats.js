@@ -16,10 +16,11 @@
 //     catAt, catZ, catLayer  posição/altura/camada diferente para o gato (opcional)
 //   }
 //
-// Ao clicar no móvel, o personagem controlado vai para o primeiro assento livre
-// (ou para o mais perto do clique, se houver vários).
+// Ao clicar no móvel abre o menu; escolhendo sentar/deitar, o personagem vai para o
+// assento livre mais perto do clique.
 
 import { gridToScreen } from '../iso/IsoMath.js';
+import { furnitureClickable } from './menu.js';
 
 export function seatInfo(ctx, s, i, actor) {
   const isCat = !!actor?.isOwnerSkin;
@@ -44,9 +45,9 @@ export function seatInfo(ctx, s, i, actor) {
 }
 
 /** Escolhe o assento: livre e mais perto do ponto clicado (coordenadas do mundo). */
-export function pickSeat(scene, ctx, seats, actor, pointer) {
+export function pickSeat(scene, ctx, seats, actor, pointer, pose) {
   const taken = scene.seatsTaken ?? new Map();
-  const infos = seats.map((s, i) => seatInfo(ctx, s, i, actor));
+  const infos = seats.map((s, i) => seatInfo(ctx, s, i, actor)).filter((x) => !pose || x.action === pose);
   const mine = infos.find((x) => taken.get(x.key) === actor);
   const free = infos.filter((x) => !taken.has(x.key) || taken.get(x.key) === actor);
   if (!free.length) return null;
@@ -56,15 +57,11 @@ export function pickSeat(scene, ctx, seats, actor, pointer) {
 }
 
 /**
- * Torna os sprites do móvel clicáveis para sentar/deitar.
+ * Declara os assentos do móvel e deixa ele clicável (o clique abre o menu de ações).
  * extra = campos a mais no evento 'furniture-interact' (ex.: { id: 'pc-gamer' } para ligar o PC).
  */
 export function makeSeatable(scene, ctx, seats, gameObjects = [ctx.sprite], extra = {}) {
   ctx.seats = seats;
-  const onClick = (pointer) => {
-    const actor = scene.walker;
-    const info = pickSeat(scene, ctx, seats, actor, pointer);
-    if (info) scene.events.emit('furniture-interact', { ...info, ...extra });
-  };
-  for (const go of gameObjects) go.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', onClick);
+  ctx.seatExtra = extra;
+  furnitureClickable(scene, ctx, gameObjects);
 }

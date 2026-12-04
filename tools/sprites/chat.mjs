@@ -175,6 +175,24 @@ const EMOTES = {
     '................',
     '................',
   ], { G: 'amber', S: 'gold' }],
+  beijo: [[
+    '................',
+    '................',
+    '................',
+    '................',
+    '...RRR....RRR...',
+    '..RCCRR..RRRRR..',
+    '.RCRRRRRRRRRRRR.',
+    'RRRRRRRRRRRRRRRR',
+    '.DDDDDDDDDDDDDD.',
+    '..RRRRRRRRRRRR..',
+    '...RRRRRRRRRR...',
+    '....RRRRRRRR....',
+    '......RRRR......',
+    '................',
+    '................',
+    '................',
+  ], { R: 'red', C: 'coral', D: 'redDark' }],
 };
 
 export const EMOTE_ORDER = Object.keys(EMOTES);

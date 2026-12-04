@@ -200,14 +200,45 @@ Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/them
 | chat/ponta.png | 12 x 8 | 1 | Ponta do balão comum, apontando para baixo. A linha de cima encosta na borda de baixo do balão |
 | chat/ponta-dono.png | 12 x 8 | 1 | Ponta do balão do dono |
 | chat/ponta-grito.png | 12 x 8 | 1 | Ponta do balão do grito |
-| emotes/emotes.png | 128 x 16 (quadro 16 x 16) | 8 | Emotes que sobem da cabeça (exibidos 2x; 1.5x nos botões). Ordem: 0 coração, 1 risada, 2 sono (zzz), 3 raiva, 4 nota musical, 5 exclamação, 6 interrogação, 7 estrela |
+| emotes/emotes.png | 144 x 16 (quadro 16 x 16) | 9 | Emotes que sobem da cabeça (exibidos 2x; 1.5x nos botões). Ordem: 0 coração, 1 risada, 2 sono (zzz), 3 raiva, 4 nota musical, 5 exclamação, 6 interrogação, 7 estrela, 8 beijo (lábios) |
+
+---
+
+## Interface retrô: `ui/retro/`, `ui/fonte/` e `sons/`
+
+Peças "esticáveis" (nine-slice) mantêm as bordas e esticam o meio; mantenha a largura das bordas indicada.
+
+| Arquivo | Tamanho | Quadros | O que é |
+|---|---|---|---|
+| retro/janela.png | 32 x 32 | 1 | Janela (nine-slice, bordas 8): contorno escuro, aro vermelho com cantos dentados, fundo escuro |
+| retro/sombra.png | 32 x 32 | 1 | Sombra dura da janela (nine-slice 8), desenhada 5 px para baixo/direita com transparência |
+| retro/titulo.png | 24 x 16 | 1 | Barra de título vermelha (nine-slice 6); também a placa do nome do quarto |
+| retro/textura.png | 16 x 16 | 1 | Textura sutil repetida dentro das janelas (só alguns pontinhos; resto transparente) |
+| retro/botao.png | 24 x 24 | 1 | Botão escuro (nine-slice 6) com "lábio" de 3 px embaixo |
+| retro/botao-hover.png | 24 x 24 | 1 | Botão com o mouse em cima |
+| retro/botao-apertado.png | 24 x 24 | 1 | Botão afundado (sem lábio, 2 px mais baixo) |
+| retro/botao-vermelho*.png | 24 x 24 | 1 cada | Mesmo trio na cor vermelha (botões de destaque e fechar) |
+| retro/aba.png / aba-ativa.png | 24 x 20 | 1 cada | Abas das janelas (catálogo, inventário) |
+| retro/balao-acao.png / balao-acao-hover.png | 28 x 28 | 1 cada | Balão redondo do menu de ações ao redor do avatar (exibido 1.5x) |
+| retro/dica.png | 16 x 16 | 1 | Fundo da dica (tooltip), nine-slice 4 |
+| retro/slot.png / slot-ativo.png | 40 x 40 | 1 cada | Quadradinho da grade de itens (catálogo/inventário) |
+| retro/icones.png | 288 x 16 (quadro 16 x 16) | 18 | Ícones (exibidos 1.5x ou 2x). Ordem: 0 acenar, 1 beijo, 2 dançar, 3 sentar, 4 deitar, 5 rir, 6 apontar, 7 perfil, 8 jogar, 9 espreguiçar, 10 ligar, 11 usar, 12 fechar, 13 som, 14 mudo, 15 amigo, 16 presente, 17 info |
+| fonte/texto.png + texto.xml | 224 x 234 | 133 letras | Fonte bitmap (formato BMFont), letras BRANCAS: o jogo pinta com a cor. Gerada da VT323 (licença OFL) por `node tools/fonte/gerar-fonte.cjs`. Tamanho nativo 25 px, sempre em escala inteira |
+| fonte/texto-contorno.png + .xml | 256 x 252 | 133 letras | Mesma fonte com contorno escuro de 1 px (nomes sobre o cenário, histórico do chat) |
+
+Para trocar a fonte por outra: gere um par PNG + XML no formato BMFont com o mesmo nome (`texto` e `texto-contorno`), letras brancas e sem anti-aliasing.
+
+**Sons 8-bit** (`sons/`, WAV mono, gerados por `npm run sprites:provisorios retroUi`; podem ser trocados por .wav com o mesmo nome): abrir.wav (abrir menu/janela), fechar.wav, clique.wav (botões), mensagem.wav (nova mensagem no chat), erro.wav. O botão de som (tecla M) liga/desliga e lembra a escolha.
+
+### Poses provisórias do avatar comum
+
+Sem quadros próprios ainda; o jogo reaproveita os quadros existentes: **dança 1** (vira e pula), **dança 2** (balanço, corpo inclina), **dança 3** (pulos), **beijo** (`wave1` + emote de beijo), **rir** (`idle0` tremendo + emote de risada), **apontar** (`wave0` + emote "!"), **deitar** (`idle0` girado). Na arte final, crie colunas novas (`dance`, `kiss`, `laugh`, `point`, `lie`) no `avatars.json` e as animações com esses nomes.
 
 ---
 
 ## O que continua no código (não é sprite)
 
-- **Textos** (nomes, botões, "carregando…"): fonte do sistema.
-- **Campo de digitar do chat:** é um `<input>` transparente por cima do `ui/painel.png`; só o texto vem do navegador.
+- **Textos**: fonte bitmap de `ui/fonte/` (só o campo de digitar do chat usa um `<input>` invisível do navegador).
 - **Dança do avatar comum:** ainda não tem quadros próprios; reaproveita `wave0`, `idle0` e `wave1`, vira de lado e dá pulinhos. Quando a arte final tiver dança, crie colunas novas e a animação `dance` no `avatars.json`.
 - **Efeitos de luz:** iluminação dinâmica, escurecer à noite, cor da luz das telas e do gabinete, brilho aditivo.
 - **Lógica** do minijogo, relógio e animações: só posicionam e trocam quadros dos PNGs acima.

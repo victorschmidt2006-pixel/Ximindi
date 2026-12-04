@@ -2,6 +2,7 @@ import { P, HEX } from '../art/palette.js';
 import { GAME } from '../config.js';
 import { depthFor, directionBetween, gridToScreen } from '../iso/IsoMath.js';
 import { findPath } from '../iso/Pathfinder.js';
+import { rText } from '../ui/retro.js';
 
 /** Linhas das spritesheets: 0 SE, 1 SW, 2 NE, 3 NW. */
 export const ROW = { SE: 0, SW: 1, NE: 2, NW: 3 };
@@ -40,12 +41,15 @@ export class Actor {
     scene.events.on('update', this._update);
   }
 
+  /** Clicar no personagem abre o menu de ações (ver src/ui/MenuScene.js). */
+  makeClickable(go) {
+    go.setInteractive({ pixelPerfect: true, useHandCursor: true })
+      .on('pointerdown', (pointer) => this.scene.events.emit('avatar-click', { actor: this, pointer }));
+  }
+
   makeLabel(name) {
     if (!name) return null;
-    const t = this.scene.add.text(0, -72 * this.sc, name, {
-      fontFamily: GAME.font, fontSize: `${Math.round(11 * this.sc * 0.75)}px`, color: HEX.white, fontStyle: 'bold',
-      stroke: HEX.ink, strokeThickness: 4,
-    }).setOrigin(0.5, 1);
+    const t = rText(this.scene, 0, -72 * this.sc, name, { outline: true }).setOrigin(0.5, 1).setData('emissive', true);
     this.root.add(t);
     return t;
   }
@@ -116,6 +120,7 @@ export class Actor {
     if (state === 'idle' && this.seat) { this.leaveSeat(); return; }
     const wasPlaying = this.state === 'play';
     this.state = state;
+    this.poseUntil = 0;
     this.playAnim(this.meta.anims[anim] ? anim : 'idle', onDone);
     if (wasPlaying !== (state === 'play')) {
       this.scene.events.emit('avatar-play', { playing: state === 'play', avatar: this, isOwner: !!this.isOwnerSkin });
@@ -147,11 +152,42 @@ export class Actor {
       const rest = this.seat ? this.seat.pose : 'idle';
       if (cb) cb(); else if (this.state !== rest && this.state !== 'walk') this.setState(rest);
     }
+    if (this.poseUntil && this.scene.time.now > this.poseUntil) {
+      this.poseUntil = 0;
+      this.setState(this.seat ? this.seat.pose : 'idle');
+    }
     this.applyFrame(this.frameName());
     this.tick?.(_t, dt);
   }
 
   // ---- ações comuns ----------------------------------------------------------
+  get isDancing() { return this.state.startsWith('dance'); }
+
+  /** Dançar. style 1 (vira e pula), 2 (balanço), 3 (pulos). */
+  dance(style = 1) {
+    if (this.state === 'walk') return;
+    this.setState(style > 1 ? `dance${style}` : 'dance', { anim: this.meta.anims.dance ? 'dance' : 'idle' });
+  }
+
+  /** Pose curta que volta sozinha ao normal; emote opcional sobe da cabeça. */
+  pose(state, ms, { anim, emote } = {}) {
+    if (this.state === 'walk') return;
+    this.setState(state, { anim: anim && this.meta.anims[anim] ? anim : 'idle' });
+    this.poseUntil = this.scene.time.now + ms;
+    if (emote) this.scene.events.emit('actor-emote', { actor: this, id: emote });
+  }
+
+  kiss() { this.pose('kiss', 1600, { anim: 'wave', emote: 'beijo' }); }
+  laugh() { this.pose('laugh', 1800, { emote: 'risada' }); }
+  point() { this.pose('point', 2000, { anim: 'wave', emote: 'exclamacao' }); }
+
+  /** Vira para outro personagem. */
+  faceTowards(other) {
+    const a = this.currentTile; const b = other.currentTile;
+    if (a.gx === b.gx && a.gy === b.gy) return;
+    this.row = DIR8_TO_ROW[directionBetween(a, b)];
+  }
+
   lie() { if (this.state !== 'walk') this.setState('lie'); }
   wave() { if (this.state === 'walk') return; this.setState('wave'); }
   sit(facing) { if (facing) this.face(facing); this.setState('sit'); }

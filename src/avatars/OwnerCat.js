@@ -3,6 +3,7 @@ import { P, HEX } from '../art/palette.js';
 import { GAME } from '../config.js';
 import { Actor, ROW } from './Actor.js';
 import { OWNER_CAT_META, CAT_KEYS } from './assets.js';
+import { rText } from '../ui/retro.js';
 import { isOwner } from './owner.js';
 
 const M = OWNER_CAT_META;
@@ -22,6 +23,7 @@ export class OwnerCat extends Actor {
     if (!isOwner()) throw new Error('A skin do gato é exclusiva do dono.');
     super(scene, room, tile, { name: '', speed, meta: M });
     this.isOwnerSkin = true;
+    this.name = name;
     this.idleFor = 0;
 
     this.tail = scene.add.sprite(0, 0, CAT_KEYS.tail, 0).setOrigin(OX, OY);
@@ -33,6 +35,7 @@ export class OwnerCat extends Actor {
     this.glow = scene.add.ellipse(0, -40 * sc, 46 * sc, 34 * sc, P.red, 0.12)
       .setBlendMode(Phaser.BlendModes.ADD).setData('emissive', true);
     this.root.add([this.tail, this.body, this.led, this.glow]);
+    this.makeClickable(this.body);
     this.makeOwnerTag(name);
 
     // aura vermelha ao andar
@@ -59,15 +62,9 @@ export class OwnerCat extends Actor {
   makeOwnerTag(name) {
     const sc = this.sc;
     const tag = this.scene.add.container(0, -74 * sc).setData('emissive', true);
-    const text = this.scene.add.text(6 * sc, 0, name, {
-      fontFamily: GAME.font, fontSize: `${Math.round(11 * sc * 0.75)}px`, color: HEX.white, fontStyle: 'bold',
-      stroke: HEX.ink, strokeThickness: 4,
-    }).setOrigin(0.5, 1).setData('emissive', true);
+    const text = rText(this.scene, 6 * sc, 0, name, { outline: true }).setOrigin(0.5, 1).setData('emissive', true);
     const crown = this.scene.add.image(text.x - text.width / 2 - 8 * sc, -6 * sc, CAT_KEYS.badge).setScale(sc).setData('emissive', true);
-    const dono = this.scene.add.text(6 * sc, -12 * sc, 'DONO', {
-      fontFamily: GAME.font, fontSize: `${Math.round(9 * sc * 0.75)}px`, color: HEX.gold, fontStyle: 'bold',
-      stroke: HEX.redDark, strokeThickness: 3,
-    }).setOrigin(0.5, 1).setData('emissive', true);
+    const dono = rText(this.scene, 6 * sc, -11 * sc, 'DONO', { outline: true, color: P.gold }).setOrigin(0.5, 1).setData('emissive', true);
     tag.add([crown, text, dono]);
     this.scene.tweens.add({ targets: crown, y: crown.y - 2 * sc, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.InOut' });
     this.root.add(tag);
@@ -100,7 +97,7 @@ export class OwnerCat extends Actor {
 
   tick(t, dt) {
     // rabo balançando sempre (mais rápido dançando)
-    const ta = M.anims.tail; const speed = this.state === 'dance' ? 2 : this.state === 'walk' ? 1.5 : 1;
+    const ta = M.anims.tail; const speed = this.isDancing ? 2 : this.state === 'walk' ? 1.5 : 1;
     this.tailTime = (this.tailTime ?? 0) + dt * speed;
     const tf = ta.frames[Math.floor((this.tailTime / 1000) * ta.fps) % ta.frames.length];
     this.tail.setFrame(this.row * 4 + tf);
@@ -116,6 +113,14 @@ export class OwnerCat extends Actor {
     // plaquinha do nome acompanha a altura do corpo (deitado fica mais baixa)
     this.tag.y = (this.state === 'lie' ? -34 : this.state === 'sit' || playing ? -66 : -74) * this.sc;
 
+    // pulinhos (dança 3, rir) e balanço (dança 2)
+    const at = this.animTime;
+    const hop = this.state === 'dance3' ? Math.abs(Math.sin((at / 190) * Math.PI)) * 8
+      : this.state === 'laugh' ? Math.abs(Math.sin(at / 70)) * 2 : 0;
+    this.root.y = this.y - hop * this.sc;
+    this.body.setRotation(this.state === 'dance2' ? Math.sin((at / 420) * Math.PI) * 0.12 : 0);
+    this.led.setRotation(this.body.rotation);
+
     // aura no chão ao andar
     const target = this.state === 'walk' ? 0.25 + 0.1 * Math.sin(t / 120) : 0;
     this.auraRing.fillAlpha += (target - this.auraRing.fillAlpha) * 0.15;
@@ -124,7 +129,6 @@ export class OwnerCat extends Actor {
     if (this.state === 'idle') { this.idleFor += dt; if (this.idleFor > 25000) this.lie(); }
   }
 
-  dance() { if (this.state !== 'walk') this.setState(this.state === 'dance' ? 'idle' : 'dance'); }
   stretch() { if (this.state !== 'walk') this.setState('stretch'); }
 
   destroy() {

@@ -7,7 +7,7 @@
 //
 // Mensagens que o cliente envia:
 //   { t: 'chat',   from, text, mode: 'say' | 'shout' }
-//   { t: 'action', from, action }          // acenar, sentar, dançar...
+//   { t: 'action', from, action, target? } // acenar, sentar, dançar... (target = id de outro jogador)
 //   { t: 'emote',  from, emote }           // coração, risada, zzz...
 // O servidor devolve as mesmas mensagens para TODOS na sala, com:
 //   id (número), ts (ms), from = { id, name, owner }
@@ -66,7 +66,8 @@ export class LocalConnection {
     }
     if (msg.t === 'action' && typeof msg.action === 'string') {
       this.nextId++;
-      return { ...base, t: 'action', action: msg.action };
+      const target = typeof msg.target === 'string' && this.whoIs(msg.target) ? msg.target : undefined;
+      return { ...base, t: 'action', action: msg.action, ...(target ? { target } : {}) };
     }
     if (msg.t === 'emote' && typeof msg.emote === 'string') {
       if (this.isFlooding(from.id)) return 'calma! muitos emotes seguidos';

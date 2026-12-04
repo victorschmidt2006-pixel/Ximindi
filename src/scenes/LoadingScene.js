@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { rText } from '../ui/retro.js';
 import { SCENES } from './keys.js';
 import { GAME } from '../config.js';
 import { P, HEX } from '../art/palette.js';
@@ -67,9 +68,7 @@ export class LoadingScene extends Phaser.Scene {
     this.add.image(W / 2, by, 'load_bar_frame');
     const bar = this.add.image(W / 2 - 210, by, 'load_bar_fill').setOrigin(0, 0.5);
     bar.setCrop(0, 0, 0, 14);
-    this.label = this.add.text(W / 2, by + 34, 'carregando…', {
-      fontFamily: GAME.font, fontSize: '18px', color: HEX.mist,
-    }).setOrigin(0.5);
+    this.label = rText(this, W / 2, by + 34, 'carregando…', { color: P.mist }).setOrigin(0.5);
     this.load.on('progress', (v) => bar.setCrop(0, 0, Math.round(420 * v), 14));
 
     // Fila de assets do jogo
