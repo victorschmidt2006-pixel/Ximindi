@@ -160,6 +160,22 @@ Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/them
 | moderno/vignette.png | 320 x 180 | 1 | Vinheta dos cantos, esticada para 1280 x 720 | tela toda |
 | padrao/floor.png | 128 x 64 | 1 | Piso reserva para temas sem arte | centro do tile |
 | padrao/tile-hover.png | 128 x 64 | 1 | Contorno do tile sob o mouse | centro do tile |
+| padrao/grade.png | 128 x 64 | 1 | Contorno branco do losango: grade opcional e área vazia do construtor (o jogo põe transparência e cor) | centro do tile |
+
+### Construtor de quartos: `cenario/pisos/`, `cenario/paredes/`, `cenario/escadas/`
+
+Gerados por `npm run sprites:provisorios builder` (`tools/sprites/builder.mjs`). A lista de ids e nomes fica em `src/rooms/buildCatalog.js`: para um piso ou papel novo, crie o PNG com o id e acrescente uma linha lá.
+
+| Arquivo | Tamanho total | Quadros | O que é | Encaixe |
+|---|---|---|---|---|
+| pisos/&lt;id&gt;.png (17 pisos) | 128 x 64 | 1 | Piso de um tile: madeira-clara, madeira-escura, tacos, azulejo-branco, azulejo-xadrez, azulejo-azul, carpete-vermelho, carpete-roxo, carpete-azul, carpete-rosa, grama, areia, pedra, marmore, metal, xadrez-retro, gelo | centro do tile |
+| pisos/agua.png, pisos/lava.png | 512 x 64 (quadro 128 x 64) | 4 | Pisos animados (4 quadros/s) | centro do tile |
+| pisos/lado.png | 128 x 64 (quadro 64 x 64) | 2 | Lateral de 1 nível (32 px) do piso elevado e da base: 0 frente-esquerda, 1 frente-direita. Em tons NEUTROS (branco/cinza): o jogo pinta com a cor da lateral do piso ou da base | canto de cima-esquerdo no vértice esquerdo (0) ou de baixo (1) do tile |
+| paredes/&lt;id&gt;.png (24 papéis) | 1024 x 64 (quadro 64 x 64) | 16 | Papel de parede em faixas de 32 px de altura: quadros 0 a 7 = parede esquerda de cima para baixo, 8 a 15 = parede direita. A faixa 7/15 é a de baixo (com rodapé); o jogo empilha faixas conforme a altura escolhida e repete as do meio. Ids: lisa-creme, lisa-branca, lisa-vermelha, lisa-roxa, lisa-azul, lisa-verde, lisa-escura, lisa-rosa, listras-vinho, listras-menta, listras-finas, listras-noite, bolinhas-rosa, bolinhas-azul, xadrez-cinza, xadrez-gamer, tijolo-vermelho, tijolo-branco, lambri-madeira, meia-parede, galaxia, ondas-mar, losangos, losangos-ouro | aresta de trás do tile |
+| paredes/topo.png | 256 x 44 (quadro 64 x 44) | 4 | Topo da parede (espessura): 0 esquerda fina, 1 direita fina, 2 esquerda grossa, 3 direita grossa | em cima da última faixa |
+| paredes/porta.png | 128 x 160 (quadro 64 x 160) | 2 | Porta: 0 na parede esquerda, 1 na direita (pé da porta na aresta do piso, 128 px abaixo do topo do quadro) | aresta de trás do tile |
+| escadas/escada.png | 512 x 96 (quadro 128 x 96) | 4 | Escada de 1 nível subindo para NE, NW, SE, SW (vértice de cima do tile em y = 32 do quadro) | quadro centrado no tile, 64 px acima do centro |
+| escadas/rampa.png | 512 x 96 (quadro 128 x 96) | 4 | Rampa de 1 nível, mesmas direções | idem |
 
 ---
 
@@ -222,7 +238,7 @@ Peças "esticáveis" (nine-slice) mantêm as bordas e esticam o meio; mantenha a
 | retro/balao-acao.png / balao-acao-hover.png | 28 x 28 | 1 cada | Balão redondo do menu de ações ao redor do avatar (exibido 1.5x) |
 | retro/dica.png | 16 x 16 | 1 | Fundo da dica (tooltip), nine-slice 4 |
 | retro/slot.png / slot-ativo.png | 40 x 40 | 1 cada | Quadradinho da grade de itens (catálogo/inventário) |
-| retro/icones.png | 288 x 16 (quadro 16 x 16) | 18 | Ícones (exibidos 1.5x ou 2x). Ordem: 0 acenar, 1 beijo, 2 dançar, 3 sentar, 4 deitar, 5 rir, 6 apontar, 7 perfil, 8 jogar, 9 espreguiçar, 10 ligar, 11 usar, 12 fechar, 13 som, 14 mudo, 15 amigo, 16 presente, 17 info |
+| retro/icones.png | 560 x 16 (quadro 16 x 16) | 35 | Ícones (exibidos 1.5x ou 2x). Ordem: 0 acenar, 1 beijo, 2 dançar, 3 sentar, 4 deitar, 5 rir, 6 apontar, 7 perfil, 8 jogar, 9 espreguiçar, 10 ligar, 11 usar, 12 fechar, 13 som, 14 mudo, 15 amigo, 16 presente, 17 info; construtor: 18 pincel, 19 borracha, 20 porta, 21 subir, 22 descer, 23 escada, 24 rampa, 25 desfazer, 26 refazer, 27 grade, 28 construir, 29 salvar, 30 quartos, 31 lixeira, 32 mais, 33 menos, 34 olho |
 | fonte/texto.png + texto.xml | 224 x 234 | 133 letras | Fonte bitmap (formato BMFont), letras BRANCAS: o jogo pinta com a cor. Gerada da VT323 (licença OFL) por `node tools/fonte/gerar-fonte.cjs`. Tamanho nativo 25 px, sempre em escala inteira |
 | fonte/texto-contorno.png + .xml | 256 x 252 | 133 letras | Mesma fonte com contorno escuro de 1 px (nomes sobre o cenário, histórico do chat) |
 
@@ -243,3 +259,5 @@ Sem quadros próprios ainda; o jogo reaproveita os quadros existentes: **dança 
 - **Efeitos de luz:** iluminação dinâmica, escurecer à noite, cor da luz das telas e do gabinete, brilho aditivo.
 - **Lógica** do minijogo, relógio e animações: só posicionam e trocam quadros dos PNGs acima.
 - **Paredes de reserva** da RoomScene: só aparecem num tema que ainda não tenha PNGs de parede.
+- **Construtor de quartos:** o jogo só monta os PNGs do construtor (empilha faixas de parede, pinta as laterais neutras com a cor do piso/base). Nada é desenhado à mão no código.
+- **Campo do nome do quarto:** como o chat, usa um `<input>` do navegador enquanto você digita.

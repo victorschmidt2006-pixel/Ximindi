@@ -63,13 +63,25 @@ export class Actor {
     this.onMoved?.(this.tile.gx, this.tile.gy);
   }
 
-  place(gx, gy) {
-    const z = this.room.heightAt(Math.round(gx), Math.round(gy));
+  place(gx, gy, zIn) {
+    const z = zIn ?? this.room.standZ(Math.round(gx), Math.round(gy));
     const p = gridToScreen(gx, gy, z);
     this.x = p.x; this.y = p.y;
-    this.shadow.setPosition(p.x, p.y).setDepth(depthFor(gx, gy, 10));
-    this.root.setPosition(p.x, p.y).setDepth(depthFor(gx, gy, 50));
+    this.shadow.setPosition(p.x, p.y).setDepth(Math.max(depthFor(gx, gy, 10), depthFor(Math.ceil(gx), Math.ceil(gy), 7)));
+    // andando entre dois tiles: nunca fica atrás do piso elevado do tile para onde vai
+    const depth = Math.max(depthFor(gx, gy, 50), depthFor(Math.ceil(gx), Math.ceil(gy), 8));
+    this.root.setPosition(p.x, p.y).setDepth(depth);
     this.onMoved?.(gx, gy);
+  }
+
+  /** Teletransporta para um tile (o editor mudou o chão embaixo do personagem). */
+  relocate(tile) {
+    if (this.seat) this.leaveSeat();
+    if (this.chain) { this.chain.stop(); this.chain = null; }
+    this.pos = null;
+    this.tile = { gx: tile.gx, gy: tile.gy };
+    this.place(tile.gx, tile.gy);
+    if (this.state === 'walk') this.setState('idle');
   }
 
   get currentTile() {
@@ -97,7 +109,13 @@ export class Actor {
         targets: pos, gx: t.gx, gy: t.gy,
         duration: Math.hypot(t.gx - a.gx, t.gy - a.gy) * (1000 / this.speed),
         onStart: () => { this.row = DIR8_TO_ROW[directionBetween(a, t)]; },
-        onUpdate: () => this.place(pos.gx, pos.gy),
+        // altura suave entre os dois tiles (subir/descer escada)
+        onUpdate: () => {
+          const za = this.room.standZ(a.gx, a.gy); const zb = this.room.standZ(t.gx, t.gy);
+          const total = Math.hypot(t.gx - a.gx, t.gy - a.gy) || 1;
+          const f = Math.min(1, Math.hypot(pos.gx - a.gx, pos.gy - a.gy) / total);
+          this.place(pos.gx, pos.gy, za + (zb - za) * f);
+        },
         onComplete: () => { this.tile = { gx: t.gx, gy: t.gy }; },
       };
     });
@@ -109,7 +127,7 @@ export class Actor {
 
   /** Anda até um tile (A* da base). */
   walkTo(goal, onArrive) {
-    const path = findPath((x, y) => this.room.isWalkable(x, y), this.currentTile, goal);
+    const path = findPath((x, y) => this.room.isWalkable(x, y), this.currentTile, goal, { canStep: (p, q) => this.room.canStep(p, q) });
     this.followPath(path, onArrive);
   }
 
