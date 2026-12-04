@@ -19,7 +19,13 @@ export class UIScene extends Phaser.Scene {
     this.makeDayNightButton(W - 132, 12);
     rButton(this, W - 132 - 146, 12, 140, 38, { icon: 'quartos', text: 'quartos' }, () => this.openRooms(), { tip: 'meus quartos: entrar, criar, apagar' });
     this.buildBtn = rButton(this, W - 132 - 146 - 156, 12, 150, 38, { icon: 'construir', text: 'construir' }, () => this.toggleBuild(), { variant: 'red', tip: 'editar planta, pisos, paredes e alturas' });
+    const bx = W - 132 - 146 - 156;
+    rButton(this, bx - 146, 12, 140, 38, { icon: 'sacola', text: 'catálogo' }, () => this.openCatalog(0), { tip: 'móveis e objetos para o quarto' });
+    rButton(this, bx - 292, 12, 140, 38, { icon: 'caixa', text: 'inventário' }, () => this.openCatalog(1), { tip: 'itens guardados' });
+    this.placeHint = rText(this, W / 2, 66, 'clique para pôr · G gira · Esc ou botão direito cancela', { outline: true, color: P.gold }).setOrigin(0.5, 0).setVisible(false);
     if (room) {
+      room.events.on('placing', (p) => this.placeHint.setVisible(!!p));
+      room.events.on('items-dropped', (ids) => room.flash(`${ids.length} item(ns) sem lugar voltaram para o inventário`));
       room.events.on('open-rooms', () => this.openRooms());
       room.events.on('room-renamed', (n) => this.setRoomName(n));
       room.events.on('editor-open', (on) => this.buildBtn.setLabel(on ? 'fechar' : 'construir'));
@@ -38,6 +44,12 @@ export class UIScene extends Phaser.Scene {
   openRooms(msg) {
     const room = this.scene.get(SCENES.ROOM);
     if (room) openRoomsWindow(this, room, msg);
+  }
+
+  openCatalog(mode) {
+    const room = this.scene.get(SCENES.ROOM);
+    if (!room) return;
+    if (!room.openCatalog(mode)) this.openRooms('os móveis do catálogo vão nos quartos que você constrói. crie um quarto novo!');
   }
 
   toggleBuild() {

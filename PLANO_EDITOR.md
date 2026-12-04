@@ -92,7 +92,8 @@ Pedido do Schmidt (04/12): **muitos** móveis e utensílios de casa: cortinas, t
 - **Colocação:** fantasma do móvel seguindo o mouse, verde se cabe e vermelho se não. Girar (tecla R), mover, guardar de volta no inventário.
 - **Empilhar:** item com `top` aceita outros em cima; o de cima pousa nessa altura. Altura fina em passos de 1/4 de nível.
 - **Itens de parede:** quadros, cortinas, janelas com vista, prateleiras, relógios, espelhos, TVs, neons, bandeiras. Posição livre ao longo da parede e altura ajustável.
-- **Salvo no quarto:** `furniture: [{ id, gx, gy, z, dir, state }]` e `wallItems: [{ id, side, gx, gy, y, state }]`.
+- **Salvo no quarto:** `items: [{ uid, id, gx, gy, z, dir, state }]` e `wallItems: [{ uid, id, side, gx, gy, y, state }]`.
+- **Feito (1ª entrega):** botões "catálogo" e "inventário", janela com categorias, busca e páginas; colocar com fantasma (verde cabe, vermelho não), G gira, Esc/botão direito cancela; menu do móvel com sentar/deitar, ligar, girar, mover, guardar; empilhar em cima de mesas e tapetes; itens de parede com subir/descer; móveis que perdem o piso no construtor voltam para o inventário. Código: `src/catalog/` (index, placement, ItemLayer, CatalogScene, inventory), testes em `tests/catalog.test.js`. Falta: os 150+ itens (lote paralelo), luz real dos abajures (etapa 5).
 
 ### Contrato do catálogo de móveis
 

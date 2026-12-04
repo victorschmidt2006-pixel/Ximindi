@@ -9,7 +9,11 @@ export function furnitureClickable(scene, ctx, gameObjects = [ctx.sprite]) {
   ctx.clickable = true;
   for (const go of gameObjects) {
     if (!go.input) go.setInteractive({ pixelPerfect: true, useHandCursor: true });
-    go.on('pointerdown', (pointer) => scene.events.emit('furniture-click', { ctx, pointer }));
+    go.on('pointerdown', (pointer) => {
+      // colocando um móvel ou no construtor: o clique é do quarto, não abre menu
+      if (scene.items?.placing || scene.editor || pointer.rightButtonDown()) return;
+      scene.events.emit('furniture-click', { ctx, pointer });
+    });
   }
 }
 
