@@ -1,0 +1,20 @@
+// Categoria QUADROS E DECORAÇÃO DE PAREDE. Arte provisória: tools/sprites/catalogo/quadros.mjs
+export default [
+  { id: 'quadros-paisagem', name: 'Quadro de paisagem', place: 'wall', w: 1, tall: 60, y: 90, tags: ['quadro'] },
+  { id: 'quadros-por-do-sol', name: 'Quadro pôr do sol', place: 'wall', w: 1, tall: 60, y: 90, tags: ['quadro'] },
+  { id: 'quadros-abstrato', name: 'Quadro abstrato', place: 'wall', w: 1, tall: 72, y: 84, tags: ['quadro'] },
+  { id: 'quadros-grande-mar', name: 'Quadrão do mar', place: 'wall', w: 2, tall: 70, y: 84, tags: ['quadro'] },
+  { id: 'quadros-retrato-duda', name: 'Retrato da Duda', place: 'wall', w: 1, tall: 66, y: 90, tags: ['quadro', 'duda'] },
+  { id: 'quadros-foto-casal', name: 'Foto do casal', place: 'wall', w: 1, tall: 50, y: 100, tags: ['quadro', 'casal'] },
+  { id: 'quadros-disco-ouro', name: 'Disco de ouro', place: 'wall', w: 1, tall: 60, y: 96, tags: ['quadro', 'música'] },
+  { id: 'quadros-placa-play', name: 'Placa de inscritos Ximindi TV', place: 'wall', w: 1, tall: 66, y: 90, tags: ['quadro', 'ximindi tv'] },
+  { id: 'quadros-relogio-gato', name: 'Relógio de gatinho', place: 'wall', w: 1, tall: 70, y: 96, tags: ['relógio', 'gato'] },
+  { id: 'quadros-espelho-sol', name: 'Espelho sol', place: 'wall', w: 1, tall: 60, y: 96, tags: ['espelho'] },
+  { id: 'quadros-prateleira-livros', name: 'Prateleira de livros', place: 'wall', w: 1, tall: 30, y: 100, tags: ['prateleira', 'livros'] },
+  { id: 'quadros-prateleira-plantas', name: 'Prateleira com vasinhos', place: 'wall', w: 1, tall: 34, y: 100, tags: ['prateleira', 'planta'] },
+  { id: 'quadros-tv-parede', name: 'TV de parede', place: 'wall', w: 2, tall: 64, y: 80, states: 2, light: { color: 0x4d9be6, radius: 160, y: -30 }, tags: ['tv', 'tela'] },
+  { id: 'quadros-mapa-mundi', name: 'Mapa-múndi', place: 'wall', w: 2, tall: 64, y: 84, tags: ['mapa'] },
+  { id: 'quadros-calendario', name: 'Calendário', place: 'wall', w: 1, tall: 50, y: 90, tags: ['calendário'] },
+  { id: 'quadros-guitarra', name: 'Guitarra pendurada', place: 'wall', w: 1, tall: 96, y: 60, tags: ['música'] },
+  { id: 'quadros-chapeus', name: 'Cabide de chapéus', place: 'wall', w: 1, tall: 36, y: 110, tags: ['chapéu'] },
+];

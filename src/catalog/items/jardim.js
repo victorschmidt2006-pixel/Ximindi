@@ -1,0 +1,22 @@
+// Categoria JARDIM / ÁREA EXTERNA. Arte provisória: tools/sprites/catalogo/jardim.mjs
+export default [
+  { id: 'jardim-banco-praca', name: 'Banco de praça', place: 'floor', w: 2, h: 1, tall: 46, seat: 20, tags: ['banco'] },
+  { id: 'jardim-mesa-piquenique', name: 'Mesa de piquenique', place: 'floor', w: 2, h: 2, tall: 30, top: 28, tags: ['mesa'] },
+  { id: 'jardim-churrasqueira', name: 'Churrasqueira', place: 'floor', w: 1, h: 1, tall: 70, states: 2, light: { color: 0xfb6b1d, radius: 110, y: -40 }, tags: ['churrasco', 'fogo'] },
+  { id: 'jardim-rede', name: 'Rede de descanso', place: 'floor', w: 2, h: 1, tall: 60, bed: 20, tags: ['rede'] },
+  { id: 'jardim-balanco', name: 'Balanço', place: 'floor', w: 2, h: 1, tall: 100, seat: 22, tags: ['balanço'] },
+  { id: 'jardim-guarda-sol', name: 'Guarda-sol com mesinha', place: 'floor', w: 1, h: 1, tall: 110, top: 24, tags: ['sol'] },
+  { id: 'jardim-cerca-branca', name: 'Cerca branca', place: 'floor', w: 2, h: 1, tall: 46, tags: ['cerca'] },
+  { id: 'jardim-cerca-madeira', name: 'Cerca de madeira', place: 'floor', w: 2, h: 1, tall: 40, tags: ['cerca'] },
+  { id: 'jardim-fonte', name: 'Fonte de pedra', place: 'floor', w: 2, h: 2, tall: 70, tags: ['fonte', 'água'] },
+  { id: 'jardim-caixa-correio', name: 'Caixa de correio', place: 'floor', w: 1, h: 1, tall: 56, tags: ['correio'] },
+  { id: 'jardim-anao', name: 'Duende de jardim', place: 'floor', w: 1, h: 1, tall: 40, tags: ['enfeite'] },
+  { id: 'jardim-carrinho-mao', name: 'Carrinho de mão', place: 'floor', w: 1, h: 1, tall: 30, tags: ['ferramenta'] },
+  { id: 'jardim-canteiro', name: 'Canteiro de flores', place: 'floor', w: 2, h: 1, tall: 30, tags: ['flores'] },
+  { id: 'jardim-horta', name: 'Horta', place: 'floor', w: 2, h: 2, tall: 26, tags: ['horta'] },
+  { id: 'jardim-arvore', name: 'Árvore', place: 'floor', w: 1, h: 1, tall: 160, tags: ['árvore'] },
+  { id: 'jardim-pinheiro', name: 'Pinheiro', place: 'floor', w: 1, h: 1, tall: 160, tags: ['árvore'] },
+  { id: 'jardim-pedra', name: 'Pedra grande', place: 'floor', w: 1, h: 1, tall: 30, seat: 24, tags: ['pedra'] },
+  { id: 'jardim-caminho-pedras', name: 'Caminho de pedras', place: 'flat', w: 1, h: 1, tall: 0, tags: ['caminho'] },
+  { id: 'jardim-arbusto', name: 'Arbusto redondo', place: 'floor', w: 1, h: 1, tall: 50, tags: ['planta'] },
+];

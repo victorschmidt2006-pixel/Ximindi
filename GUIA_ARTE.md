@@ -133,7 +133,7 @@ Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em
 <!-- catalogo:inicio -->
 ## Catálogo de móveis: `moveis/catalogo/<categoria>/<id>.png`
 
-114 itens em 7 categorias. Contrato (tamanho do quadro, ordem dos quadros, encaixe): PLANO_EDITOR.md, "Contrato do catálogo de móveis". Metadados em `src/catalog/items/<categoria>.js`; arte provisória em `tools/sprites/catalogo/<categoria>.mjs` (`npm run sprites:provisorios catalogo <categoria>`). Quadros: para cada estado, [direção 0, direção 1] (chão) ou [parede esquerda, parede direita]. Para trocar a arte de um item, salve um PNG com o mesmo nome e o mesmo tamanho.
+208 itens em 13 categorias. Contrato (tamanho do quadro, ordem dos quadros, encaixe): PLANO_EDITOR.md, "Contrato do catálogo de móveis". Metadados em `src/catalog/items/<categoria>.js`; arte provisória em `tools/sprites/catalogo/<categoria>.mjs` (`npm run sprites:provisorios catalogo <categoria>`). Quadros: para cada estado, [direção 0, direção 1] (chão) ou [parede esquerda, parede direita]. Para trocar a arte de um item, salve um PNG com o mesmo nome e o mesmo tamanho.
 
 ### sala (8)
 
@@ -283,6 +283,130 @@ Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em
 | janelas/janelas-persiana.png | Persiana | parede | 1 de parede | 64 x 132 | 4 (2 estados) |
 | janelas/janelas-cortina-contas.png | Cortina de contas | parede | 1 de parede | 64 x 162 | 2 |
 | janelas/janelas-janela-cortina.png | Janela com cortininha | parede | 1 de parede | 64 x 132 | 2 |
+
+### jardim e área externa (19)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| jardim/jardim-banco-praca.png | Banco de praça | chão | 2x1 | 192 x 142 | 2 |
+| jardim/jardim-mesa-piquenique.png | Mesa de piquenique | chão | 2x2 | 256 x 158 | 2 |
+| jardim/jardim-churrasqueira.png | Churrasqueira | chão | 1x1 | 128 x 134 | 4 (2 estados) |
+| jardim/jardim-rede.png | Rede de descanso | chão | 2x1 | 192 x 156 | 2 |
+| jardim/jardim-balanco.png | Balanço | chão | 2x1 | 192 x 196 | 2 |
+| jardim/jardim-guarda-sol.png | Guarda-sol com mesinha | chão | 1x1 | 128 x 174 | 2 |
+| jardim/jardim-cerca-branca.png | Cerca branca | chão | 2x1 | 192 x 142 | 2 |
+| jardim/jardim-cerca-madeira.png | Cerca de madeira | chão | 2x1 | 192 x 136 | 2 |
+| jardim/jardim-fonte.png | Fonte de pedra | chão | 2x2 | 256 x 198 | 2 |
+| jardim/jardim-caixa-correio.png | Caixa de correio | chão | 1x1 | 128 x 120 | 2 |
+| jardim/jardim-anao.png | Duende de jardim | chão | 1x1 | 128 x 104 | 2 |
+| jardim/jardim-carrinho-mao.png | Carrinho de mão | chão | 1x1 | 128 x 94 | 2 |
+| jardim/jardim-canteiro.png | Canteiro de flores | chão | 2x1 | 192 x 126 | 2 |
+| jardim/jardim-horta.png | Horta | chão | 2x2 | 256 x 154 | 2 |
+| jardim/jardim-arvore.png | Árvore | chão | 1x1 | 128 x 224 | 2 |
+| jardim/jardim-pinheiro.png | Pinheiro | chão | 1x1 | 128 x 224 | 2 |
+| jardim/jardim-pedra.png | Pedra grande | chão | 1x1 | 128 x 94 | 2 |
+| jardim/jardim-caminho-pedras.png | Caminho de pedras | chão (pisável) | 1x1 | 128 x 64 | 2 |
+| jardim/jardim-arbusto.png | Arbusto redondo | chão | 1x1 | 128 x 114 | 2 |
+
+### piscina (13)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| piscina/piscina-espreguicadeira.png | Espreguiçadeira | chão | 1x2 | 192 x 136 | 2 |
+| piscina/piscina-espreguicadeira-azul.png | Espreguiçadeira azul | chão | 1x2 | 192 x 136 | 2 |
+| piscina/piscina-boia-rosquinha.png | Boia de rosquinha | chão (pisável) | 1x1 | 128 x 74 | 2 |
+| piscina/piscina-boia-pato.png | Boia de patinho | chão | 1x1 | 128 x 100 | 2 |
+| piscina/piscina-trampolim.png | Trampolim | chão | 1x2 | 192 x 126 | 2 |
+| piscina/piscina-escadinha.png | Escadinha de piscina | chão | 1x1 | 128 x 114 | 2 |
+| piscina/piscina-ducha.png | Ducha | chão | 1x1 | 128 x 184 | 4 (2 estados) |
+| piscina/piscina-salva-vidas.png | Cadeira de salva-vidas | chão | 1x1 | 128 x 174 | 2 |
+| piscina/piscina-toalha.png | Toalha de praia | chão (pisável) | 1x2 | 192 x 96 | 2 |
+| piscina/piscina-bola-praia.png | Bola de praia | chão | 1x1 | 128 x 84 | 2 |
+| piscina/piscina-guarda-sol-listrado.png | Guarda-sol listrado | chão | 1x1 | 128 x 174 | 2 |
+| piscina/piscina-bar-tropical.png | Barzinho tropical | chão | 2x1 | 192 x 196 | 2 |
+| piscina/piscina-hidromassagem.png | Ofurô | chão | 2x2 | 256 x 158 | 4 (2 estados) |
+
+### festa (15)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| festa/festa-bolo.png | Bolo de aniversário | chão | 1x1 | 128 x 100 | 4 (2 estados) |
+| festa/festa-baloes.png | Cacho de balões | chão | 1x1 | 128 x 184 | 2 |
+| festa/festa-caixa-som.png | Caixa de som | chão | 1x1 | 128 x 134 | 4 (2 estados) |
+| festa/festa-mesa-dj.png | Mesa de DJ | chão | 2x1 | 192 x 140 | 4 (2 estados) |
+| festa/festa-globo-espelhado.png | Globo espelhado | chão | 1x1 | 128 x 214 | 4 (2 estados) |
+| festa/festa-pista-led.png | Piso de LED | chão (pisável) | 1x1 | 128 x 66 | 4 (2 estados) |
+| festa/festa-mesa-doces.png | Mesa de doces | chão | 2x1 | 192 x 136 | 2 |
+| festa/festa-presente.png | Presente | chão | 1x1 | 128 x 94 | 2 |
+| festa/festa-presente-grande.png | Presentão | chão | 1x1 | 128 x 114 | 2 |
+| festa/festa-pinhata.png | Pinhata de estrela | chão | 1x1 | 128 x 184 | 2 |
+| festa/festa-microfone-karaoke.png | Karaokê | chão | 1x1 | 128 x 134 | 2 |
+| festa/festa-maquina-fumaca.png | Máquina de fumaça | chão | 1x1 | 128 x 104 | 4 (2 estados) |
+| festa/festa-bandeirinhas.png | Bandeirinhas | parede | 2 de parede | 128 x 94 | 2 |
+| festa/festa-faixa-parabens.png | Faixa de parabéns | parede | 2 de parede | 128 x 100 | 2 |
+| festa/festa-pisca-pisca.png | Pisca-pisca | parede | 1 de parede | 64 x 56 | 4 (2 estados) |
+
+### iluminação (15)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| iluminacao/iluminacao-abajur-mesa.png | Abajur de mesa | chão | 1x1 | 128 x 104 | 4 (2 estados) |
+| iluminacao/iluminacao-luminaria-arco.png | Luminária de arco | chão | 1x1 | 128 x 194 | 4 (2 estados) |
+| iluminacao/iluminacao-luminaria-tripe.png | Luminária tripé | chão | 1x1 | 128 x 176 | 4 (2 estados) |
+| iluminacao/iluminacao-lampada-lava.png | Luminária de lava | chão | 1x1 | 128 x 108 | 4 (2 estados) |
+| iluminacao/iluminacao-poste.png | Poste de rua | chão | 1x1 | 128 x 224 | 4 (2 estados) |
+| iluminacao/iluminacao-lampiao.png | Lampião | chão | 1x1 | 128 x 104 | 4 (2 estados) |
+| iluminacao/iluminacao-vela.png | Vela | chão | 1x1 | 128 x 94 | 4 (2 estados) |
+| iluminacao/iluminacao-candelabro.png | Candelabro | chão | 1x1 | 128 x 124 | 4 (2 estados) |
+| iluminacao/iluminacao-luz-neon-azul.png | Tubo de neon azul | chão | 1x1 | 128 x 164 | 4 (2 estados) |
+| iluminacao/iluminacao-cubo-led.png | Cubo de LED | chão | 1x1 | 128 x 98 | 4 (2 estados) |
+| iluminacao/iluminacao-arandela.png | Arandela | parede | 1 de parede | 64 x 72 | 4 (2 estados) |
+| iluminacao/iluminacao-tocha-parede.png | Tocha de parede | parede | 1 de parede | 64 x 82 | 4 (2 estados) |
+| iluminacao/iluminacao-fita-led.png | Fita de LED | parede | 2 de parede | 128 x 74 | 4 (2 estados) |
+| iluminacao/iluminacao-neon-gato.png | Neon de gatinho | parede | 1 de parede | 64 x 88 | 4 (2 estados) |
+| iluminacao/iluminacao-neon-coracao.png | Neon de coração | parede | 1 de parede | 64 x 82 | 4 (2 estados) |
+
+### plantas (15)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| plantas/plantas-samambaia.png | Samambaia | chão | 1x1 | 128 x 120 | 2 |
+| plantas/plantas-costela-adao.png | Folhagem grande | chão | 1x1 | 128 x 134 | 2 |
+| plantas/plantas-cacto.png | Cacto | chão | 1x1 | 128 x 124 | 2 |
+| plantas/plantas-cacto-mini.png | Cactinho | chão | 1x1 | 128 x 94 | 2 |
+| plantas/plantas-suculenta.png | Suculenta | chão | 1x1 | 128 x 86 | 2 |
+| plantas/plantas-palmeira.png | Palmeira de vaso | chão | 1x1 | 128 x 174 | 2 |
+| plantas/plantas-bambu.png | Bambu | chão | 1x1 | 128 x 174 | 2 |
+| plantas/plantas-vaso-flores-vermelhas.png | Vaso de flores vermelhas | chão | 1x1 | 128 x 114 | 2 |
+| plantas/plantas-vaso-flores-amarelas.png | Vaso de flores amarelas | chão | 1x1 | 128 x 114 | 2 |
+| plantas/plantas-girassol.png | Girassol | chão | 1x1 | 128 x 154 | 2 |
+| plantas/plantas-bonsai.png | Bonsai | chão | 1x1 | 128 x 104 | 2 |
+| plantas/plantas-arvore-vaso.png | Arvorezinha de vaso | chão | 1x1 | 128 x 164 | 2 |
+| plantas/plantas-trepadeira.png | Trepadeira | parede | 1 de parede | 64 x 152 | 2 |
+| plantas/plantas-vaso-suspenso.png | Vaso suspenso | parede | 1 de parede | 64 x 102 | 2 |
+| plantas/plantas-jardim-vertical.png | Jardim vertical | parede | 2 de parede | 128 x 154 | 2 |
+
+### quadros e parede (17)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| quadros/quadros-paisagem.png | Quadro de paisagem | parede | 1 de parede | 64 x 92 | 2 |
+| quadros/quadros-por-do-sol.png | Quadro pôr do sol | parede | 1 de parede | 64 x 92 | 2 |
+| quadros/quadros-abstrato.png | Quadro abstrato | parede | 1 de parede | 64 x 104 | 2 |
+| quadros/quadros-grande-mar.png | Quadrão do mar | parede | 2 de parede | 128 x 134 | 2 |
+| quadros/quadros-retrato-duda.png | Retrato da Duda | parede | 1 de parede | 64 x 98 | 2 |
+| quadros/quadros-foto-casal.png | Foto do casal | parede | 1 de parede | 64 x 82 | 2 |
+| quadros/quadros-disco-ouro.png | Disco de ouro | parede | 1 de parede | 64 x 92 | 2 |
+| quadros/quadros-placa-play.png | Placa de inscritos Ximindi TV | parede | 1 de parede | 64 x 98 | 2 |
+| quadros/quadros-relogio-gato.png | Relógio de gatinho | parede | 1 de parede | 64 x 102 | 2 |
+| quadros/quadros-espelho-sol.png | Espelho sol | parede | 1 de parede | 64 x 92 | 2 |
+| quadros/quadros-prateleira-livros.png | Prateleira de livros | parede | 1 de parede | 64 x 62 | 2 |
+| quadros/quadros-prateleira-plantas.png | Prateleira com vasinhos | parede | 1 de parede | 64 x 66 | 2 |
+| quadros/quadros-tv-parede.png | TV de parede | parede | 2 de parede | 128 x 128 | 4 (2 estados) |
+| quadros/quadros-mapa-mundi.png | Mapa-múndi | parede | 2 de parede | 128 x 128 | 2 |
+| quadros/quadros-calendario.png | Calendário | parede | 1 de parede | 64 x 82 | 2 |
+| quadros/quadros-guitarra.png | Guitarra pendurada | parede | 1 de parede | 64 x 128 | 2 |
+| quadros/quadros-chapeus.png | Cabide de chapéus | parede | 1 de parede | 64 x 68 | 2 |
 <!-- catalogo:fim -->
 
 ## Cenário: `cenario/`
