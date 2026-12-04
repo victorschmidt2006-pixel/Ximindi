@@ -1,0 +1,22 @@
+// Categoria ESCRITÓRIO / GAMER. Arte provisória: tools/sprites/catalogo/escritorio.mjs
+export default [
+  { id: 'escritorio-mesa', name: 'Mesa de escritório', place: 'floor', w: 2, h: 1, tall: 32, top: 30, tags: ['mesa'] },
+  { id: 'escritorio-mesa-gamer', name: 'Mesa gamer RGB', place: 'floor', w: 2, h: 1, tall: 32, top: 30, states: 2, light: { color: 0xe83b3b, radius: 120, y: -20 }, tags: ['mesa', 'gamer', 'rgb'] },
+  { id: 'escritorio-mesa-l', name: 'Mesa em L', place: 'floor', w: 2, h: 2, tall: 32, top: 30, tags: ['mesa'] },
+  { id: 'escritorio-cadeira-gamer', name: 'Cadeira gamer Ximindi', place: 'floor', w: 1, h: 1, tall: 76, seat: 22, tags: ['cadeira', 'gamer', 'vermelho'] },
+  { id: 'escritorio-cadeira-gamer-azul', name: 'Cadeira gamer azul', place: 'floor', w: 1, h: 1, tall: 76, seat: 22, tags: ['cadeira', 'gamer'] },
+  { id: 'escritorio-cadeira-giratoria', name: 'Cadeira giratória', place: 'floor', w: 1, h: 1, tall: 58, seat: 22, tags: ['cadeira'] },
+  { id: 'escritorio-arquivo', name: 'Arquivo de gavetas', place: 'floor', w: 1, h: 1, tall: 64, top: 60, tags: ['gaveta'] },
+  { id: 'escritorio-monitor', name: 'Monitor', place: 'floor', w: 1, h: 1, tall: 40, states: 2, light: { color: 0x4d9be6, radius: 80, y: -24 }, tags: ['tela'] },
+  { id: 'escritorio-notebook', name: 'Notebook', place: 'floor', w: 1, h: 1, tall: 20, states: 2, light: { color: 0x8fd3ff, radius: 60, y: -10 }, tags: ['tela'] },
+  { id: 'escritorio-impressora', name: 'Impressora', place: 'floor', w: 1, h: 1, tall: 20, tags: ['eletro'] },
+  { id: 'escritorio-console-retro', name: 'Videogame retrô', place: 'floor', w: 1, h: 1, tall: 14, tags: ['gamer', 'retrô'] },
+  { id: 'escritorio-fliperama', name: 'Fliperama', place: 'floor', w: 1, h: 1, tall: 124, states: 2, light: { color: 0x30e1b9, radius: 140, y: -90 }, tags: ['gamer', 'arcade'] },
+  { id: 'escritorio-microfone', name: 'Microfone de stream', place: 'floor', w: 1, h: 1, tall: 62, tags: ['stream', 'ximindi tv'] },
+  { id: 'escritorio-ring-light', name: 'Ring light', place: 'floor', w: 1, h: 1, tall: 108, states: 2, light: { color: 0xffffff, radius: 180, y: -96 }, tags: ['luz', 'stream'] },
+  { id: 'escritorio-estante-colecao', name: 'Estante de colecionáveis', place: 'floor', w: 1, h: 1, tall: 112, tags: ['estante', 'gamer'] },
+  { id: 'escritorio-quadro-branco', name: 'Quadro branco', place: 'wall', w: 2, tall: 70, y: 70, tags: ['quadro'] },
+  { id: 'escritorio-mural-cortica', name: 'Mural de cortiça', place: 'wall', w: 1, tall: 56, y: 80, tags: ['mural'] },
+  { id: 'escritorio-poster-gamer', name: 'Pôster de nave', place: 'wall', w: 1, tall: 72, y: 84, tags: ['pôster', 'gamer'] },
+  { id: 'escritorio-neon-ximindi-tv', name: 'Neon Ximindi TV', place: 'wall', w: 2, tall: 50, y: 110, states: 2, light: { color: 0xe83b3b, radius: 160, y: -20 }, tags: ['neon', 'ximindi tv'] },
+];
