@@ -118,7 +118,7 @@ Vale para qualquer pessoa (ou thread) que crie móveis. Um item = uma linha de m
    - Parede: quadro de `w*64` x `(w*32 + tall)` px. Quadros: para cada estado, [parede esquerda, parede direita]. Encaixe em x = `w*32`, y = altura do quadro − `w*16` (meio da base inclinada).
    - Só cores da paleta Resurrect 64, sem anti-aliasing, contorno `ink` de 1 px.
 3. **Desenho provisório por código** em `tools/sprites/catalogo/<categoria>.mjs`, usando `tools/sprites/catalogo/iso.mjs` (`S.box`, `S.cyl`, `S.poly`, `S.disc`, `S.rect`, `S.ledge`). Exemplo completo: `sala.mjs`. Gerar: `npm run sprites:provisorios catalogo <categoria>`.
-4. **GUIA_ARTE.md**: uma linha por categoria com a lista de ids e o tamanho dos quadros.
+4. **GUIA_ARTE.md**: uma linha por categoria com a lista de ids e o tamanho dos quadros. A tabela é gerada: rode `node tools/catalogo-guia.mjs` depois de criar itens. Peças prontas (mesa, cadeira, cama, armário, estante, planta, tapete, cortina, janela, quadro, cerca, coluna, chama) ficam em `tools/sprites/catalogo/kit/kit.mjs`; prancha de conferência: `node tools/catalogo-previa.mjs saida.png [categoria...]`.
 5. `npm test` confere que todo item tem PNG com o tamanho certo e id único.
 
 ### Andares e escadas novas (etapa 4b, logo depois da 4)

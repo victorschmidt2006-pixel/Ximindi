@@ -130,6 +130,161 @@ Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em
 
 ---
 
+<!-- catalogo:inicio -->
+## Catálogo de móveis: `moveis/catalogo/<categoria>/<id>.png`
+
+114 itens em 7 categorias. Contrato (tamanho do quadro, ordem dos quadros, encaixe): PLANO_EDITOR.md, "Contrato do catálogo de móveis". Metadados em `src/catalog/items/<categoria>.js`; arte provisória em `tools/sprites/catalogo/<categoria>.mjs` (`npm run sprites:provisorios catalogo <categoria>`). Quadros: para cada estado, [direção 0, direção 1] (chão) ou [parede esquerda, parede direita]. Para trocar a arte de um item, salve um PNG com o mesmo nome e o mesmo tamanho.
+
+### sala (8)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| sala/sala-sofa-vermelho.png | Sofá Ximindi vermelho | chão | 2x1 | 192 x 152 | 2 |
+| sala/sala-poltrona-verde.png | Poltrona verde | chão | 1x1 | 128 x 120 | 2 |
+| sala/sala-mesa-centro.png | Mesa de centro | chão | 2x1 | 192 x 120 | 2 |
+| sala/sala-tapete-listrado.png | Tapete listrado | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| sala/sala-estante-livros.png | Estante de livros | chão | 1x1 | 128 x 184 | 2 |
+| sala/sala-abajur-chao.png | Abajur de chão | chão | 1x1 | 128 x 174 | 4 (2 estados) |
+| sala/sala-quadro-gato.png | Quadro do gatinho | parede | 1 de parede | 64 x 104 | 2 |
+| sala/sala-cortina-vinho.png | Cortina vinho | parede | 1 de parede | 64 x 182 | 2 |
+
+### quarto (22)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| quarto/quarto-cama-solteiro-azul.png | Cama de solteiro azul | chão | 1x2 | 192 x 154 | 2 |
+| quarto/quarto-cama-solteiro-rosa.png | Cama de solteiro rosa | chão | 1x2 | 192 x 154 | 2 |
+| quarto/quarto-cama-casal-vermelha.png | Cama de casal vermelha | chão | 2x2 | 256 x 190 | 2 |
+| quarto/quarto-cama-casal-verde.png | Cama de casal verde | chão | 2x2 | 256 x 190 | 2 |
+| quarto/quarto-cama-dossel.png | Cama com dossel | chão | 2x2 | 256 x 268 | 2 |
+| quarto/quarto-beliche.png | Beliche | chão | 1x2 | 192 x 206 | 2 |
+| quarto/quarto-futon.png | Futon baixinho | chão | 2x2 | 256 x 152 | 2 |
+| quarto/quarto-criado-mudo.png | Criado-mudo | chão | 1x1 | 128 x 100 | 2 |
+| quarto/quarto-criado-mudo-abajur.png | Criado-mudo com abajur | chão | 1x1 | 128 x 134 | 4 (2 estados) |
+| quarto/quarto-guarda-roupa.png | Guarda-roupa | chão | 2x1 | 192 x 226 | 2 |
+| quarto/quarto-guarda-roupa-branco.png | Guarda-roupa branco com espelho | chão | 2x1 | 192 x 226 | 2 |
+| quarto/quarto-comoda.png | Cômoda de gavetas | chão | 2x1 | 192 x 146 | 2 |
+| quarto/quarto-penteadeira.png | Penteadeira | chão | 1x1 | 128 x 156 | 2 |
+| quarto/quarto-bau.png | Baú de pé de cama | chão | 1x1 | 128 x 94 | 2 |
+| quarto/quarto-cabideiro.png | Cabideiro | chão | 1x1 | 128 x 168 | 2 |
+| quarto/quarto-espelho-chao.png | Espelho de chão | chão | 1x1 | 128 x 176 | 2 |
+| quarto/quarto-pufe-rosa.png | Pufe rosa | chão | 1x1 | 128 x 84 | 2 |
+| quarto/quarto-pufe-roxo.png | Pufe roxo | chão | 1x1 | 128 x 84 | 2 |
+| quarto/quarto-sapateira.png | Sapateira | chão | 1x1 | 128 x 108 | 2 |
+| quarto/quarto-escrivaninha.png | Escrivaninha | chão | 2x1 | 192 x 126 | 2 |
+| quarto/quarto-cadeira-estudo.png | Cadeira de estudo | chão | 1x1 | 128 x 116 | 2 |
+| quarto/quarto-ursao.png | Ursão de pelúcia | chão | 1x1 | 128 x 110 | 2 |
+
+### cozinha (21)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| cozinha/cozinha-geladeira.png | Geladeira | chão | 1x1 | 128 x 188 | 2 |
+| cozinha/cozinha-geladeira-retro.png | Geladeira retrô vermelha | chão | 1x1 | 128 x 182 | 2 |
+| cozinha/cozinha-fogao.png | Fogão | chão | 1x1 | 128 x 110 | 4 (2 estados) |
+| cozinha/cozinha-pia.png | Pia de cozinha | chão | 1x1 | 128 x 120 | 2 |
+| cozinha/cozinha-balcao.png | Balcão | chão | 1x1 | 128 x 104 | 2 |
+| cozinha/cozinha-balcao-longo.png | Balcão longo | chão | 2x1 | 192 x 136 | 2 |
+| cozinha/cozinha-ilha.png | Ilha de cozinha | chão | 2x1 | 192 x 136 | 2 |
+| cozinha/cozinha-armario-alto.png | Armário alto | chão | 1x1 | 128 x 190 | 2 |
+| cozinha/cozinha-lava-loucas.png | Lava-louças | chão | 1x1 | 128 x 104 | 2 |
+| cozinha/cozinha-mesa-jantar.png | Mesa de jantar | chão | 2x1 | 192 x 124 | 2 |
+| cozinha/cozinha-mesa-jantar-grande.png | Mesa de jantar grande | chão | 2x2 | 256 x 156 | 2 |
+| cozinha/cozinha-mesa-redonda.png | Mesa redonda | chão | 1x1 | 128 x 92 | 2 |
+| cozinha/cozinha-cadeira-madeira.png | Cadeira de madeira | chão | 1x1 | 128 x 116 | 2 |
+| cozinha/cozinha-cadeira-branca.png | Cadeira branca | chão | 1x1 | 128 x 116 | 2 |
+| cozinha/cozinha-banqueta-alta.png | Banqueta alta | chão | 1x1 | 128 x 98 | 2 |
+| cozinha/cozinha-micro-ondas.png | Micro-ondas | chão | 1x1 | 128 x 86 | 4 (2 estados) |
+| cozinha/cozinha-lixeira.png | Lixeira | chão | 1x1 | 128 x 92 | 2 |
+| cozinha/cozinha-armario-parede.png | Armário de parede | parede | 1 de parede | 64 x 84 | 2 |
+| cozinha/cozinha-coifa.png | Coifa | parede | 1 de parede | 64 x 94 | 2 |
+| cozinha/cozinha-prateleira-temperos.png | Prateleira de temperos | parede | 1 de parede | 64 x 62 | 2 |
+| cozinha/cozinha-relogio.png | Relógio de cozinha | parede | 1 de parede | 64 x 72 | 2 |
+
+### banheiro (14)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| banheiro/banheiro-vaso.png | Vaso sanitário | chão | 1x1 | 128 x 108 | 2 |
+| banheiro/banheiro-pia.png | Pia com gabinete | chão | 1x1 | 128 x 108 | 2 |
+| banheiro/banheiro-pia-coluna.png | Pia de coluna | chão | 1x1 | 128 x 104 | 2 |
+| banheiro/banheiro-banheira.png | Banheira | chão | 2x1 | 192 x 126 | 2 |
+| banheiro/banheiro-banheira-pes.png | Banheira de pezinho | chão | 2x1 | 192 x 132 | 2 |
+| banheiro/banheiro-chuveiro.png | Box com chuveiro | chão | 1x1 | 128 x 204 | 4 (2 estados) |
+| banheiro/banheiro-cesto-roupa.png | Cesto de roupa | chão | 1x1 | 128 x 94 | 2 |
+| banheiro/banheiro-balanca.png | Balança | chão (pisável) | 1x1 | 128 x 68 | 2 |
+| banheiro/banheiro-tapete.png | Tapetinho de banheiro | chão (pisável) | 1x1 | 128 x 64 | 2 |
+| banheiro/banheiro-armario.png | Armário de toalhas | chão | 1x1 | 128 x 154 | 2 |
+| banheiro/banheiro-espelho.png | Espelho redondo | parede | 1 de parede | 64 x 88 | 2 |
+| banheiro/banheiro-espelho-armario.png | Espelho com armário | parede | 1 de parede | 64 x 92 | 2 |
+| banheiro/banheiro-toalheiro.png | Toalheiro com toalha | parede | 1 de parede | 64 x 76 | 2 |
+| banheiro/banheiro-porta-papel.png | Porta-papel | parede | 1 de parede | 64 x 50 | 2 |
+
+### escritório e gamer (19)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| escritorio/escritorio-mesa.png | Mesa de escritório | chão | 2x1 | 192 x 128 | 2 |
+| escritorio/escritorio-mesa-gamer.png | Mesa gamer RGB | chão | 2x1 | 192 x 128 | 4 (2 estados) |
+| escritorio/escritorio-mesa-l.png | Mesa em L | chão | 2x2 | 256 x 160 | 2 |
+| escritorio/escritorio-cadeira-gamer.png | Cadeira gamer Ximindi | chão | 1x1 | 128 x 140 | 2 |
+| escritorio/escritorio-cadeira-gamer-azul.png | Cadeira gamer azul | chão | 1x1 | 128 x 140 | 2 |
+| escritorio/escritorio-cadeira-giratoria.png | Cadeira giratória | chão | 1x1 | 128 x 122 | 2 |
+| escritorio/escritorio-arquivo.png | Arquivo de gavetas | chão | 1x1 | 128 x 128 | 2 |
+| escritorio/escritorio-monitor.png | Monitor | chão | 1x1 | 128 x 104 | 4 (2 estados) |
+| escritorio/escritorio-notebook.png | Notebook | chão | 1x1 | 128 x 84 | 4 (2 estados) |
+| escritorio/escritorio-impressora.png | Impressora | chão | 1x1 | 128 x 84 | 2 |
+| escritorio/escritorio-console-retro.png | Videogame retrô | chão | 1x1 | 128 x 78 | 2 |
+| escritorio/escritorio-fliperama.png | Fliperama | chão | 1x1 | 128 x 188 | 4 (2 estados) |
+| escritorio/escritorio-microfone.png | Microfone de stream | chão | 1x1 | 128 x 126 | 2 |
+| escritorio/escritorio-ring-light.png | Ring light | chão | 1x1 | 128 x 172 | 4 (2 estados) |
+| escritorio/escritorio-estante-colecao.png | Estante de colecionáveis | chão | 1x1 | 128 x 176 | 2 |
+| escritorio/escritorio-quadro-branco.png | Quadro branco | parede | 2 de parede | 128 x 134 | 2 |
+| escritorio/escritorio-mural-cortica.png | Mural de cortiça | parede | 1 de parede | 64 x 88 | 2 |
+| escritorio/escritorio-poster-gamer.png | Pôster de nave | parede | 1 de parede | 64 x 104 | 2 |
+| escritorio/escritorio-neon-ximindi-tv.png | Neon Ximindi TV | parede | 2 de parede | 128 x 114 | 4 (2 estados) |
+
+### tapetes (15)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| tapetes/tapetes-vermelho-borda.png | Tapete vermelho com borda | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-azul-borda.png | Tapete azul com borda | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-listras-menta.png | Tapete listrado menta | chão (pisável) | 2x1 | 192 x 96 | 2 |
+| tapetes/tapetes-passadeira.png | Passadeira | chão (pisável) | 3x1 | 256 x 128 | 2 |
+| tapetes/tapetes-xadrez.png | Tapete xadrez | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-bolinhas.png | Tapete de bolinhas | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-redondo-rosa.png | Tapete redondo rosa | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-redondo-alvo.png | Tapete redondo de círculos | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-redondo-pequeno.png | Tapetinho redondo | chão (pisável) | 1x1 | 128 x 64 | 2 |
+| tapetes/tapetes-persa.png | Tapete persa | chão (pisável) | 3x2 | 320 x 160 | 2 |
+| tapetes/tapetes-losango-ouro.png | Tapete losango dourado | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-gamer.png | Tapete gamer | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-grama.png | Tapete de grama | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-pele-urso.png | Tapete felpudo branco | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| tapetes/tapetes-gato.png | Tapete de gatinho | chão (pisável) | 2x2 | 256 x 128 | 2 |
+
+### cortinas e janelas (15)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| janelas/janelas-dia.png | Janela (dia) | parede | 1 de parede | 64 x 128 | 2 |
+| janelas/janelas-noite.png | Janela (noite) | parede | 1 de parede | 64 x 128 | 2 |
+| janelas/janelas-mar.png | Janela com vista para o mar | parede | 1 de parede | 64 x 128 | 2 |
+| janelas/janelas-cidade.png | Janela com vista da cidade | parede | 1 de parede | 64 x 128 | 2 |
+| janelas/janelas-grande.png | Janelão | parede | 2 de parede | 128 x 174 | 2 |
+| janelas/janelas-redonda.png | Janela redonda | parede | 1 de parede | 64 x 102 | 2 |
+| janelas/janelas-vitral.png | Vitral | parede | 1 de parede | 64 x 142 | 2 |
+| janelas/janelas-cortina-vermelha.png | Cortina vermelha | parede | 1 de parede | 64 x 182 | 4 (2 estados) |
+| janelas/janelas-cortina-azul.png | Cortina azul | parede | 1 de parede | 64 x 182 | 4 (2 estados) |
+| janelas/janelas-cortina-verde.png | Cortina verde | parede | 1 de parede | 64 x 182 | 4 (2 estados) |
+| janelas/janelas-cortina-rosa.png | Cortina rosa | parede | 1 de parede | 64 x 182 | 4 (2 estados) |
+| janelas/janelas-cortina-dupla.png | Cortina dupla larga | parede | 2 de parede | 128 x 224 | 4 (2 estados) |
+| janelas/janelas-persiana.png | Persiana | parede | 1 de parede | 64 x 132 | 4 (2 estados) |
+| janelas/janelas-cortina-contas.png | Cortina de contas | parede | 1 de parede | 64 x 162 | 2 |
+| janelas/janelas-janela-cortina.png | Janela com cortininha | parede | 1 de parede | 64 x 132 | 2 |
+<!-- catalogo:fim -->
+
 ## Cenário: `cenario/`
 
 Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/themes/modern/manifest.json`.

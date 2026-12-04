@@ -2,10 +2,22 @@
 // com a lista de itens; a arte de cada item é public/assets/moveis/catalogo/<categoria>/<id>.png.
 // Contrato dos campos e do tamanho dos quadros: PLANO_EDITOR.md, "Contrato do catálogo de móveis".
 import sala from './items/sala.js';
+import quarto from './items/quarto.js';
+import cozinha from './items/cozinha.js';
+import banheiro from './items/banheiro.js';
+import escritorio from './items/escritorio.js';
+import tapetes from './items/tapetes.js';
+import janelas from './items/janelas.js';
 
 /** Categorias na ordem do catálogo. icon = ícone de ui/retro/icones.png. */
 export const CATEGORIES = [
   { id: 'sala', name: 'sala', items: sala },
+  { id: 'quarto', name: 'quarto', items: quarto },
+  { id: 'cozinha', name: 'cozinha', items: cozinha },
+  { id: 'banheiro', name: 'banheiro', items: banheiro },
+  { id: 'escritorio', name: 'escritório e gamer', items: escritorio },
+  { id: 'tapetes', name: 'tapetes', items: tapetes },
+  { id: 'janelas', name: 'cortinas e janelas', items: janelas },
 ];
 
 export const ITEMS = CATEGORIES.flatMap((c) => c.items.map((it) => ({ states: 1, category: c.id, ...it })));
