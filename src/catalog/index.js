@@ -8,6 +8,12 @@ import banheiro from './items/banheiro.js';
 import escritorio from './items/escritorio.js';
 import tapetes from './items/tapetes.js';
 import janelas from './items/janelas.js';
+import jardim from './items/jardim.js';
+import piscina from './items/piscina.js';
+import festa from './items/festa.js';
+import iluminacao from './items/iluminacao.js';
+import plantas from './items/plantas.js';
+import quadros from './items/quadros.js';
 
 /** Categorias na ordem do catálogo. icon = ícone de ui/retro/icones.png. */
 export const CATEGORIES = [
@@ -18,6 +24,12 @@ export const CATEGORIES = [
   { id: 'escritorio', name: 'escritório e gamer', items: escritorio },
   { id: 'tapetes', name: 'tapetes', items: tapetes },
   { id: 'janelas', name: 'cortinas e janelas', items: janelas },
+  { id: 'jardim', name: 'jardim e área externa', items: jardim },
+  { id: 'piscina', name: 'piscina', items: piscina },
+  { id: 'festa', name: 'festa', items: festa },
+  { id: 'iluminacao', name: 'iluminação', items: iluminacao },
+  { id: 'plantas', name: 'plantas', items: plantas },
+  { id: 'quadros', name: 'quadros e parede', items: quadros },
 ];
 
 export const ITEMS = CATEGORIES.flatMap((c) => c.items.map((it) => ({ states: 1, category: c.id, ...it })));
