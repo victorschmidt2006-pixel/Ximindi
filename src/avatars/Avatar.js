@@ -2,6 +2,8 @@ import { Actor } from './Actor.js';
 import { AVATARS_META, recolorPiece } from './assets.js';
 
 const ORIGIN_X = AVATARS_META.anchor.x / AVATARS_META.frameWidth;
+/** Giro do corpo deitado: alinhado com o eixo gx da grade (2:1), cabeça para cima-esquerda. */
+export const LIE_ROTATION = -Math.atan2(2, 1);
 const ORIGIN_Y = (AVATARS_META.anchor.y + 1) / AVATARS_META.frameHeight;
 
 /**
@@ -54,6 +56,9 @@ export class Avatar extends Actor {
   dance() { if (this.state !== 'walk') this.setState('dance'); }
 
   frameName() {
+    // Deitar (provisório): o quadro parado de frente, girado ao longo do eixo gx
+    // (cabeça para cima-esquerda). A arte final pode trazer quadros 'lie' próprios.
+    if (this.state === 'lie' && !this.meta.anims.lie) { this.row = 0; return 'idle0'; }
     if (this.state !== 'dance' || this.meta.anims.dance) return super.frameName();
     const beat = Math.floor(this.animTime / 260);
     this.row = Math.floor(beat / 2) % 2 ? 1 : 0; // alterna SE / SW
@@ -66,8 +71,14 @@ export class Avatar extends Actor {
     this.root.y = this.y - hop;
   }
 
+  get bubbleDx() { return this.state === 'lie' && !this.meta.anims.lie ? -34 : 0; }
+
   applyFrame(name) {
     const i = this.frameIndex(name);
-    for (const s of Object.values(this.sprites)) s.setFrame(i);
+    const lying = this.state === 'lie' && !this.meta.anims.lie;
+    const rot = lying ? (this.seat?.place?.rotation ?? LIE_ROTATION) : 0;
+    for (const s of Object.values(this.sprites)) s.setFrame(i).setRotation(rot);
+    // deitado, o nome fica sobre o meio do corpo
+    if (this.label) this.label.setPosition((lying ? -34 : 0) * this.sc, (lying ? -30 : -72) * this.sc);
   }
 }

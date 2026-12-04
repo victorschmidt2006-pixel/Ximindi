@@ -4,6 +4,7 @@ import { depthFor } from '../../iso/IsoMath.js';
 import { getLighting } from '../../lighting/LightingSystem.js';
 import { PcGamer, PC_SPRITES } from '../../furniture/pc-gamer/PcGamer.js';
 import manifest from './manifest.json';
+import { makeSeatable } from '../../furniture/seats.js';
 
 const M = manifest.furniture;
 export const key = (id) => `modern_${id.replace(/-/g, '_')}`;
@@ -67,19 +68,32 @@ function autoLamp(scene, ctx, m, color, radius, glowKey) {
   sync();
 }
 
+// Ajustes finos dos assentos (px). Se a arte final mudar a altura do colchão
+// ou do assento, é só mexer aqui (ver GUIA_ARTE.md, "Assentos").
+const BED = {
+  z: 46,
+  feet: [{ gx: 1.75, gy: 0.15 }, { gx: 1.75, gy: 1.0 }],
+  cat: [{ gx: 1.2, gy: 0.15 }, { gx: 1.2, gy: 1.0 }],
+};
+const CHAIR = { z: 26, dx: -6, dy: 0 };
+
+/** Almofada de chão: dá para sentar nela (bloqueia o tile, acesso pelo tile ao lado). */
+function cushion(facing) {
+  return {
+    blocks: true,
+    seats: [{ pose: 'sit', at: { gx: 0, gy: 0 }, z: 14, facing, approach: facing === 'SW' ? { gx: 1, gy: 0 } : { gx: 0, gy: 1 } }],
+    create(scene, ctx) { makeSeatable(scene, ctx, ctx.def.seats); },
+  };
+}
+
 export const furniture = [
   def('bed', 'Cama de casal', {
-    create(scene, ctx) {
-      ctx.sprite.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', () =>
-        scene.events.emit('furniture-interact', {
-          id: ctx.def.id,
-          action: 'sit',
-          seat: { gx: ctx.gx + 1, gy: ctx.gy + 1 },
-          facing: 'SW',
-          approach: { gx: ctx.gx + 1, gy: ctx.gy + 2 },
-        }),
-      );
-    },
+    // Cabeceira no lado gx = 0; duas vagas (gy 0 e gy 1). Pés perto do fim da cama, cabeça no travesseiro.
+    seats: [
+      { pose: 'lie', at: BED.feet[0], z: BED.z, facing: 'SE', approach: { gx: 3, gy: 0 }, catAt: BED.cat[0], catZ: BED.z },
+      { pose: 'lie', at: BED.feet[1], z: BED.z, facing: 'SE', approach: { gx: 1, gy: 2 }, catAt: BED.cat[1], catZ: BED.z },
+    ],
+    create(scene, ctx) { makeSeatable(scene, ctx, ctx.def.seats); },
   }),
   def('nightstand', 'Mesinha com abajur', {
     create(scene, ctx) {
@@ -125,20 +139,14 @@ export const furniture = [
         .image(sprite.x, sprite.y, `${ctx.def.texture}_back`)
         .setOrigin(sprite.originX, sprite.originY)
         .setDepth(depthFor(ctx.gx, ctx.gy, 60));
-      const sit = () =>
-        scene.events.emit('furniture-interact', {
-          id: 'pc-gamer',
-          action: 'play',
-          seat: { gx: ctx.gx, gy: ctx.gy },
-          facing: 'NE',
-          approach: { gx: ctx.gx, gy: ctx.gy + 1 },
-        });
-      for (const go of [sprite, back]) go.setInteractive({ pixelPerfect: true, useHandCursor: true }).on('pointerdown', sit);
+      // o personagem fica entre o assento (camada 40) e o encosto (camada 60)
+      makeSeatable(scene, ctx, ctx.def.seats, [sprite, back], { id: 'pc-gamer' });
     },
+    seats: [{ pose: 'play', at: { gx: 0, gy: 0 }, z: CHAIR.z, dx: CHAIR.dx, dy: CHAIR.dy, facing: 'NE', approach: { gx: 0, gy: 1 }, layer: 10, catLayer: 30, catZ: 30 }],
   }),
   def('rug', 'Tapete ondulado', flat(0)),
-  def('cushion-sage', 'Almofada de chão (sálvia)', { blocks: false }),
-  def('cushion-rose', 'Almofada de chão (rosa)', { blocks: false }),
+  def('cushion-sage', 'Almofada de chão (sálvia)', cushion('SW')),
+  def('cushion-rose', 'Almofada de chão (rosa)', cushion('NE')),
   def('slippers', 'Pantufas', flat(5)),
   def('tall-plant', 'Figueira-lira', {
     create(scene, ctx) {

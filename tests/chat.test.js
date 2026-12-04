@@ -43,9 +43,9 @@ test('comandos e ações do avatar', () => {
   assert.equal(actionForCommand('dancar').id, 'dance');
   assert.equal(actionForCommand('Acenar').id, 'wave');
   assert.equal(actionForCommand('voar'), null);
-  const lie = ACTIONS.find((a) => a.id === 'lie');
-  assert.equal(canDo(lie, { isOwnerSkin: false }), false);
-  assert.equal(canDo(lie, { isOwnerSkin: true }), true);
+  const stretch = ACTIONS.find((a) => a.id === 'stretch');
+  assert.equal(canDo(stretch, { isOwnerSkin: false }), false);
+  assert.equal(canDo(stretch, { isOwnerSkin: true }), true);
   const calls = [];
   const actor = { state: 'idle', dance() { calls.push('dance'); this.state = 'dance'; }, setState(s) { calls.push(s); this.state = s; } };
   applyAction(actor, 'dance');

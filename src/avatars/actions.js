@@ -11,7 +11,7 @@ export const ACTIONS = [
   { id: 'sit', label: 'sentar', key: 'S', commands: ['sentar'], who: 'all', toggle: true },
   { id: 'dance', label: 'dançar', key: 'D', commands: ['dancar', 'dançar'], who: 'all', toggle: true },
   { id: 'play', label: 'jogar', key: 'J', commands: ['jogar'], who: 'all', toggle: true },
-  { id: 'lie', label: 'deitar', key: 'L', commands: ['deitar', 'dormir'], who: 'cat', toggle: true },
+  { id: 'lie', label: 'deitar', key: 'L', commands: ['deitar', 'dormir'], who: 'all', toggle: true },
   { id: 'stretch', label: 'espreguiçar', key: 'E', commands: ['espreguicar', 'espreguiçar'], who: 'cat' },
 ];
 

@@ -51,6 +51,14 @@ export class Actor {
   }
 
   // ---- posição -------------------------------------------------------------
+  /** Põe os pés num ponto exato da tela (usado nos assentos dos móveis). */
+  placeAt(x, y, depth) {
+    this.x = x; this.y = y;
+    this.shadow.setPosition(x, y).setDepth(depth - 1);
+    this.root.setPosition(x, y).setDepth(depth);
+    this.onMoved?.(this.tile.gx, this.tile.gy);
+  }
+
   place(gx, gy) {
     const z = this.room.heightAt(Math.round(gx), Math.round(gy));
     const p = gridToScreen(gx, gy, z);
@@ -68,6 +76,7 @@ export class Actor {
 
   /** Segue uma lista de tiles (saída de findPath, sem o tile inicial). */
   followPath(path, onArrive) {
+    if (this.seat) this.leaveSeat();
     this.stopActions();
     if (this.chain) { this.chain.stop(); this.chain = null; }
     const from = this.currentTile;
@@ -103,6 +112,8 @@ export class Actor {
   // ---- estados e animação ---------------------------------------------------
   /** Estados: idle, walk, sit, play, wave, dance, lie, stretch (os 4 últimos dependem do personagem). */
   setState(state, { anim = state, onDone } = {}) {
+    // parar de sentar/deitar num móvel = levantar e ficar ao lado dele
+    if (state === 'idle' && this.seat) { this.leaveSeat(); return; }
     const wasPlaying = this.state === 'play';
     this.state = state;
     this.playAnim(this.meta.anims[anim] ? anim : 'idle', onDone);
@@ -133,19 +144,31 @@ export class Actor {
     const a = this.meta.anims[this.anim];
     if (a.repeat !== -1 && (this.animTime / 1000) * a.fps >= a.frames.length) {
       const cb = this.onAnimDone; this.onAnimDone = null;
-      if (cb) cb(); else if (this.state !== 'idle' && this.state !== 'walk') this.setState('idle');
+      const rest = this.seat ? this.seat.pose : 'idle';
+      if (cb) cb(); else if (this.state !== rest && this.state !== 'walk') this.setState(rest);
     }
     this.applyFrame(this.frameName());
     this.tick?.(_t, dt);
   }
 
   // ---- ações comuns ----------------------------------------------------------
+  lie() { if (this.state !== 'walk') this.setState('lie'); }
   wave() { if (this.state === 'walk') return; this.setState('wave'); }
   sit(facing) { if (facing) this.face(facing); this.setState('sit'); }
   play(facing) { if (facing) this.face(facing); this.setState('play', { anim: this.meta.anims.play ? 'play' : 'sit' }); }
 
-  /** Vai até um assento (contrato 'furniture-interact' da RoomScene) e senta/joga. */
-  useSeat({ seat, approach, facing, action }) {
+  /**
+   * Vai até um assento e senta/joga/deita.
+   * Com info.place (ver src/furniture/seats.js) o personagem fica exatamente
+   * no ponto, direção e camada do assento. Sem place, usa o tile (modo antigo).
+   */
+  useSeat(info) {
+    const { seat, approach, facing, action } = info;
+    if (info.place) {
+      if (this.seat?.key === info.key) return;
+      this.walkTo(approach, () => this.takeSeat(info));
+      return;
+    }
     const goTo = approach ?? seat;
     this.walkTo(goTo, () => {
       const finish = () => (action === 'play' ? this.play(facing) : this.sit(facing));
@@ -155,7 +178,39 @@ export class Actor {
     });
   }
 
+  /** Ocupa um assento (já ao lado dele). */
+  takeSeat(info) {
+    const seats = (this.scene.seatsTaken ??= new Map());
+    const other = seats.get(info.key);
+    if (other && other !== this) return;
+    seats.set(info.key, this);
+    this.seat = { ...info, pose: info.action === 'lie' ? 'lie' : info.action === 'play' ? 'play' : 'sit' };
+    this.tile = { ...info.seat };
+    this.face(info.facing);
+    this.shadow.setVisible(false);
+    this.placeAt(info.place.x, info.place.y, info.place.depth);
+    if (this.seat.pose === 'lie') this.setState('lie');
+    else if (this.seat.pose === 'play') this.play(info.facing);
+    else this.sit(info.facing);
+  }
+
+  /** Sai do assento e fica em pé no tile de acesso. */
+  leaveSeat() {
+    const s = this.seat;
+    if (!s) return;
+    this.seat = null;
+    if (this.scene.seatsTaken?.get(s.key) === this) this.scene.seatsTaken.delete(s.key);
+    this.shadow.setVisible(true);
+    this.tile = { ...s.approach };
+    this.place(s.approach.gx, s.approach.gy);
+    if (this.state !== 'idle') this.setState('idle');
+  }
+
+  /** Altura do balão de fala (em px da arte, multiplicado pela escala). */
+  get bubbleHeight() { return this.state === 'lie' ? 62 : this.state === 'sit' || this.state === 'play' ? 88 : 102; }
+
   destroy() {
+    if (this.seat && this.scene.seatsTaken?.get(this.seat.key) === this) this.scene.seatsTaken.delete(this.seat.key);
     this.scene.events.off('update', this._update);
     this.chain?.stop();
     this.shadow.destroy();

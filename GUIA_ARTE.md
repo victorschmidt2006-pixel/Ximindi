@@ -116,6 +116,20 @@ Móveis têm uma direção por enquanto. Encaixe = pés do quadro. Dados em `src
 
 ---
 
+### Assentos (sentar, deitar, jogar)
+
+Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em `src/themes/modern/furniture.js` (constantes `BED` e `CHAIR` e o campo `seats` de cada móvel; formato explicado em `src/furniture/seats.js`). Se a arte final mudar a altura do colchão, do assento ou a posição do travesseiro, ajuste ali:
+
+| Móvel | Pose | Ajuste |
+|---|---|---|
+| Cama de casal | deitar (2 vagas) | `BED.z` = altura do colchão (46 px); `BED.feet` = onde ficam os pés, cabeça no travesseiro; `BED.cat` = onde o gato deita |
+| Cadeira gamer | jogar (virado para o PC) | `CHAIR.z` = altura do assento (26 px), `CHAIR.dx/dy` = ajuste fino. Personagem fica entre o assento e o encosto |
+| Almofadas de chão | sentar | `z: 14` |
+
+**Deitar do avatar comum (provisório):** ainda não há quadros de "deitado"; o jogo gira o quadro `idle0` (frente) ao longo da cama. Na arte final, dá para criar quadros `lie` próprios no `avatars.json`.
+
+---
+
 ## Cenário: `cenario/`
 
 Encaixe "topo do tile" = vértice de cima do losango do tile. Dados em `src/themes/modern/manifest.json`.

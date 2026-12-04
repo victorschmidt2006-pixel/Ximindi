@@ -26,6 +26,8 @@ export class ChatBubbles {
     scene.events.on('update', this._update);
   }
 
+  headX(actor) { return actor.x + (actor.bubbleDx ?? 0) * (actor.sc ?? 1); }
+
   headY(actor) { return actor.y - (actor.bubbleHeight ?? 102) * (actor.sc ?? 1); }
 
   say(actor, name, text, mode = 'say') {
@@ -82,10 +84,10 @@ export class ChatBubbles {
     const frame = EMOTE_FRAME[id];
     if (frame === undefined) return;
     const s = this.scene;
-    const img = s.add.image(actor.x, this.headY(actor) + 10, 'emotes', frame)
+    const img = s.add.image(this.headX(actor), this.headY(actor) + 10, 'emotes', frame)
       .setDepth(DEPTH + 1).setScale(0).setData('emissive', true);
     const fx = { rise: 0 };
-    const follow = () => { if (img.active) img.setPosition(actor.x + 18 * (actor.sc ?? 1), this.headY(actor) + 6 - fx.rise); };
+    const follow = () => { if (img.active) img.setPosition(this.headX(actor) + 18 * (actor.sc ?? 1), this.headY(actor) + 6 - fx.rise); };
     s.events.on('update', follow);
     s.tweens.add({ targets: img, scale: 2, duration: 180, ease: 'Back.Out' });
     s.tweens.add({ targets: fx, rise: 46, duration: 1700, ease: 'Sine.Out' });
@@ -112,9 +114,10 @@ export class ChatBubbles {
       for (const b of stack) {
         const half = b.box.list[0].width / 2;
         // não deixa o balão sair da tela
-        const x = Math.min(Math.max(actor.x, view.x + half + 4), view.right - half - 4);
+        const hx = this.headX(actor);
+        const x = Math.min(Math.max(hx, view.x + half + 4), view.right - half - 4);
         b.box.setPosition(Math.round(x), Math.round(hy + b.offset));
-        b.tail.x = Math.round(actor.x - x);
+        b.tail.x = Math.round(hx - x);
       }
       if (!stack.length) this.stacks.delete(actor);
     }
