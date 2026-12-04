@@ -12,14 +12,15 @@ import extras from './extras.mjs';
 import chat from './chat.mjs';
 import retroUi from './retroUi.mjs';
 import builder from './builder.mjs';
+import catalogo from './catalogo/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.join(root, 'public/assets');
 
-const generators = { mascot, logo, tiles, modern, avatars, ownerCat, extras, chat, retroUi, builder };
+const generators = { mascot, logo, tiles, modern, avatars, ownerCat, extras, chat, retroUi, builder, catalogo };
 const only = process.argv[2];
 for (const [name, gen] of Object.entries(generators)) {
   if (only && only !== name) continue;
-  const files = await gen(out);
+  const files = await gen(out, process.argv[3]);
   console.log(`✔ ${name}: ${files.join(', ')}`);
 }
