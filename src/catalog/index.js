@@ -14,6 +14,15 @@ import festa from './items/festa.js';
 import iluminacao from './items/iluminacao.js';
 import plantas from './items/plantas.js';
 import quadros from './items/quadros.js';
+import utensilios from './items/utensilios.js';
+import criancas from './items/criancas.js';
+import pets from './items/pets.js';
+import estruturas from './items/estruturas.js';
+import rustico from './items/rustico.js';
+import medieval from './items/medieval.js';
+import plataforma from './items/plataforma.js';
+import aquatico from './items/aquatico.js';
+import fogo from './items/fogo.js';
 
 /** Categorias na ordem do catálogo. icon = ícone de ui/retro/icones.png. */
 export const CATEGORIES = [
@@ -30,6 +39,15 @@ export const CATEGORIES = [
   { id: 'iluminacao', name: 'iluminação', items: iluminacao },
   { id: 'plantas', name: 'plantas', items: plantas },
   { id: 'quadros', name: 'quadros e parede', items: quadros },
+  { id: 'utensilios', name: 'utensílios', items: utensilios },
+  { id: 'criancas', name: 'crianças', items: criancas },
+  { id: 'pets', name: 'pets', items: pets },
+  { id: 'estruturas', name: 'estruturas', items: estruturas },
+  { id: 'rustico', name: 'tema rústico', items: rustico },
+  { id: 'medieval', name: 'tema medieval', items: medieval },
+  { id: 'plataforma', name: 'tema plataforma', items: plataforma },
+  { id: 'aquatico', name: 'tema aquático', items: aquatico },
+  { id: 'fogo', name: 'tema fogo', items: fogo },
 ];
 
 export const ITEMS = CATEGORIES.flatMap((c) => c.items.map((it) => ({ states: 1, category: c.id, ...it })));

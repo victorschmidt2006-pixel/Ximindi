@@ -1,0 +1,25 @@
+// Categoria ESTRUTURAS (colunas, divisórias, cercas, grades, portas, degraus). Arte provisória: tools/sprites/catalogo/estruturas.mjs
+// Obs.: escadas que levam a outro andar ficam no construtor (etapa 4b); aqui são peças de decoração e bloqueio.
+export default [
+  { id: 'estruturas-coluna-classica', name: 'Coluna clássica', place: 'floor', w: 1, h: 1, tall: 150, tags: ['coluna'] },
+  { id: 'estruturas-coluna-tijolo', name: 'Pilar de tijolo', place: 'floor', w: 1, h: 1, tall: 150, tags: ['coluna'] },
+  { id: 'estruturas-coluna-madeira', name: 'Pilar de madeira', place: 'floor', w: 1, h: 1, tall: 150, tags: ['coluna'] },
+  { id: 'estruturas-meia-parede', name: 'Meia parede', place: 'floor', w: 2, h: 1, tall: 50, top: 46, tags: ['divisória'] },
+  { id: 'estruturas-parede-inteira', name: 'Parede divisória', place: 'floor', w: 2, h: 1, tall: 130, tags: ['divisória'] },
+  { id: 'estruturas-biombo', name: 'Biombo', place: 'floor', w: 2, h: 1, tall: 90, tags: ['divisória'] },
+  { id: 'estruturas-divisoria-vidro', name: 'Divisória de vidro', place: 'floor', w: 2, h: 1, tall: 110, tags: ['divisória', 'moderno'] },
+  { id: 'estruturas-grade-ferro', name: 'Grade de ferro', place: 'floor', w: 2, h: 1, tall: 60, tags: ['grade'] },
+  { id: 'estruturas-guarda-corpo', name: 'Guarda-corpo de vidro', place: 'floor', w: 2, h: 1, tall: 40, tags: ['grade', 'sacada'] },
+  { id: 'estruturas-corrimao', name: 'Corrimão de madeira', place: 'floor', w: 2, h: 1, tall: 40, tags: ['grade'] },
+  { id: 'estruturas-cerca-viva', name: 'Cerca viva', place: 'floor', w: 2, h: 1, tall: 50, tags: ['cerca', 'planta'] },
+  { id: 'estruturas-portao', name: 'Portão', place: 'floor', w: 2, h: 1, tall: 70, tags: ['portão'] },
+  { id: 'estruturas-arco', name: 'Arco de passagem', place: 'floor', w: 2, h: 1, tall: 140, tags: ['arco'] },
+  { id: 'estruturas-porta', name: 'Porta de madeira', place: 'wall', w: 1, tall: 120, y: 0, states: 2, tags: ['porta'] },
+  { id: 'estruturas-porta-vidro', name: 'Porta de vidro', place: 'wall', w: 1, tall: 120, y: 0, states: 2, tags: ['porta'] },
+  { id: 'estruturas-degrau', name: 'Degrau', place: 'floor', w: 1, h: 1, tall: 16, top: 16, tags: ['degrau'] },
+  { id: 'estruturas-plataforma', name: 'Plataforma', place: 'floor', w: 2, h: 2, tall: 32, top: 32, tags: ['palco'] },
+  { id: 'estruturas-escada-decorativa', name: 'Escada decorativa', place: 'floor', w: 1, h: 2, tall: 70, tags: ['escada'] },
+  { id: 'estruturas-escada-espiral', name: 'Escada espiral decorativa', place: 'floor', w: 2, h: 2, tall: 150, tags: ['escada', 'espiral'] },
+  { id: 'estruturas-escada-mao', name: 'Escada de mão', place: 'floor', w: 1, h: 1, tall: 120, tags: ['escada'] },
+  { id: 'estruturas-lareira', name: 'Lareira de tijolo', place: 'floor', w: 2, h: 1, tall: 100, states: 2, light: { color: 0xfb6b1d, radius: 200, y: -30 }, tags: ['lareira', 'fogo'] },
+];

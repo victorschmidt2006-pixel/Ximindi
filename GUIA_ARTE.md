@@ -133,7 +133,7 @@ Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em
 <!-- catalogo:inicio -->
 ## Catálogo de móveis: `moveis/catalogo/<categoria>/<id>.png`
 
-208 itens em 13 categorias. Contrato (tamanho do quadro, ordem dos quadros, encaixe): PLANO_EDITOR.md, "Contrato do catálogo de móveis". Metadados em `src/catalog/items/<categoria>.js`; arte provisória em `tools/sprites/catalogo/<categoria>.mjs` (`npm run sprites:provisorios catalogo <categoria>`). Quadros: para cada estado, [direção 0, direção 1] (chão) ou [parede esquerda, parede direita]. Para trocar a arte de um item, salve um PNG com o mesmo nome e o mesmo tamanho.
+344 itens em 22 categorias. Contrato (tamanho do quadro, ordem dos quadros, encaixe): PLANO_EDITOR.md, "Contrato do catálogo de móveis". Metadados em `src/catalog/items/<categoria>.js`; arte provisória em `tools/sprites/catalogo/<categoria>.mjs` (`npm run sprites:provisorios catalogo <categoria>`). Quadros: para cada estado, [direção 0, direção 1] (chão) ou [parede esquerda, parede direita]. Para trocar a arte de um item, salve um PNG com o mesmo nome e o mesmo tamanho.
 
 ### sala (8)
 
@@ -407,6 +407,187 @@ Os pontos onde o personagem senta ou deita **não fazem parte do PNG**: ficam em
 | quadros/quadros-calendario.png | Calendário | parede | 1 de parede | 64 x 82 | 2 |
 | quadros/quadros-guitarra.png | Guitarra pendurada | parede | 1 de parede | 64 x 128 | 2 |
 | quadros/quadros-chapeus.png | Cabide de chapéus | parede | 1 de parede | 64 x 68 | 2 |
+
+### utensílios (26)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| utensilios/utensilios-prato-comida.png | Prato de comida | chão | 1x1 | 128 x 76 | 2 |
+| utensilios/utensilios-pilha-pratos.png | Pilha de pratos | chão | 1x1 | 128 x 80 | 2 |
+| utensilios/utensilios-xicara.png | Xícara de café | chão | 1x1 | 128 x 76 | 2 |
+| utensilios/utensilios-bule.png | Bule de chá | chão | 1x1 | 128 x 86 | 2 |
+| utensilios/utensilios-panela.png | Panela | chão | 1x1 | 128 x 82 | 2 |
+| utensilios/utensilios-frigideira.png | Frigideira com ovo | chão | 1x1 | 128 x 72 | 2 |
+| utensilios/utensilios-liquidificador.png | Liquidificador | chão | 1x1 | 128 x 98 | 2 |
+| utensilios/utensilios-torradeira.png | Torradeira | chão | 1x1 | 128 x 84 | 2 |
+| utensilios/utensilios-cafeteira.png | Cafeteira | chão | 1x1 | 128 x 94 | 4 (2 estados) |
+| utensilios/utensilios-fruteira.png | Fruteira | chão | 1x1 | 128 x 82 | 2 |
+| utensilios/utensilios-pizza.png | Pizza | chão | 1x1 | 128 x 70 | 2 |
+| utensilios/utensilios-garrafa-suco.png | Jarra de suco | chão | 1x1 | 128 x 88 | 2 |
+| utensilios/utensilios-pilha-livros.png | Pilha de livros | chão | 1x1 | 128 x 86 | 2 |
+| utensilios/utensilios-livro-aberto.png | Livro aberto | chão | 1x1 | 128 x 70 | 2 |
+| utensilios/utensilios-radio.png | Rádio | chão | 1x1 | 128 x 86 | 4 (2 estados) |
+| utensilios/utensilios-vitrola.png | Vitrola | chão | 1x1 | 128 x 94 | 4 (2 estados) |
+| utensilios/utensilios-telefone.png | Telefone antigo | chão | 1x1 | 128 x 78 | 2 |
+| utensilios/utensilios-ventilador.png | Ventilador | chão | 1x1 | 128 x 124 | 4 (2 estados) |
+| utensilios/utensilios-aspirador.png | Aspirador | chão | 1x1 | 128 x 114 | 2 |
+| utensilios/utensilios-vassoura.png | Vassoura e balde | chão | 1x1 | 128 x 134 | 2 |
+| utensilios/utensilios-maquina-lavar.png | Máquina de lavar | chão | 1x1 | 128 x 120 | 4 (2 estados) |
+| utensilios/utensilios-tabua-passar.png | Tábua de passar | chão | 2x1 | 192 x 130 | 2 |
+| utensilios/utensilios-violao.png | Violão no suporte | chão | 1x1 | 128 x 134 | 2 |
+| utensilios/utensilios-globo-terrestre.png | Globo terrestre | chão | 1x1 | 128 x 98 | 2 |
+| utensilios/utensilios-mala.png | Mala de viagem | chão | 1x1 | 128 x 104 | 2 |
+| utensilios/utensilios-caixas-mudanca.png | Caixas de mudança | chão | 1x1 | 128 x 114 | 2 |
+
+### crianças (14)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| criancas/criancas-berco.png | Berço | chão | 1x2 | 192 x 148 | 2 |
+| criancas/criancas-cama-carro.png | Cama carrinho | chão | 1x2 | 192 x 140 | 2 |
+| criancas/criancas-bau-brinquedos.png | Baú de brinquedos | chão | 1x1 | 128 x 100 | 2 |
+| criancas/criancas-cavalinho.png | Cavalinho de balanço | chão | 1x1 | 128 x 110 | 2 |
+| criancas/criancas-blocos.png | Blocos de montar | chão | 1x1 | 128 x 90 | 2 |
+| criancas/criancas-trenzinho.png | Trenzinho | chão | 2x1 | 192 x 126 | 2 |
+| criancas/criancas-escorregador.png | Escorregador | chão | 1x2 | 192 x 166 | 2 |
+| criancas/criancas-piscina-bolinhas.png | Piscina de bolinhas | chão | 2x2 | 256 x 150 | 2 |
+| criancas/criancas-mesinha.png | Mesinha infantil | chão | 1x1 | 128 x 82 | 2 |
+| criancas/criancas-cadeirinha.png | Cadeirinha | chão | 1x1 | 128 x 98 | 2 |
+| criancas/criancas-tenda.png | Cabaninha | chão | 2x2 | 256 x 218 | 2 |
+| criancas/criancas-pelucia-gato.png | Pelúcia de gatinho | chão | 1x1 | 128 x 94 | 2 |
+| criancas/criancas-mobile.png | Móbile de estrelas | parede | 1 de parede | 64 x 102 | 2 |
+| criancas/criancas-lousa.png | Lousinha de giz | parede | 1 de parede | 64 x 88 | 2 |
+
+### pets (12)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| pets/pets-caminha-gato.png | Caminha de gato | chão | 1x1 | 128 x 80 | 2 |
+| pets/pets-caminha-redonda.png | Caminha redonda | chão | 1x1 | 128 x 80 | 2 |
+| pets/pets-arranhador.png | Arranhador | chão | 1x1 | 128 x 174 | 2 |
+| pets/pets-casinha-cachorro.png | Casinha de cachorro | chão | 1x1 | 128 x 128 | 2 |
+| pets/pets-tigela-racao.png | Tigela de ração | chão | 1x1 | 128 x 72 | 2 |
+| pets/pets-tigela-agua.png | Tigela de água | chão | 1x1 | 128 x 72 | 2 |
+| pets/pets-caixa-areia.png | Caixa de areia | chão | 1x1 | 128 x 78 | 2 |
+| pets/pets-aquario-peixes.png | Aquário de peixinhos | chão | 1x1 | 128 x 104 | 2 |
+| pets/pets-gaiola.png | Gaiola de passarinho | chão | 1x1 | 128 x 154 | 2 |
+| pets/pets-bolinha-la.png | Novelo de lã | chão | 1x1 | 128 x 74 | 2 |
+| pets/pets-osso.png | Ossinho | chão | 1x1 | 128 x 70 | 2 |
+| pets/pets-prateleira-gato.png | Prateleira de gato | parede | 1 de parede | 64 x 62 | 2 |
+
+### estruturas (21)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| estruturas/estruturas-coluna-classica.png | Coluna clássica | chão | 1x1 | 128 x 214 | 2 |
+| estruturas/estruturas-coluna-tijolo.png | Pilar de tijolo | chão | 1x1 | 128 x 214 | 2 |
+| estruturas/estruturas-coluna-madeira.png | Pilar de madeira | chão | 1x1 | 128 x 214 | 2 |
+| estruturas/estruturas-meia-parede.png | Meia parede | chão | 2x1 | 192 x 146 | 2 |
+| estruturas/estruturas-parede-inteira.png | Parede divisória | chão | 2x1 | 192 x 226 | 2 |
+| estruturas/estruturas-biombo.png | Biombo | chão | 2x1 | 192 x 186 | 2 |
+| estruturas/estruturas-divisoria-vidro.png | Divisória de vidro | chão | 2x1 | 192 x 206 | 2 |
+| estruturas/estruturas-grade-ferro.png | Grade de ferro | chão | 2x1 | 192 x 156 | 2 |
+| estruturas/estruturas-guarda-corpo.png | Guarda-corpo de vidro | chão | 2x1 | 192 x 136 | 2 |
+| estruturas/estruturas-corrimao.png | Corrimão de madeira | chão | 2x1 | 192 x 136 | 2 |
+| estruturas/estruturas-cerca-viva.png | Cerca viva | chão | 2x1 | 192 x 146 | 2 |
+| estruturas/estruturas-portao.png | Portão | chão | 2x1 | 192 x 166 | 2 |
+| estruturas/estruturas-arco.png | Arco de passagem | chão | 2x1 | 192 x 236 | 2 |
+| estruturas/estruturas-porta.png | Porta de madeira | parede | 1 de parede | 64 x 152 | 4 (2 estados) |
+| estruturas/estruturas-porta-vidro.png | Porta de vidro | parede | 1 de parede | 64 x 152 | 4 (2 estados) |
+| estruturas/estruturas-degrau.png | Degrau | chão | 1x1 | 128 x 80 | 2 |
+| estruturas/estruturas-plataforma.png | Plataforma | chão | 2x2 | 256 x 160 | 2 |
+| estruturas/estruturas-escada-decorativa.png | Escada decorativa | chão | 1x2 | 192 x 166 | 2 |
+| estruturas/estruturas-escada-espiral.png | Escada espiral decorativa | chão | 2x2 | 256 x 278 | 2 |
+| estruturas/estruturas-escada-mao.png | Escada de mão | chão | 1x1 | 128 x 184 | 2 |
+| estruturas/estruturas-lareira.png | Lareira de tijolo | chão | 2x1 | 192 x 196 | 4 (2 estados) |
+
+### tema rústico (14)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| rustico/rustico-balcao-madeira.png | Balcão de madeira | chão | 2x1 | 192 x 138 | 2 |
+| rustico/rustico-pia-pedra.png | Pia de pedra | chão | 1x1 | 128 x 108 | 2 |
+| rustico/rustico-fogao-lenha.png | Fogão a lenha | chão | 2x1 | 192 x 186 | 4 (2 estados) |
+| rustico/rustico-mesa-tronco.png | Mesa de tronco | chão | 2x1 | 192 x 124 | 2 |
+| rustico/rustico-banco-tronco.png | Banco de tronco | chão | 2x1 | 192 x 114 | 2 |
+| rustico/rustico-cadeira-palha.png | Cadeira de palha | chão | 1x1 | 128 x 118 | 2 |
+| rustico/rustico-cadeira-balanco.png | Cadeira de balanço | chão | 1x1 | 128 x 124 | 2 |
+| rustico/rustico-barril.png | Barril | chão | 1x1 | 128 x 104 | 2 |
+| rustico/rustico-lenha.png | Pilha de lenha | chão | 1x1 | 128 x 94 | 2 |
+| rustico/rustico-cesto-palha.png | Cesto de palha | chão | 1x1 | 128 x 88 | 2 |
+| rustico/rustico-armario-louca.png | Cristaleira rústica | chão | 1x1 | 128 x 184 | 2 |
+| rustico/rustico-tapete-trancado.png | Tapete trançado | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| rustico/rustico-ferradura.png | Ferradura na parede | parede | 1 de parede | 64 x 62 | 2 |
+| rustico/rustico-panelas-penduradas.png | Panelas penduradas | parede | 1 de parede | 64 x 82 | 2 |
+
+### tema medieval (13)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| medieval/medieval-trono.png | Trono | chão | 1x1 | 128 x 174 | 2 |
+| medieval/medieval-bau-tesouro.png | Baú do tesouro | chão | 1x1 | 128 x 98 | 4 (2 estados) |
+| medieval/medieval-armadura.png | Armadura | chão | 1x1 | 128 x 174 | 2 |
+| medieval/medieval-mesa-banquete.png | Mesa de banquete | chão | 3x1 | 256 x 164 | 2 |
+| medieval/medieval-banco-pedra.png | Banco de pedra | chão | 2x1 | 192 x 116 | 2 |
+| medieval/medieval-braseiro.png | Braseiro de pé | chão | 1x1 | 128 x 124 | 4 (2 estados) |
+| medieval/medieval-estante-pergaminhos.png | Estante de pergaminhos | chão | 1x1 | 128 x 174 | 2 |
+| medieval/medieval-suporte-armas.png | Suporte de espadas | chão | 1x1 | 128 x 144 | 2 |
+| medieval/medieval-cama-real.png | Cama real | chão | 2x2 | 256 x 268 | 2 |
+| medieval/medieval-estandarte-vermelho.png | Estandarte vermelho | parede | 1 de parede | 64 x 152 | 2 |
+| medieval/medieval-estandarte-azul.png | Estandarte azul | parede | 1 de parede | 64 x 152 | 2 |
+| medieval/medieval-escudo.png | Escudo com espadas | parede | 1 de parede | 64 x 92 | 2 |
+| medieval/medieval-tocha.png | Tocha medieval | parede | 1 de parede | 64 x 88 | 4 (2 estados) |
+
+### tema plataforma (12)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| plataforma/plataforma-bloco-tijolo.png | Bloco de tijolo | chão | 1x1 | 128 x 128 | 2 |
+| plataforma/plataforma-bloco-surpresa.png | Bloco surpresa | chão | 1x1 | 128 x 128 | 4 (2 estados) |
+| plataforma/plataforma-bloco-grama.png | Bloco de grama | chão | 1x1 | 128 x 128 | 2 |
+| plataforma/plataforma-bloco-pedra.png | Bloco de pedra | chão | 1x1 | 128 x 128 | 2 |
+| plataforma/plataforma-moeda.png | Moeda gigante | chão | 1x1 | 128 x 114 | 2 |
+| plataforma/plataforma-cano.png | Cano azul-piscina | chão | 1x1 | 128 x 134 | 2 |
+| plataforma/plataforma-bandeira.png | Bandeira de chegada | chão | 1x1 | 128 x 224 | 2 |
+| plataforma/plataforma-mola.png | Mola | chão | 1x1 | 128 x 94 | 2 |
+| plataforma/plataforma-estrela.png | Estrela brilhante | chão | 1x1 | 128 x 114 | 4 (2 estados) |
+| plataforma/plataforma-cogumelo.png | Cogumelo roxo gigante | chão | 1x1 | 128 x 124 | 2 |
+| plataforma/plataforma-espinhos.png | Espinhos | chão (pisável) | 1x1 | 128 x 78 | 2 |
+| plataforma/plataforma-nuvem.png | Nuvem fofa | chão | 2x1 | 192 x 156 | 2 |
+
+### tema aquático (13)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| aquatico/aquatico-aquario-grande.png | Aquário grande | chão | 2x1 | 192 x 176 | 2 |
+| aquatico/aquatico-cadeira-concha.png | Cadeira-concha | chão | 1x1 | 128 x 120 | 2 |
+| aquatico/aquatico-sofa-concha.png | Sofá-concha | chão | 2x1 | 192 x 156 | 2 |
+| aquatico/aquatico-alga.png | Alga alta | chão | 1x1 | 128 x 164 | 2 |
+| aquatico/aquatico-coral.png | Coral | chão | 1x1 | 128 x 120 | 2 |
+| aquatico/aquatico-bau-pirata.png | Baú afundado | chão | 1x1 | 128 x 100 | 2 |
+| aquatico/aquatico-ancora.png | Âncora | chão | 1x1 | 128 x 144 | 2 |
+| aquatico/aquatico-bolhas.png | Coluna de bolhas | chão | 1x1 | 128 x 184 | 4 (2 estados) |
+| aquatico/aquatico-estrela-mar.png | Estrela-do-mar | chão (pisável) | 1x1 | 128 x 68 | 2 |
+| aquatico/aquatico-mesa-agua-viva.png | Mesa água-viva | chão | 1x1 | 128 x 104 | 4 (2 estados) |
+| aquatico/aquatico-tapete-areia.png | Tapete de areia | chão (pisável) | 2x2 | 256 x 128 | 2 |
+| aquatico/aquatico-janela-submarino.png | Janela de submarino | parede | 1 de parede | 64 x 102 | 2 |
+| aquatico/aquatico-rede-pesca.png | Rede de pesca | parede | 2 de parede | 128 x 144 | 2 |
+
+### tema fogo (11)
+
+| Arquivo | Nome | Onde | Pegada | Quadro | Quadros |
+|---|---|---|---|---|---|
+| fogo/fogo-poca-lava.png | Poça de lava | chão (pisável) | 2x2 | 256 x 132 | 4 (2 estados) |
+| fogo/fogo-braseiro.png | Braseiro | chão | 1x1 | 128 x 114 | 4 (2 estados) |
+| fogo/fogo-chao-rachado.png | Chão rachado brilhando | chão (pisável) | 1x1 | 128 x 64 | 4 (2 estados) |
+| fogo/fogo-rocha-vulcanica.png | Rocha vulcânica | chão | 1x1 | 128 x 114 | 2 |
+| fogo/fogo-trono-obsidiana.png | Trono de obsidiana | chão | 1x1 | 128 x 174 | 2 |
+| fogo/fogo-fogueira.png | Fogueira | chão | 1x1 | 128 x 114 | 4 (2 estados) |
+| fogo/fogo-cristal-magma.png | Cristal de magma | chão | 1x1 | 128 x 134 | 4 (2 estados) |
+| fogo/fogo-mesa-basalto.png | Mesa de basalto | chão | 2x1 | 192 x 126 | 2 |
+| fogo/fogo-sofa-brasa.png | Sofá brasa | chão | 2x1 | 192 x 152 | 2 |
+| fogo/fogo-vulcaozinho.png | Vulcãozinho | chão | 2x2 | 256 x 208 | 4 (2 estados) |
+| fogo/fogo-tocha-chamas.png | Tocha de chamas | parede | 1 de parede | 64 x 92 | 4 (2 estados) |
 <!-- catalogo:fim -->
 
 ## Cenário: `cenario/`

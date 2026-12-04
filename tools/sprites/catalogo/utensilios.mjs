@@ -1,0 +1,35 @@
+// Arte provisória da categoria UTENSÍLIOS (src/catalog/items/utensilios.js).
+import items from '../../../src/catalog/items/utensilios.js';
+import { saveCategory } from './iso.mjs';
+import { dark, crate, legs } from './kit/kit.mjs';
+
+const art = {
+  'utensilios-prato-comida': (S) => { S.cyl(0.5, 0.5, 0.22, 0, 2, 'white'); S.disc(0.45, 0.48, 0.08, 3, 'sand'); S.disc(0.58, 0.52, 0.07, 3, 'green'); S.disc(0.5, 0.6, 0.06, 4, 'brown'); },
+  'utensilios-pilha-pratos': (S) => { for (let k = 0; k < 5; k++) S.cyl(0.5, 0.5, 0.2, k * 2.5, k * 2.5 + 2, k % 2 ? 'mist' : 'white'); },
+  'utensilios-xicara': (S) => { S.cyl(0.5, 0.5, 0.12, 0, 1, 'white'); S.cyl(0.5, 0.5, 0.07, 1, 8, 'red'); S.disc(0.5, 0.5, 0.05, 8, 'brownDark'); S.box(0.6, 0.64, 0.48, 0.52, 3, 6, 'red'); },
+  'utensilios-bule': (S) => { S.cyl(0.5, 0.5, 0.14, 0, 14, 'sky'); S.cyl(0.5, 0.5, 0.06, 14, 18, 'skyLight'); S.box(0.32, 0.38, 0.48, 0.52, 6, 14, 'sky'); S.box(0.64, 0.68, 0.48, 0.52, 4, 14, 'blue'); },
+  'utensilios-panela': (S) => { S.cyl(0.5, 0.5, 0.2, 0, 12, 'fog'); S.disc(0.5, 0.5, 0.16, 12, 'orange'); S.box(0.15, 0.3, 0.48, 0.52, 9, 11, 'ink'); S.box(0.7, 0.85, 0.48, 0.52, 9, 11, 'ink'); },
+  'utensilios-frigideira': (S) => { S.cyl(0.45, 0.5, 0.2, 0, 4, 'ink'); S.disc(0.45, 0.5, 0.12, 4, 'white'); S.disc(0.45, 0.5, 0.05, 5, 'gold'); S.box(0.65, 0.95, 0.47, 0.53, 2, 4, 'brown'); },
+  'utensilios-liquidificador': (S) => { S.box(0.38, 0.62, 0.38, 0.62, 0, 8, 'red'); S.box(0.4, 0.6, 0.4, 0.6, 8, 28, 'skyLight'); S.box(0.41, 0.59, 0.41, 0.59, 8, 16, 'pink'); S.box(0.39, 0.61, 0.39, 0.61, 28, 31, 'ink'); },
+  'utensilios-torradeira': (S) => { S.box(0.3, 0.7, 0.38, 0.62, 0, 14, 'fog'); S.box(0.36, 0.64, 0.42, 0.46, 14, 18, 'sand'); S.box(0.36, 0.64, 0.54, 0.58, 14, 18, 'sand'); S.box(0.7, 0.72, 0.48, 0.52, 6, 10, 'ink'); },
+  'utensilios-cafeteira': (S, on) => { S.box(0.35, 0.65, 0.3, 0.5, 0, 28, 'ink'); S.box(0.35, 0.65, 0.3, 0.7, 0, 3, 'ink'); S.cyl(0.5, 0.6, 0.08, 3, 14, on ? 'brownDark' : 'skyLight'); S.dot(0.6, 0.5, 20, on ? 'red' : 'smoke'); },
+  'utensilios-fruteira': (S) => { S.cyl(0.5, 0.5, 0.22, 0, 6, 'wood'); const [x, y] = S.P(0.5, 0.5, 6); for (const [dx, dy, c] of [[-6, -2, 'red'], [5, -1, 'orange'], [0, -6, 'leaf'], [-2, 1, 'gold']]) S.c.ellipse(x + dx, y + dy, 4, 4, c); S.c.ellipse(x + 8, y - 6, 5, 2, 'gold'); },
+  'utensilios-pizza': (S) => { S.cyl(0.5, 0.5, 0.25, 0, 2, 'sand'); S.disc(0.5, 0.5, 0.21, 2, 'red'); S.disc(0.5, 0.5, 0.17, 2, 'gold'); for (const [a, b] of [[0.42, 0.45], [0.58, 0.5], [0.48, 0.6], [0.55, 0.38]]) S.disc(a, b, 0.03, 3, 'redDark'); },
+  'utensilios-garrafa-suco': (S) => { S.cyl(0.5, 0.5, 0.1, 0, 18, 'skyLight'); S.cyl(0.5, 0.5, 0.09, 0, 13, 'orange'); S.box(0.6, 0.63, 0.47, 0.53, 6, 16, 'skyLight'); S.cyl(0.3, 0.6, 0.05, 0, 8, 'orange'); },
+  'utensilios-pilha-livros': (S) => { const c = ['red', 'blue', 'green', 'gold', 'violet']; for (let k = 0; k < 5; k++) { const o = (k % 2) * 0.05; S.box(0.3 + o, 0.7 + o, 0.35, 0.65, k * 4, k * 4 + 4, c[k]); S.line([0.32 + o, 0.65, k * 4 + 2], [0.68 + o, 0.65, k * 4 + 2], 'white'); } },
+  'utensilios-livro-aberto': (S) => { S.poly([[0.25, 0.35, 0], [0.5, 0.35, 2], [0.5, 0.65, 2], [0.25, 0.65, 0]], 'white'); S.poly([[0.5, 0.35, 2], [0.75, 0.35, 0], [0.75, 0.65, 0], [0.5, 0.65, 2]], 'mist'); for (let b = 0.42; b < 0.62; b += 0.06) { S.line([0.3, b, 1], [0.45, b, 2], 'fog'); S.line([0.55, b, 2], [0.7, b, 1], 'fog'); } },
+  'utensilios-radio': (S, on) => { S.box(0.25, 0.75, 0.38, 0.62, 0, 16, 'brown'); const [x, y] = S.P(0.4, 0.62, 8); S.c.ellipse(x, y, 5, 5, 'beige'); S.poly([[0.55, 0.62, 10], [0.7, 0.62, 10], [0.7, 0.62, 14], [0.55, 0.62, 14]], on ? 'gold' : 'beige'); S.line([0.7, 0.4, 16], [0.75, 0.4, 20], 'fog'); },
+  'utensilios-vitrola': (S, on) => { S.box(0.15, 0.85, 0.2, 0.8, 0, 12, 'brown'); S.disc(0.45, 0.5, 0.25, 12, 'ink'); S.disc(0.45, 0.5, 0.07, 12, on ? 'red' : 'smoke'); S.box(0.72, 0.78, 0.3, 0.36, 12, 18, 'fog'); S.line([0.75, 0.33, 18], [0.55, 0.55, 14], 'fog'); const [x, y] = S.P(0.25, 0.25, 12); S.c.ellipse(x, y - 12, 7, 9, 'gold'); },
+  'utensilios-telefone': (S) => { S.box(0.35, 0.65, 0.38, 0.62, 0, 8, 'red'); S.box(0.3, 0.7, 0.45, 0.55, 8, 11, 'redDark'); S.disc(0.5, 0.55, 0.06, 8, 'mist'); },
+  'utensilios-ventilador': (S, on) => { S.cyl(0.5, 0.5, 0.18, 0, 3, 'fog'); S.box(0.48, 0.52, 0.48, 0.52, 3, 40, 'fog'); const [x, y] = S.P(0.5, 0.52, 48); S.c.ellipse(x, y, 12, 12, 'mist'); S.c.ellipse(x, y, 10, 10, 'skyLight'); if (on) S.c.ellipse(x, y, 8, 8, 'fog'); else for (let k = 0; k < 3; k++) { const ang = (k * 2 * Math.PI) / 3; S.c.line(x, y, x + Math.cos(ang) * 9, y + Math.sin(ang) * 9, 'blue'); } S.c.ellipse(x, y, 2, 2, 'ink'); },
+  'utensilios-aspirador': (S) => { S.box(0.3, 0.7, 0.4, 0.8, 0, 14, 'violet'); S.cyl(0.35, 0.8, 0.05, 0, 4, 'ink'); S.box(0.48, 0.52, 0.3, 0.34, 14, 46, 'fog'); S.box(0.42, 0.58, 0.28, 0.36, 44, 48, 'ink'); },
+  'utensilios-vassoura': (S) => { S.cyl(0.65, 0.6, 0.15, 0, 16, 'sky'); S.line([0.35, 0.4, 66], [0.4, 0.45, 10], 'wood'); S.box(0.3, 0.5, 0.4, 0.5, 0, 10, 'gold'); },
+  'utensilios-maquina-lavar': (S, on) => { S.box(0.12, 0.88, 0.12, 0.88, 0, 52, 'white'); const [x, y] = S.P(0.5, 0.88, 24); S.c.ellipse(x - 6, y, 11, 11, 'fog'); S.c.ellipse(x - 6, y, 8, 8, on ? 'sky' : 'skyLight'); if (on) S.c.ellipse(x - 8, y + 2, 3, 3, 'white'); S.box(0.12, 0.88, 0.8, 0.88, 44, 52, 'mist'); S.dot(0.75, 0.88, 48, 'green'); },
+  'utensilios-tabua-passar': (S) => { S.line([0.5, 0.3, 0], [1.4, 0.7, 28], 'fog'); S.line([0.5, 0.7, 0], [1.4, 0.3, 28], 'fog'); S.line([1.4, 0.3, 0], [0.5, 0.7, 28], 'fog'); S.box(0.15, 1.85, 0.35, 0.65, 28, 31, 'sky'); S.box(1.2, 1.4, 0.4, 0.55, 31, 36, 'mist'); },
+  'utensilios-violao': (S) => { S.line([0.35, 0.3, 0], [0.5, 0.45, 14], 'ink'); S.line([0.65, 0.3, 0], [0.5, 0.45, 14], 'ink'); const [x, y] = S.P(0.5, 0.5, 0); S.c.ellipse(x, y - 14, 11, 12, 'sand'); S.c.ellipse(x, y - 30, 8, 8, 'sand'); S.c.ellipse(x, y - 20, 3, 3, 'brownDark'); S.c.fillRect(x - 2, y - 66, 4, 36, 'brown'); S.c.fillRect(x - 3, y - 70, 6, 6, 'brownDark'); },
+  'utensilios-globo-terrestre': (S) => { S.cyl(0.5, 0.5, 0.12, 0, 3, 'gold'); S.box(0.48, 0.52, 0.48, 0.52, 3, 10, 'gold'); const [x, y] = S.P(0.5, 0.5, 20); S.c.ellipse(x, y, 11, 11, 'sky'); S.c.ellipse(x - 3, y - 2, 4, 5, 'green'); S.c.ellipse(x + 5, y + 3, 3, 3, 'green'); },
+  'utensilios-mala': (S) => { S.box(0.3, 0.7, 0.4, 0.6, 2, 34, 'red'); S.line([0.32, 0.6, 18], [0.68, 0.6, 18], 'redDark'); S.box(0.45, 0.55, 0.47, 0.53, 34, 38, 'ink'); S.cyl(0.33, 0.58, 0.03, 0, 2, 'ink'); S.cyl(0.67, 0.58, 0.03, 0, 2, 'ink'); },
+  'utensilios-caixas-mudanca': (S) => { crate(S, { a0: 0.12, a1: 0.82, b0: 0.15, b1: 0.85, z: 24, col: 'sand' }); crate(S, { a0: 0.25, a1: 0.75, b0: 0.25, b1: 0.75, z: 0, col: 'sand' }); S.box(0.25, 0.75, 0.25, 0.75, 24, 46, 'sand'); S.line([0.25, 0.75, 35], [0.75, 0.75, 35], 'amber'); S.box(0.45, 0.55, 0.25, 0.75, 46, 47, 'beige'); },
+};
+
+export default function generate(out) { return saveCategory(out, 'utensilios', items, art); }
