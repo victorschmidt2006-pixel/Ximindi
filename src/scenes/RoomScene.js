@@ -3,7 +3,6 @@ import { SCENES, EVENTS, REG } from './keys.js';
 import { P } from '../art/palette.js';
 import { HALF_W, HALF_H, depthFor, tileAt } from '../iso/IsoMath.js';
 import { Room } from '../iso/Room.js';
-import { findPath } from '../iso/Pathfinder.js';
 import { getTheme, getFurniture } from '../themes/registry.js';
 import { installSimpleNight } from '../lighting/simpleNight.js';
 import { installAvatars } from '../avatars/index.js';
@@ -14,6 +13,9 @@ import { MenuScene, MENU_SCENE } from '../ui/MenuScene.js';
 import { furnitureClickable } from '../furniture/menu.js';
 import { pickSeat } from '../furniture/seats.js';
 import { wasUiClick } from '../ui/retro.js';
+import { loadRoom, currentRoomId, setCurrentRoomId, GRID } from '../rooms/storage.js';
+import { FLOOR_DEPTH } from '../rooms/RoomShell.js';
+import { EditorScene, EDITOR_SCENE } from '../editor/EditorScene.js';
 
 /** Camadas de profundidade fixas (o resto usa depthFor). */
 export const DEPTH = {
@@ -33,8 +35,14 @@ export class RoomScene extends Phaser.Scene {
   constructor() { super(SCENES.ROOM); }
 
   init(data) {
-    this.roomDef = data?.room ?? startRoom;
+    // último quarto aberto (salvo no navegador) ou o quarto inicial do Ximindi
+    const saved = currentRoomId();
+    this.roomDef = data?.room ?? (saved && loadRoom(saved)) ?? startRoom;
+    setCurrentRoomId(this.roomDef.id === startRoom.id ? null : this.roomDef.id);
   }
+
+  /** O quarto pode ser editado no construtor? (o quarto inicial do Ximindi é fixo) */
+  get editable() { return !!this.theme?.editable; }
 
   create() {
     this.room = new Room(this.roomDef);
@@ -45,7 +53,7 @@ export class RoomScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(P.ink);
     this.cameras.main.fadeIn(400, 46, 34, 47);
 
-    this.drawFloor();
+    if (!this.theme.drawsFloor) this.drawFloor();
     if (this.theme.createRoomDecor) this.theme.createRoomDecor(this, this.room);
     else this.drawWalls();
     this.placeFurniture();
@@ -69,13 +77,15 @@ export class RoomScene extends Phaser.Scene {
       if (info) this.events.emit('furniture-interact', { ...info, ...(ctx.seatExtra ?? {}) });
     });
     this.events.on(EVENTS.TILE_CLICK, (t) => {
-      if (!this.walker) return;
-      const path = findPath((x, y) => this.room.isWalkable(x, y), this.walker.currentTile, t);
-      this.walker.followPath(path);
+      if (!this.walker || this.editor) return;
+      this.walker.walkTo(t);
     });
 
     if (!this.theme.customLighting) installSimpleNight(this);
     this.theme.onRoomReady?.(this, this.room);
+    this.events.once('shutdown', () => this.scene.stop(EDITOR_SCENE));
+    // quarto recém-criado: abre o construtor direto
+    if (this.registry.get('abrirEditor')) { this.registry.set('abrirEditor', false); this.time.delayedCall(450, () => this.openEditor()); }
   }
 
   drawFloor() {
@@ -159,27 +169,166 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
+  /** Tile com piso sob o ponteiro (considera a altura dos pisos). */
+  floorTileAt(ptr) { return this.room.pickTile(ptr.worldX, ptr.worldY); }
+
+  /** Qualquer célula da área editável (com ou sem piso), para o editor. */
+  cellAt(ptr) {
+    const t = this.room.pickTile(ptr.worldX, ptr.worldY) ?? tileAt(ptr.worldX, ptr.worldY);
+    return t.gx >= 0 && t.gy >= 0 && t.gx < GRID && t.gy < GRID ? t : null;
+  }
+
   setupInput() {
     this.hover = this.add.image(0, 0, 'tile_hover').setDepth(DEPTH.HOVER).setVisible(false).setAlpha(0.8);
+    this.input.mouse?.disableContextMenu();
+    let lastCell = null;
     this.input.on('pointermove', (ptr) => {
-      const t = tileAt(ptr.worldX, ptr.worldY);
-      const ok = this.room.hasFloor(t.gx, t.gy);
-      this.hover.setVisible(ok);
-      if (ok) {
-        const p = this.room.toScreen(t.gx, t.gy);
-        this.hover.setPosition(p.x, p.y);
+      // arrastar com o botão direito move a câmera
+      if (ptr.rightButtonDown()) {
+        const cam = this.cameras.main;
+        cam.scrollX -= (ptr.x - ptr.prevPosition.x) / cam.zoom;
+        cam.scrollY -= (ptr.y - ptr.prevPosition.y) / cam.zoom;
+        return;
       }
-      this.events.emit(EVENTS.TILE_HOVER, ok ? t : null);
+      const t = this.editor ? this.cellAt(ptr) : this.floorTileAt(ptr);
+      this.showHover(t);
+      this.events.emit(EVENTS.TILE_HOVER, t && this.room.hasFloor(t.gx, t.gy) ? t : null);
+      if (this.editor && t && ptr.leftButtonDown() && this.editor.stroking) {
+        if (!lastCell || lastCell.gx !== t.gx || lastCell.gy !== t.gy) { lastCell = t; this.editor.paint(t, 'drag'); }
+      }
     });
     this.input.on('pointerdown', (ptr) => {
-      // Ignora cliques que acertaram um objeto interativo (ex.: PC gamer).
-      if (this.input.hitTestPointer(ptr).length > 0 || wasUiClick(this)) return;
-      const t = tileAt(ptr.worldX, ptr.worldY);
-      if (this.room.hasFloor(t.gx, t.gy)) this.events.emit(EVENTS.TILE_CLICK, t);
+      if (ptr.rightButtonDown()) return;
+      // Ignora cliques que acertaram um objeto interativo (ex.: PC gamer) ou a interface.
+      if (wasUiClick(this)) return;
+      if (this.editor) {
+        const t = this.cellAt(ptr);
+        if (t) { lastCell = t; this.editor.beginStroke(); this.editor.paint(t, 'down'); }
+        return;
+      }
+      if (this.input.hitTestPointer(ptr).length > 0) return;
+      const t = this.floorTileAt(ptr);
+      if (t) this.events.emit(EVENTS.TILE_CLICK, t);
+    });
+    const up = () => { lastCell = null; this.editor?.endStroke(); };
+    this.input.on('pointerup', up);
+    this.input.on('gameout', up);
+    // rodinha do mouse: aproxima/afasta (100% ou 50%)
+    this.input.on('wheel', (_p, _o, _dx, dy) => {
+      const cam = this.cameras.main;
+      const z = dy > 0 ? 0.5 : 1;
+      if (cam.zoom === z) return;
+      this.zoomAuto = false;
+      cam.setZoom(z);
+    });
+    // setas movem a câmera (quartos grandes)
+    const keys = this.input.keyboard.createCursorKeys();
+    this.events.on('update', (_t, dt) => {
+      const v = (dt / 1000) * 600;
+      const cam = this.cameras.main;
+      if (document.activeElement?.tagName === 'INPUT') return;
+      if (keys.left.isDown) cam.scrollX -= v;
+      if (keys.right.isDown) cam.scrollX += v;
+      if (keys.up.isDown) cam.scrollY -= v;
+      if (keys.down.isDown) cam.scrollY += v;
+    });
+  }
+
+  showHover(t) {
+    const ok = !!t && (this.editor ? true : this.room.hasFloor(t.gx, t.gy));
+    this.hover.setVisible(ok);
+    if (!ok) return;
+    const p = this.room.toScreen(t.gx, t.gy);
+    this.hover.setPosition(p.x, p.y);
+    this.hover.setDepth(this.room.heightAt(t.gx, t.gy) > 0 || this.room.stairAt(t.gx, t.gy) ? depthFor(t.gx, t.gy, 6) : DEPTH.HOVER);
+    this.hover.setTint(this.editor && !this.room.hasFloor(t.gx, t.gy) ? P.gold : 0xffffff);
+  }
+
+  // ------------------------------------------------------------ construtor
+  /** Aplica um RoomDef editado: recarrega o mapa, redesenha a casca e reposiciona os personagens. */
+  applyDef(def) {
+    this.roomDef = def;
+    this.room.load(def);
+    this.shell?.rebuild();
+    this.drawGhostGrid(!!this.editor?.showGhost);
+    const ctl = this.avatars;
+    if (!ctl) return;
+    const taken = [];
+    for (const a of [ctl.owner, ctl.girlfriend]) {
+      const t = a.currentTile;
+      let dest = t;
+      if (!this.room.isWalkable(t.gx, t.gy) || taken.some((o) => o.gx === t.gx && o.gy === t.gy)) {
+        dest = this.freeTileNear(def.door ?? def.spawn ?? { gx: 0, gy: 0 }, taken) ?? t;
+      }
+      taken.push(dest);
+      a.relocate(dest);
+    }
+  }
+
+  freeTileNear(tile, taken = []) {
+    let best = null; let bd = Infinity;
+    for (const t of this.room.tiles()) {
+      if (!this.room.isWalkable(t.gx, t.gy) || taken.some((o) => o.gx === t.gx && o.gy === t.gy)) continue;
+      const d = Math.abs(t.gx - tile.gx) + Math.abs(t.gy - tile.gy);
+      if (d < bd) { bd = d; best = t; }
+    }
+    return best;
+  }
+
+  /** Losangos apagados em toda a área editável (aba Planta). */
+  drawGhostGrid(on) {
+    this.ghost?.destroy();
+    this.ghost = null;
+    if (!on) return;
+    const g = this.add.container(0, 0).setDepth(FLOOR_DEPTH - 20);
+    for (let gy = 0; gy < GRID; gy++) for (let gx = 0; gx < GRID; gx++) {
+      if (this.room.hasFloor(gx, gy)) continue;
+      const c = this.room.toScreen(gx, gy);
+      g.add(this.add.image(c.x, c.y, 'bld_grade').setTint(P.fog).setAlpha(0.3));
+    }
+    this.ghost = g;
+  }
+
+  /** Abre/fecha o construtor (só em quartos editáveis). */
+  toggleEditor() {
+    if (this.editor) { this.editor.win.close(); return true; }
+    return this.openEditor();
+  }
+
+  openEditor() {
+    if (!this.editable) return false;
+    if (!this.scene.get(EDITOR_SCENE)) this.scene.add(EDITOR_SCENE, EditorScene, false);
+    this.scene.launch(EDITOR_SCENE, { room: this });
+    return true;
+  }
+
+  /** Troca de quarto (recria a cena com outro RoomDef). */
+  switchRoom(def) {
+    setCurrentRoomId(def.id === startRoom.id ? null : def.id);
+    const game = this.game;
+    this.cameras.main.fadeOut(250, 46, 34, 47);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      // fora do passo do jogo: para, apaga e cria a cena de novo (sem sobrar ouvintes do quarto antigo)
+      setTimeout(() => {
+        game.scene.stop(SCENES.ROOM);
+        game.scene.remove(SCENES.ROOM);
+        game.scene.add(SCENES.ROOM, RoomScene, true, { room: def });
+        game.scene.sendToBack(SCENES.ROOM);
+        game.scene.getScene(SCENES.UI)?.scene.restart();
+      }, 0);
     });
   }
 
   centerCamera() {
+    if (this.shell) {
+      const b = this.shell.bounds();
+      const cam = this.cameras.main;
+      // quarto grande: afasta a câmera (metade do tamanho, pixels continuam inteiros)
+      if (this.zoomAuto !== false) cam.setZoom(b.x1 - b.x0 > 1150 || b.y1 - b.y0 > 600 ? 0.5 : 1);
+      const shift = this.editor ? 222 / cam.zoom : 0; // o construtor ocupa a esquerda da tela
+      cam.centerOn(Math.round((b.x0 + b.x1) / 2 - shift), Math.round((b.y0 + b.y1) / 2) + 20);
+      return;
+    }
     const a = this.room.toScreen(0, 0);
     const b = this.room.toScreen(this.room.widthX - 1, this.room.depthY - 1);
     const h = this.theme.wall?.height ?? 120;

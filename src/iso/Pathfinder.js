@@ -45,7 +45,8 @@ class MinHeap {
  * @param {(gx:number, gy:number) => boolean} isWalkable
  * @param {{gx:number, gy:number}} start
  * @param {{gx:number, gy:number}} goal
- * @param {{diagonal?: boolean, maxNodes?: number}} [opts]
+ * @param {{diagonal?: boolean, maxNodes?: number, canStep?: (a, b) => boolean}} [opts]
+ *   canStep: regra extra para passar de um tile ao vizinho (ex.: só sobe de nível por escada)
  * @returns {{gx:number, gy:number}[]} caminho SEM o tile inicial; [] se não houver.
  */
 export function findPath(isWalkable, start, goal, opts = {}) {
@@ -90,8 +91,14 @@ export function findPath(isWalkable, start, goal, opts = {}) {
       const nx = cur.x + dx;
       const ny = cur.y + dy;
       if (!isWalkable(nx, ny)) continue;
+      if (opts.canStep && !opts.canStep({ gx: cur.x, gy: cur.y }, { gx: nx, gy: ny })) continue;
       // Sem "cortar quina": diagonal só se os dois vizinhos retos estiverem livres.
-      if (dx !== 0 && dy !== 0 && (!isWalkable(cur.x + dx, cur.y) || !isWalkable(cur.x, cur.y + dy))) continue;
+      if (dx !== 0 && dy !== 0) {
+        if (!isWalkable(cur.x + dx, cur.y) || !isWalkable(cur.x, cur.y + dy)) continue;
+        // com alturas: diagonal só se as duas quinas estiverem no mesmo nível
+        const c0 = { gx: cur.x, gy: cur.y };
+        if (opts.canStep && (!opts.canStep(c0, { gx: cur.x + dx, gy: cur.y }) || !opts.canStep(c0, { gx: cur.x, gy: cur.y + dy }))) continue;
+      }
       const nk = key(nx, ny);
       if (closed.has(nk)) continue;
       const cost = g.get(ck) + (dx !== 0 && dy !== 0 ? SQRT2 : 1);

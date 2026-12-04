@@ -4,5 +4,7 @@
 // Temas planejados (Fase 2): rustic, medieval, platform, aquatic, fire.
 import { registerTheme } from './registry.js';
 import modern from './modern/index.js';
+import construtor from './construtor/index.js';
 
 registerTheme(modern);
+registerTheme(construtor);

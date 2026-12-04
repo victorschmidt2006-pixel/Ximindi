@@ -12,10 +12,18 @@ Plano das próximas fases do jogo. Tudo é original do Ximindi: nomes, arte e re
 |---|---|---|
 | 1 | Fonte pixel legível em toda a interface. Conferir sentar e deitar | entregue |
 | 2 | Menu de ações pelo clique (avatar, outro avatar, móvel), com visual retrô | entregue junto com a etapa 1, para teste |
-| 3 | Editor de planta, pisos, paredes, alturas e escadas | próxima |
+| 3 | Editor de planta, pisos, paredes, alturas e escadas | entregue para teste |
 | 4 | Catálogo, inventário, colocação, empilhamento e itens de parede | |
 | 5 | Iluminação e configurações do quarto (acesso, permissões, navegador de quartos) | |
 | 6 | Móveis funcionais e sistema de lógica para minigames | |
+| 7 | Avatar e visual (guarda-roupa, outfits, efeitos, itens de mão) | futura |
+| 8 | Chat avançado | futura |
+| 9 | Social (amigos, mensageiro, perfil, grupos, eventos) | futura |
+| 10 | Economia (moedas, loja, trocas, raros, presentes) | futura |
+| 11 | Conquistas e emblemas | futura |
+| 12 | Pets e bots | futura |
+| 13 | Áreas públicas e jogos | futura |
+| 14 | Extras (câmera, enquetes, moderação) | futura |
 
 ---
 
@@ -43,35 +51,35 @@ Plano das próximas fases do jogo. Tudo é original do Ximindi: nomes, arte e re
 
 ## 3. Editor de planta, pisos, paredes e alturas (etapa 3)
 
-### Formato do quarto (JSON salvo)
+Situação: **entregue para teste**. Botão "construir" (no topo) abre a janela; "quartos" lista, cria e apaga quartos. O Quarto do Ximindi (tema moderno) é fixo; o construtor funciona nos quartos novos (tema `construtor`).
+
+### Formato do quarto (JSON salvo no navegador, chave `ximindi:quartos`)
 
 ```json
 {
-  "id": "quarto-123", "nome": "Meu quarto", "versao": 1,
-  "planta": ["xx0000", "x00000", "011100"],
-  "porta": { "gx": 0, "gy": 2, "lado": "esquerda" },
-  "piso": { "padrao": "madeira-clara", "tiles": { "3,2": "azulejo-azul" } },
-  "parede": { "estampa": "listras-vinho", "altura": 3, "espessura": 1, "esconder": false },
-  "base": { "espessura": 1, "cor": "terra" },
-  "itens": [], "itensParede": [], "luz": {}, "config": {}
+  "id": "qabc123", "name": "Meu quarto 1", "theme": "construtor", "version": 1,
+  "heightmap": ["000112xxxx…", "…"],
+  "door": { "gx": 0, "gy": 5 }, "spawn": { "gx": 0, "gy": 5 },
+  "floor": "madeira-clara", "floors": { "3,2": "lava" },
+  "stairs": { "3,2": { "dir": "NE", "kind": "escada" } },
+  "wall": { "paper": "lisa-creme", "height": 4, "thick": false, "hidden": false },
+  "base": { "color": "terra", "size": 1 },
+  "grid": false,
+  "furniture": []
 }
 ```
 
-- **Planta:** cada caractere é um tile. `x` significa sem piso, e `0` a `9` é a altura do piso. O motor atual (`src/iso/Room.js`, `heightmap`) já lê esse formato.
-- **Formas:** um pincel desenha e apaga tiles um por um. Há modelos prontos de tamanho (pequeno 6x6, médio 10x10, grande 16x16, enorme 24x24) e de formato (L, U, corredor, ilha, livre).
-- **Porta:** é escolhida clicando numa borda de parede. O avatar nasce nela.
-- **Alturas:** o pincel de altura sobe ou desce de 0 a 9. Palco, mezanino e piscina rebaixada são só tiles mais altos ou mais baixos.
-- **Escadas e rampas:**
-  - Um tile marcado como escada liga duas alturas vizinhas.
-  - O pathfinding (`src/iso/Pathfinder.js`) passa a aceitar subir ou descer 1 nível só por escada ou rampa. Hoje ele não olha a altura.
-  - O avatar sobe e desce de forma suave, e o `z` dele é interpolado no `Actor`.
-- **Paredes:**
-  - Acompanham a altura do piso da borda.
-  - Altura e espessura são ajustáveis, e as paredes podem ser escondidas.
-  - A base tem estilo "maquete", com a borda lateral do chão aparecendo.
-- **Pisos:** madeira, azulejo, carpete, grama, areia, pedra, água, lava e gelo, cada um um PNG de tile 128x64 em `cenario/pisos/`. Também dá para pintar tiles individuais. Água, lava e gelo têm animação (quadros) e regras: lava não deixa pisar e gelo escorrega, o que fica para a etapa 6.
-- **Papéis de parede:** dezenas de estampas e cores em `cenario/paredes/` (PNG por lado, esquerda e direita).
-- **Interface:** uma janela retrô "Construir" com abas Planta, Piso, Parede e Altura. Tem grade de ajuda opcional e desfazer/refazer (pilha de comandos, Ctrl+Z e Ctrl+Y).
+- **Planta:** grade fixa de 20 x 20; cada caractere é um tile. `x` = sem piso, `0` a `9` = altura. Lido por `src/iso/Room.js`.
+- **Formas prontas** (`src/rooms/storage.js`): tamanhos pequeno 6x6, médio 10x10, grande 14x14, enorme 20x20; formas quadrado, em L, em U, corredor, ilhas e livre. Pincel e borracha põem e tiram tiles um por um (dá para arrastar).
+- **Porta:** ferramenta "porta" num piso encostado na parede do fundo. Os personagens chegam nela. Se o piso da porta some, ela pula sozinha para outro tile de parede.
+- **Alturas:** subir, descer e "nível" (pinta uma altura escolhida). Palco, mezanino e piscina rebaixada são só tiles em alturas diferentes. Pisos elevados mostram as laterais com a cor do piso.
+- **Escadas e rampas:** clique no piso de baixo encostado num piso 1 nível acima; clicar de novo gira entre as direções possíveis. O caminho (`Pathfinder` + `Room.canStep`) só sobe ou desce 1 nível por escada/rampa, e o avatar sobe suave (z interpolado no `Actor`). Escada que perde o degrau de cima some.
+- **Paredes:** aparecem no primeiro tile de cada linha (esquerda) e de cada coluna (direita), com o topo nivelado acima do piso mais alto da borda. Altura 2 a 8 faixas de 32 px, fina ou grossa, ou escondidas. 24 papéis de parede.
+- **Base (maquete):** espessura 0 a 2 e 5 cores, aparece embaixo das bordas da frente.
+- **Pisos:** 19 tipos (madeiras, tacos, azulejos, carpetes, grama, areia, pedra, mármore, metal, xadrez, gelo, água e lava animadas). Pintar tile a tile ou o quarto todo. Efeitos de água, lava e gelo ficam para a etapa 6.
+- **Interface:** janela retrô "construtor de quartos" com abas planta, piso, parede, altura e quarto (renomear, grade, centralizar câmera). Desfazer/refazer com botões e Ctrl+Z / Ctrl+Y. Tudo salva sozinho.
+- **Câmera:** botão direito do mouse arrasta, setas movem, rodinha aproxima/afasta (100% ou 50%). Quartos grandes abrem em 50%.
+- **Código:** `src/rooms/RoomShell.js` (desenha a casca), `src/rooms/buildCatalog.js` (pisos e papéis), `src/rooms/storage.js` (salvar, formas), `src/editor/ops.js` (operações testadas em `tests/editor.test.js`), `src/editor/EditorScene.js` (janela), `src/editor/roomsWindow.js` (meus quartos).
 
 ## 4. Catálogo, inventário e colocação (etapa 4)
 
@@ -111,6 +119,63 @@ Plano das próximas fases do jogo. Tudo é original do Ximindi: nomes, arte e re
   - **Condições:** se tem item, se está em tal tile, se o placar passou de X, se é o dono.
   - Cada bloco tem uma janela retrô de configuração. As ligações ficam salvas no JSON do quarto (`logica: [...]`).
   - O motor roda num "relógio" de 100 ms, igual no cliente e (depois) no servidor.
+
+---
+
+# Etapas futuras (depois da etapa 6)
+
+Pedidas pelo Schmidt em 04/12/2026. Ficam registradas aqui e só começam depois que a etapa 6 estiver pronta.
+
+## 7. Avatar e visual
+- Guarda-roupa completo:
+  - corpo, tom de pele, rosto, cabelo e barba;
+  - roupas (camiseta, calça, sapato, jaqueta, chapéu, acessórios);
+  - troca de cores, usando o sistema de rampas que já existe em `src/avatars/assets.js`.
+- Salvar visuais favoritos (outfits).
+- Efeitos de avatar (brilho, fogo, aura, raio, nuvem), alguns raros.
+- Itens de mão recebidos de móveis: bebidas, comidas, flores e sorvete.
+- Sentar no chão, andar mais rápido com duplo clique e olhar para quem está falando.
+
+## 8. Chat avançado
+- Estilos de balão escolhíveis (cores e formatos).
+- Comandos com dois-pontos (`:dançar`, `:sentar`, `:acenar`), além dos `/comandos` atuais.
+- Gritar (já existe `/gritar`), sussurrar para uma pessoa só e histórico completo do chat.
+- Filtro de palavrão configurável.
+
+## 9. Social
+- Lista de amigos com status online e "seguir até o quarto".
+- Mensageiro privado entre amigos.
+- Perfil do jogador: lema, emblemas, data de entrada e quartos dele. A janela de perfil atual vira a base.
+- Grupos/clubes com emblema próprio, quarto-sede e fórum simples.
+- Eventos: criar um evento no quarto, que aparece em destaque no navegador de quartos.
+
+## 10. Economia
+- Moedas do jogo e recompensa diária por entrar.
+- Loja/catálogo com preços e páginas temáticas.
+- Trocas seguras entre jogadores, numa janela de troca com confirmação dupla.
+- Itens raros e limitados, com numeração (ex.: 12/100).
+- Presentes embrulhados com mensagem.
+
+## 11. Conquistas e emblemas
+- Conquistas por atividade: decorar, fazer amigos, jogar minigames e tempo online.
+- Emblemas para exibir no perfil.
+- Ranking de quartos e de jogadores.
+
+## 12. Pets e bots
+- Pets que seguem o dono, comem, dormem e fazem truques. O gatinho Ximindi é o pet especial.
+- Bots que o dono coloca no quarto: garçom que entrega bebida, recepcionista que dá boas-vindas e bot de frases.
+
+## 13. Áreas públicas e jogos
+- Lobby público de entrada, praça, café e piscina pública.
+- Minigames oficiais: corrida, pega-pega, guerra de bolas de neve e quiz.
+- Jukebox com músicas 8-bit e um compositor simples de músicas.
+
+## 14. Extras
+- Câmera: tirar foto do quarto e salvar ou compartilhar.
+- Enquetes no quarto.
+- Ferramentas de moderação para o dono do quarto: silenciar, expulsar, banir e ver denúncias. Parte disso já estava prevista para as ferramentas de admin do dono.
+
+Regra para todas as etapas: nomes e arte ORIGINAIS do Ximindi, arte provisória substituível em `assets/` e listada no `GUIA_ARTE.md`.
 
 ---
 
