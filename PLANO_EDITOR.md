@@ -13,7 +13,8 @@ Plano das próximas fases do jogo. Tudo é original do Ximindi: nomes, arte e re
 | 1 | Fonte pixel legível em toda a interface. Conferir sentar e deitar | entregue |
 | 2 | Menu de ações pelo clique (avatar, outro avatar, móvel), com visual retrô | entregue junto com a etapa 1, para teste |
 | 3 | Editor de planta, pisos, paredes, alturas e escadas | entregue para teste |
-| 4 | Catálogo, inventário, colocação, empilhamento e itens de parede | |
+| 4 | Catálogo (150+ móveis e utensílios), inventário, colocação, empilhamento e itens de parede | em andamento |
+| 4b | Vários andares e escadas novas (reta, L, U, espiral, de mão, rampa longa) | logo depois da 4 |
 | 5 | Iluminação e configurações do quarto (acesso, permissões, navegador de quartos) | |
 | 6 | Móveis funcionais e sistema de lógica para minigames | |
 | 7 | Avatar e visual (guarda-roupa, outfits, efeitos, itens de mão) | futura |
@@ -83,18 +84,48 @@ Situação: **entregue para teste**. Botão "construir" (no topo) abre a janela;
 
 ## 4. Catálogo, inventário e colocação (etapa 4)
 
-- **Definição de móvel** (`src/themes/<tema>/` mais o catálogo central): id, nome, tema, categoria, pegada (w x h), altura de empilhar, se bloqueia, assentos, ações, luz e quadros por direção (4 direções: SE, SW, NE, NW).
-- **Categorias:** sala, quarto, cozinha, banheiro, escritório/gamer, jardim, piscina, festa, iluminação, decoração e pets.
-- **Temas:** moderno, rústico, medieval, plataforma, aquático e fogo, com espaço para outros.
-- **Primeiro lote:** pelo menos 60 móveis provisórios, cerca de 10 por tema, incluindo tapetes de vários tamanhos, plantas e luminárias.
-- **Catálogo:** janela retrô com abas de categoria, filtro por tema, busca, grade de itens (`slot.png`) e prévia do item girando nas 4 direções.
-- **Inventário:** guarda o que foi comprado ou retirado do quarto. Por enquanto tudo é grátis; moedas podem vir depois.
-- **Colocação:** fantasma do móvel seguindo o mouse, verde se cabe e vermelho se não. Dá para girar (tecla R), mover (arrastar), guardar (volta ao inventário), selecionar vários itens (Shift ou retângulo) e mover o grupo.
-- **Empilhar:** cada móvel tem "altura de topo", e o de cima pousa nessa altura. Uma ferramenta de altura fina permite ajustar em passos de 1/4 de nível. A profundidade de desenho considera a altura.
-- **Itens de parede:**
-  - janelas com vistas (cidade, praia, floresta, espaço, chuva) e luz entrando;
-  - quadros, pôsteres, prateleiras, relógios, espelhos, TVs de parede, neons, bandeiras e cortinas;
-  - posição livre ao longo da parede (`{ lado, offset, altura }`).
+Pedido do Schmidt (04/12): **muitos** móveis e utensílios de casa: cortinas, tapetes, itens de todos os cômodos, dezenas a centenas. Objetivo do primeiro lote: **pelo menos 150 itens** provisórios.
+
+- **Categorias:** sala, quarto, cozinha, banheiro, escritório e gamer, jardim e área externa, piscina, festa, iluminação, plantas, tapetes, cortinas e janelas, quadros e decoração de parede, utensílios (louça, eletrodomésticos pequenos, livros, objetos), crianças, pets, estruturas (colunas, divisórias, portas, cercas, grades de mezanino).
+- **Catálogo:** janela retrô com abas de categoria, busca, grade de itens (`slot.png`), prévia e botão "pegar" (por enquanto tudo é grátis; moedas na etapa 10).
+- **Inventário:** guarda o que foi pego ou retirado do quarto.
+- **Colocação:** fantasma do móvel seguindo o mouse, verde se cabe e vermelho se não. Girar (tecla R), mover, guardar de volta no inventário.
+- **Empilhar:** item com `top` aceita outros em cima; o de cima pousa nessa altura. Altura fina em passos de 1/4 de nível.
+- **Itens de parede:** quadros, cortinas, janelas com vista, prateleiras, relógios, espelhos, TVs, neons, bandeiras. Posição livre ao longo da parede e altura ajustável.
+- **Salvo no quarto:** `furniture: [{ id, gx, gy, z, dir, state }]` e `wallItems: [{ id, side, gx, gy, y, state }]`.
+
+### Contrato do catálogo de móveis
+
+Vale para qualquer pessoa (ou thread) que crie móveis. Um item = uma linha de metadados + um desenho.
+
+1. **Metadados** em `src/catalog/items/<categoria>.js` (exporta default uma lista). Registre a categoria em `src/catalog/index.js` (`CATEGORIES`).
+   ```js
+   { id: 'sala-sofa-vermelho',   // único, começa com a categoria, só minúsculas e hífens
+     name: 'Sofá Ximindi vermelho',
+     place: 'floor',             // 'floor' (bloqueia), 'flat' (no chão, dá para pisar: tapete) ou 'wall'
+     w: 2, h: 1,                 // pegada em tiles (parede: só w = tiles de parede ocupados)
+     tall: 56,                   // altura livre da arte em px acima do chão (1 nível = 32 px)
+     top: 18,                    // opcional: aceita itens em cima, que pousam a 18 px
+     seat: 22,                   // opcional: dá para sentar, assento a 22 px (cada tile da pegada é um lugar)
+     bed: 30,                    // opcional: dá para deitar
+     states: 2,                  // opcional: ligado/desligado etc. (quadros extras)
+     light: { color: 0xfbb954, radius: 220, y: -96 }, // opcional: luz quando o estado é 1
+     y: 96,                      // só parede: altura padrão da base em px
+     tags: ['sofá', 'vermelho'] }
+   ```
+2. **Arte**: `public/assets/moveis/catalogo/<categoria>/<id>.png`, folha horizontal.
+   - Chão/plano: quadro de `(w+h)*64` x `((w+h)*32 + tall)` px. Quadros: para cada estado, [direção 0, direção 1]. Direção 1 é a peça girada (pegada h x w). O vértice de BAIXO do losango da pegada fica em x = `w*64` (dir. 0) ou `h*64` (dir. 1), na linha de baixo do quadro.
+   - Parede: quadro de `w*64` x `(w*32 + tall)` px. Quadros: para cada estado, [parede esquerda, parede direita]. Encaixe em x = `w*32`, y = altura do quadro − `w*16` (meio da base inclinada).
+   - Só cores da paleta Resurrect 64, sem anti-aliasing, contorno `ink` de 1 px.
+3. **Desenho provisório por código** em `tools/sprites/catalogo/<categoria>.mjs`, usando `tools/sprites/catalogo/iso.mjs` (`S.box`, `S.cyl`, `S.poly`, `S.disc`, `S.rect`, `S.ledge`). Exemplo completo: `sala.mjs`. Gerar: `npm run sprites:provisorios catalogo <categoria>`.
+4. **GUIA_ARTE.md**: uma linha por categoria com a lista de ids e o tamanho dos quadros.
+5. `npm test` confere que todo item tem PNG com o tamanho certo e id único.
+
+### Andares e escadas novas (etapa 4b, logo depois da 4)
+
+- **Vários andares** (2º, 3º...): cada andar é uma planta própria empilhada acima da de baixo (a altura do andar = altura da parede). Botão "andar ▲/▼" no construtor escolhe qual editar; os andares de cima ficam transparentes ou escondidos enquanto você está embaixo, e o de baixo aparece por baixo.
+- **Escadas de verdade entre andares:** reta (vários tiles), em L, em U, espiral (2x2), escada de mão (1 tile), rampa longa e elevador simples. O avatar sobe de andar por elas.
+- **Mais escadas no mesmo andar:** degraus largos (2 tiles), escada de madeira, de pedra, de metal e de vidro.
 
 ## 5. Iluminação e configurações (etapa 5)
 
