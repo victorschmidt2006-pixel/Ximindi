@@ -14,7 +14,7 @@ Plano das próximas fases do jogo. Tudo é original do Ximindi: nomes, arte e re
 | 2 | Menu de ações pelo clique (avatar, outro avatar, móvel), com visual retrô | entregue junto com a etapa 1, para teste |
 | 3 | Editor de planta, pisos, paredes, alturas e escadas | entregue para teste |
 | 4 | Catálogo (150+ móveis e utensílios), inventário, colocação, empilhamento e itens de parede | em andamento |
-| 4b | Vários andares e escadas novas (reta, L, U, espiral, de mão, rampa longa) | logo depois da 4 |
+| 4b | Vários andares e escadas novas (reta, L, U, espiral, de mão, rampa longa) | básico publicado em 2026-12-04 (andares, espiral, de mão, 4 estilos) |
 | 5 | Iluminação e configurações do quarto (acesso, permissões, navegador de quartos) | |
 | 6 | Móveis funcionais e sistema de lógica para minigames | |
 | 7 | Avatar e visual (guarda-roupa, outfits, efeitos, itens de mão) | futura |
@@ -123,6 +123,8 @@ Vale para qualquer pessoa (ou thread) que crie móveis. Um item = uma linha de m
 5. `npm test` confere que todo item tem PNG com o tamanho certo e id único.
 
 ### Andares e escadas novas (etapa 4b, logo depois da 4)
+
+**Status (2026-12-04): publicado o básico.** Feito: até 4 andares por quarto (aba planta: ▼ ▲, "novo andar", "apagar andar"; móveis do andar apagado vão para o inventário), cada andar com piso, alturas, escadas e móveis próprios, os andares de cima somem quando você está embaixo; escada espiral e escada de mão ligando um andar ao de cima (aba altura; clique de novo gira); escada de 1 nível em 4 estilos (madeira, pedra, metal, vidro); o avatar acha o caminho entre andares sozinho. Formato: `def.andares = [{ heightmap, floors, stairs, items, wallItems }]`, conector = `stairs["gx,gy"] = { dir, kind: 'espiral' | 'mao' }` no andar de baixo, chegando no tile vizinho (dir) do andar de cima. Falta: escada reta longa, em L e em U, degraus largos, rampa longa, elevador.
 
 - **Vários andares** (2º, 3º...): cada andar é uma planta própria empilhada acima da de baixo (a altura do andar = altura da parede). Botão "andar ▲/▼" no construtor escolhe qual editar; os andares de cima ficam transparentes ou escondidos enquanto você está embaixo, e o de baixo aparece por baixo.
 - **Escadas de verdade entre andares:** reta (vários tiles), em L, em U, espiral (2x2), escada de mão (1 tile), rampa longa e elevador simples. O avatar sobe de andar por elas.

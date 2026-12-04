@@ -1,6 +1,6 @@
 // Operações do editor de quartos sobre um RoomDef (sem Phaser, testáveis).
 // Todas mudam o def no lugar e devolvem true se algo mudou.
-import { Room, STAIR_DELTA } from '../iso/Room.js';
+import { Room, STAIR_DELTA, isConnectorStair } from '../iso/Room.js';
 import { wallEdges } from '../rooms/RoomShell.js';
 import { GRID, SIZES, shapeRows, defaultDoor } from '../rooms/storage.js';
 import { STAIR_DIRS } from '../rooms/buildCatalog.js';
@@ -18,14 +18,21 @@ export const heightOf = (def, gx, gy) => (hasFloor(def, gx, gy) ? Number(charAt(
 
 /** Conserta a porta (precisa estar na parede) e o ponto de chegada. */
 export function fixDoor(def) {
+  if (def.noDoor) { fixStairs(def); return; } // andares de cima não têm porta
   const room = new Room(def);
   const ok = def.door && wallEdges(room).some((e) => e.gx === def.door.gx && e.gy === def.door.gy);
   if (!ok) def.door = defaultDoor(def.heightmap);
   def.spawn = def.door ? { ...def.door } : { gx: 0, gy: 0 };
-  // escadas que perderam o piso ou o degrau de cima somem
+  fixStairs(def);
+}
+
+/** Escadas que perderam o piso ou o degrau de cima somem (conectores só precisam do piso). */
+export function fixStairs(def) {
   for (const key of Object.keys(def.stairs ?? {})) {
     const [gx, gy] = key.split(',').map(Number);
-    if (!validStairDirs(def, gx, gy).includes(def.stairs[key].dir)) delete def.stairs[key];
+    const st = def.stairs[key];
+    const ok = isConnectorStair(st) ? hasFloor(def, gx, gy) : validStairDirs(def, gx, gy).includes(st.dir);
+    if (!ok) delete def.stairs[key];
   }
 }
 
@@ -87,6 +94,7 @@ export function placeStair(def, gx, gy, kind) {
   if (!dirs.length) return 'precisa de um piso 1 nível mais alto ao lado';
   def.stairs ??= {};
   const cur = def.stairs[k(gx, gy)];
+  if (isConnectorStair(cur)) delete def.stairs[k(gx, gy)];
   let dir = dirs[0];
   if (cur && cur.kind === kind) dir = dirs[(dirs.indexOf(cur.dir) + 1) % dirs.length];
   if (cur && cur.kind === kind && cur.dir === dir) return false;

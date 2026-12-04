@@ -8,6 +8,9 @@ import { FLOORS, WALLPAPERS, BASE_COLORS, FLOOR_BY_ID } from '../rooms/buildCata
 import { shellOptions, WALL_HEIGHT_RANGE, BASE_SIZE_RANGE } from '../rooms/RoomShell.js';
 import { SIZES, SHAPES, saveRoom } from '../rooms/storage.js';
 import * as ops from './ops.js';
+import { andarView, andarCount, addAndar, removeAndar, placeConnector, MAX_ANDARES } from '../rooms/andares.js';
+import { STAIR_STYLES } from '../rooms/buildCatalog.js';
+import { addToInventory } from '../catalog/inventory.js';
 
 export const EDITOR_SCENE = 'Editor';
 const TABS = ['planta', 'piso', 'parede', 'altura', 'quarto'];
@@ -41,6 +44,8 @@ export class EditorScene extends Phaser.Scene {
     this.setTab(0);
 
     this.room.editor = this;
+    this.andar = this.room.andares?.active ?? 0;
+    this.stairStyle = 'madeira';
     this.room.drawGhostGrid(this.showGhost);
     this.room.centerCamera();
     this.room.events.emit('editor-open', true);
@@ -52,6 +57,16 @@ export class EditorScene extends Phaser.Scene {
   }
 
   get def() { return this.room.roomDef; }
+  /** RoomDef do andar que está sendo editado (o térreo é o próprio def). */
+  get editDef() { return andarView(this.room.roomDef, Math.min(this.andar, andarCount(this.room.roomDef) - 1)); }
+
+  setAndar(k) {
+    this.andar = Math.max(0, Math.min(k, andarCount(this.def) - 1));
+    this.room.andares?.setActive(this.andar);
+    this.room.drawGhostGrid(this.showGhost);
+    this.room.centerCamera();
+    this.refresh();
+  }
   get showGhost() { return this.tab === 0; }
 
   /** Fecha pelo X da janela. */
@@ -63,6 +78,7 @@ export class EditorScene extends Phaser.Scene {
     if (this.room.editor === this) this.room.editor = null;
     if (this.room.sys.isActive()) {
       this.room.drawGhostGrid(false);
+      this.room.andares?.setActive(this.room.walker?.andar ?? 0);
       this.room.centerCamera();
       this.room.showHover(null);
       this.room.events.emit('editor-open', false);
@@ -76,7 +92,7 @@ export class EditorScene extends Phaser.Scene {
   /** Uma mudança vinda de um botão: guarda o estado anterior para desfazer. */
   commit(fn) {
     const before = JSON.stringify(this.def);
-    const res = fn(this.def);
+    const res = fn(this.editDef);
     if (typeof res === 'string') { this.toast(res); return; }
     if (JSON.stringify(this.def) === before) return;
     this.undoStack.push(before);
@@ -114,7 +130,7 @@ export class EditorScene extends Phaser.Scene {
 
   /** Clique/arrasto no quarto (chamado pela RoomScene). */
   paint(t, mode) {
-    const d = this.def; const { gx, gy } = t;
+    const d = this.editDef; const { gx, gy } = t;
     const key = `${gx},${gy}`;
     let res = false;
     const tab = TABS[this.tab];
@@ -132,12 +148,15 @@ export class EditorScene extends Phaser.Scene {
       if (tool === 'subir') res = ops.setHeight(d, gx, gy, ops.heightOf(d, gx, gy) + 1);
       else if (tool === 'descer') res = ops.setHeight(d, gx, gy, ops.heightOf(d, gx, gy) - 1);
       else if (tool === 'nivel') res = ops.setHeight(d, gx, gy, this.level);
-      else if ((tool === 'escada' || tool === 'rampa') && mode === 'down') res = ops.placeStair(d, gx, gy, tool);
+      else if ((tool === 'escada' || tool === 'rampa') && mode === 'down') {
+        res = ops.placeStair(d, gx, gy, tool);
+        if (res === true && tool === 'escada') d.stairs[key].style = this.stairStyle;
+      } else if ((tool === 'espiral' || tool === 'mao') && mode === 'down') res = placeConnector(this.def, this.andar, gx, gy, tool);
       else if (tool === 'tirar') res = ops.removeStair(d, gx, gy);
     } else return;
     if (typeof res === 'string') { if (mode === 'down') this.toast(res); return; }
     if (res) {
-      this.room.applyDef(d);
+      this.room.applyDef(this.def);
       sfx.play(this, 'clique', 0.15);
       if (tab === 'planta' || tab === 'quarto') this.refreshInfo?.();
     }
@@ -188,9 +207,21 @@ export class EditorScene extends Phaser.Scene {
       SHAPES.forEach((s, i) => radio((i % 3) * 132, 182 + Math.floor(i / 3) * 44, 126, s.name, this.shape === s.id, () => { this.shape = s.id; this.refresh(); }));
       btn(0, 278, 264, 38, { icon: 'construir', text: 'refazer a planta' }, () => this.commit((d) => ops.applyShape(d, this.size, this.shape)), { variant: 'red', tip: 'troca a planta pelo tamanho e forma escolhidos' });
       const info = text(0, 330, '', { color: P.fog });
-      this.refreshInfo = () => info.setText(`${ops.countFloors(this.def)} pisos`);
+      this.refreshInfo = () => info.setText(`${ops.countFloors(this.editDef)} pisos neste andar`);
       this.refreshInfo();
-      text(0, 360, 'arraste no quadriculado para pôr ou tirar pisos. a porta fica num piso encostado na parede do fundo.', { color: P.mist, maxWidth: 390 });
+      // andares
+      const n = andarCount(def);
+      text(0, 364, `andar ${this.andar === 0 ? 'térreo' : `${this.andar}º`} (${n} no total)`, { color: P.gold });
+      btn(0, 392, 44, 36, { icon: 'descer' }, () => this.setAndar(this.andar - 1), { tip: 'andar de baixo', disabled: this.andar === 0 });
+      btn(50, 392, 44, 36, { icon: 'subir' }, () => this.setAndar(this.andar + 1), { tip: 'andar de cima', disabled: this.andar >= n - 1 });
+      btn(100, 392, 150, 36, { icon: 'mais', text: 'novo andar' }, () => { this.commit((v) => addAndar(this.def)); this.setAndar(andarCount(this.def) - 1); }, { disabled: n >= MAX_ANDARES, tip: 'cria um andar em cima de todos' });
+      btn(256, 392, 140, 36, { icon: 'lixeira', text: 'apagar' }, () => {
+        if (!this.confirmDel) { this.confirmDel = true; this.toast('clique de novo para apagar este andar'); this.time.delayedCall(2500, () => { this.confirmDel = false; }); return; }
+        this.confirmDel = false;
+        const k = this.andar;
+        this.commit(() => { const ids = removeAndar(this.def, k); (ids || []).forEach((id) => addToInventory(id)); return ids ? true : false; });
+        this.setAndar(k - 1);
+      }, { disabled: this.andar === 0, tip: 'apaga o andar (móveis vão para o inventário)' });
     }
 
     if (tab === 'piso') {
@@ -238,16 +269,16 @@ export class EditorScene extends Phaser.Scene {
     if (tab === 'altura') {
       text(0, 0, 'ferramenta', { color: P.gold });
       const tools = [['subir', 'subir', 'subir'], ['descer', 'descer', 'descer'], ['nivel', 'grade', 'nível'],
-        ['escada', 'escada', 'escada'], ['rampa', 'rampa', 'rampa'], ['tirar', 'borracha', 'tirar']];
+        ['escada', 'escada', 'escada'], ['rampa', 'rampa', 'rampa'], ['tirar', 'borracha', 'tirar'],
+        ['espiral', 'girar', 'espiral'], ['mao', 'escada', 'de mão']];
       tools.forEach(([id, icon, label], i) => radio((i % 3) * 132, 26 + Math.floor(i / 3) * 44, 126, { icon, text: label }, this.tool.altura === id,
-        () => { this.tool.altura = id; this.refresh(); }, id === 'tirar' ? 'tirar escada ou rampa' : undefined));
-      stepper(126, 'nível escolhido', this.level, () => { this.level = Math.max(0, this.level - 1); this.refresh(); }, () => { this.level = Math.min(9, this.level + 1); this.refresh(); });
-      text(0, 178, [
-        'alturas de 0 a 9. monte palcos, mezaninos e piscinas (pisos mais baixos que a volta).',
-        '',
-        'escada/rampa: clique no piso de BAIXO, encostado num piso 1 nível mais alto. clique de novo para girar.',
-        '',
-        'o avatar só sobe ou desce de nível por escada ou rampa.',
+        () => { this.tool.altura = id; this.refresh(); }, { tirar: 'tirar escada ou rampa', espiral: 'escada espiral até o andar de cima', mao: 'escada de mão até o andar de cima' }[id]));
+      STAIR_STYLES.forEach((st, i) => radio(i * 99, 158, 94, st.name, this.stairStyle === st.id, () => { this.stairStyle = st.id; this.tool.altura = 'escada'; this.refresh(); }, 'estilo da escada'));
+      stepper(210, 'nível escolhido', this.level, () => { this.level = Math.max(0, this.level - 1); this.refresh(); }, () => { this.level = Math.min(9, this.level + 1); this.refresh(); });
+      text(0, 256, [
+        'alturas de 0 a 9: palcos, mezaninos e piscinas.',
+        'escada/rampa: clique no piso de BAIXO, encostado num piso 1 nível acima. clique de novo para girar.',
+        'espiral/de mão: liga este andar ao de cima. o tile de cima, ao lado, precisa ter piso.',
       ].join('\n'), { color: P.mist, maxWidth: 390 });
     }
 

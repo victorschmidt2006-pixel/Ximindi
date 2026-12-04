@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { SCENES, EVENTS, REG } from './keys.js';
 import { P } from '../art/palette.js';
-import { HALF_W, HALF_H, depthFor, tileAt } from '../iso/IsoMath.js';
-import { Room } from '../iso/Room.js';
+import { HALF_W, HALF_H, depthFor, tileAt, STEP_H } from '../iso/IsoMath.js';
+import { Room, STAIR_DELTA, isConnectorStair } from '../iso/Room.js';
 import { getTheme, getFurniture } from '../themes/registry.js';
 import { installSimpleNight } from '../lighting/simpleNight.js';
 import { installAvatars } from '../avatars/index.js';
@@ -80,8 +80,22 @@ export class RoomScene extends Phaser.Scene {
     });
     this.events.on(EVENTS.TILE_CLICK, (t) => {
       if (!this.walker || this.editor) return;
+      // clicou numa escada espiral/de mão: sobe para o andar de cima
+      const r = this.andarRooms?.[t.k ?? 0];
+      const st = r?.stairAt(t.gx, t.gy);
+      if (st && isConnectorStair(st) && this.andarRooms[(t.k ?? 0) + 1]) {
+        const [dx, dy] = STAIR_DELTA[st.dir];
+        this.walker.walkTo({ k: (t.k ?? 0) + 1, gx: t.gx + dx, gy: t.gy + dy });
+        return;
+      }
       this.walker.walkTo(t);
     });
+    // o andar visível acompanha o personagem controlado
+    this.events.on('actor-andar', ({ actor, k }) => {
+      if (actor === this.walker && !this.editor) this.andares?.setActive(k);
+      else this.andares?.syncActors();
+    });
+    this.events.on('avatar-changed', () => { if (this.andares && !this.editor) this.andares.setActive(this.walker?.andar ?? 0); });
 
     if (!this.theme.customLighting) installSimpleNight(this);
     this.theme.onRoomReady?.(this, this.room);
@@ -172,11 +186,20 @@ export class RoomScene extends Phaser.Scene {
   }
 
   /** Tile com piso sob o ponteiro (considera a altura dos pisos). */
-  floorTileAt(ptr) { return this.room.pickTile(ptr.worldX, ptr.worldY); }
+  floorTileAt(ptr) {
+    // andar ativo primeiro; se não acertou, os de baixo (que aparecem por baixo)
+    const rooms = this.andarRooms ?? [this.room];
+    const top = this.andares?.active ?? 0;
+    for (let k = top; k >= 0; k--) {
+      const t = rooms[k]?.pickTile(ptr.worldX, ptr.worldY);
+      if (t) return { ...t, k };
+    }
+    return null;
+  }
 
   /** Qualquer célula da área editável (com ou sem piso), para o editor. */
   cellAt(ptr) {
-    const t = this.room.pickTile(ptr.worldX, ptr.worldY) ?? tileAt(ptr.worldX, ptr.worldY);
+    const t = this.room.pickTile(ptr.worldX, ptr.worldY) ?? tileAt(ptr.worldX, ptr.worldY + (this.room.baseZ ?? 0) * STEP_H);
     return t.gx >= 0 && t.gy >= 0 && t.gx < GRID && t.gy < GRID ? t : null;
   }
 
@@ -266,28 +289,32 @@ export class RoomScene extends Phaser.Scene {
   /** Aplica um RoomDef editado: recarrega o mapa, redesenha a casca e reposiciona os personagens. */
   applyDef(def) {
     this.roomDef = def;
-    this.room.load(def);
-    this.shell?.rebuild();
-    this.items?.rebuild();
+    if (this.andares) this.andares.build();
+    else { this.room.load(def); this.shell?.rebuild(); this.items?.rebuild(); }
     this.drawGhostGrid(!!this.editor?.showGhost);
     const ctl = this.avatars;
     if (!ctl) return;
+    const rooms = this.andarRooms ?? [this.room];
     const taken = [];
     for (const a of [ctl.owner, ctl.girlfriend]) {
+      if ((a.andar ?? 0) >= rooms.length) a.setAndar(0);
+      const r = rooms[a.andar ?? 0] ?? this.room;
+      a.room = r;
       const t = a.currentTile;
       let dest = t;
-      if (!this.room.isWalkable(t.gx, t.gy) || taken.some((o) => o.gx === t.gx && o.gy === t.gy)) {
-        dest = this.freeTileNear(def.door ?? def.spawn ?? { gx: 0, gy: 0 }, taken) ?? t;
+      if (!r.isWalkable(t.gx, t.gy) || taken.some((o) => o.k === a.andar && o.gx === t.gx && o.gy === t.gy)) {
+        dest = this.freeTileNear(def.door ?? def.spawn ?? { gx: 0, gy: 0 }, taken, r) ?? t;
       }
-      taken.push(dest);
+      taken.push({ ...dest, k: a.andar });
       a.relocate(dest);
     }
+    this.andares?.syncActors();
   }
 
-  freeTileNear(tile, taken = []) {
+  freeTileNear(tile, taken = [], room = this.room) {
     let best = null; let bd = Infinity;
-    for (const t of this.room.tiles()) {
-      if (!this.room.isWalkable(t.gx, t.gy) || taken.some((o) => o.gx === t.gx && o.gy === t.gy)) continue;
+    for (const t of room.tiles()) {
+      if (!room.isWalkable(t.gx, t.gy) || taken.some((o) => o.gx === t.gx && o.gy === t.gy)) continue;
       const d = Math.abs(t.gx - tile.gx) + Math.abs(t.gy - tile.gy);
       if (d < bd) { bd = d; best = t; }
     }

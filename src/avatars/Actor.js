@@ -2,6 +2,7 @@ import { P, HEX } from '../art/palette.js';
 import { GAME } from '../config.js';
 import { depthFor, directionBetween, gridToScreen } from '../iso/IsoMath.js';
 import { findPath } from '../iso/Pathfinder.js';
+import { findPathMulti } from '../iso/MultiPath.js';
 import { rText } from '../ui/retro.js';
 
 /** Linhas das spritesheets: 0 SE, 1 SW, 2 NE, 3 NW. */
@@ -21,6 +22,8 @@ export class Actor {
   constructor(scene, room, tile, { speed = 3.2, name = '', meta }) {
     this.scene = scene;
     this.room = room;
+    /** Andar onde o personagem está (0 = térreo). */
+    this.andar = room.andar ?? 0;
     this.meta = meta;
     this.tile = { ...tile };
     this.speed = speed; // tiles por segundo
@@ -101,22 +104,24 @@ export class Actor {
     if (!path || !path.length) { this.setState('idle'); onArrive?.(); return; }
     const pos = { gx: from.gx, gy: from.gy };
     this.pos = pos;
-    let prev = from;
+    const rooms = this.scene.andarRooms;
+    const roomOf = (k) => (k != null && rooms?.[k]) || this.room;
+    let prev = { ...from, k: this.andar };
     this.setState('walk');
     const steps = path.map((t) => {
       const a = prev; prev = t;
       return {
         targets: pos, gx: t.gx, gy: t.gy,
-        duration: Math.hypot(t.gx - a.gx, t.gy - a.gy) * (1000 / this.speed),
+        duration: Math.hypot(t.gx - a.gx, t.gy - a.gy) * (1000 / this.speed) * (t.connector ? 3 : 1),
         onStart: () => { this.row = DIR8_TO_ROW[directionBetween(a, t)]; },
-        // altura suave entre os dois tiles (subir/descer escada)
+        // altura suave entre os dois tiles (subir/descer escada, trocar de andar)
         onUpdate: () => {
-          const za = this.room.standZ(a.gx, a.gy); const zb = this.room.standZ(t.gx, t.gy);
+          const za = roomOf(a.k).standZ(a.gx, a.gy); const zb = roomOf(t.k).standZ(t.gx, t.gy);
           const total = Math.hypot(t.gx - a.gx, t.gy - a.gy) || 1;
           const f = Math.min(1, Math.hypot(pos.gx - a.gx, pos.gy - a.gy) / total);
           this.place(pos.gx, pos.gy, za + (zb - za) * f);
         },
-        onComplete: () => { this.tile = { gx: t.gx, gy: t.gy }; },
+        onComplete: () => { this.tile = { gx: t.gx, gy: t.gy }; if (t.k != null && t.k !== this.andar) this.setAndar(t.k); },
       };
     });
     this.chain = this.scene.tweens.chain({
@@ -125,8 +130,25 @@ export class Actor {
     });
   }
 
-  /** Anda até um tile (A* da base). */
+  /** Troca o personagem de andar (o mapa onde ele anda). */
+  setAndar(k) {
+    const r = this.scene.andarRooms?.[k];
+    if (!r) return;
+    this.andar = k;
+    this.room = r;
+    this.scene.events.emit('actor-andar', { actor: this, k });
+  }
+
+  /** Anda até um tile (A* da base). goal.k = andar de destino (quartos com andares). */
   walkTo(goal, onArrive) {
+    const rooms = this.scene.andarRooms;
+    if (rooms?.length > 1) {
+      const k = goal.k ?? this.andar;
+      const start = { ...this.currentTile, k: this.andar };
+      const path = findPathMulti(rooms, start, { k, gx: goal.gx, gy: goal.gy }, (kk, x, y) => rooms[kk].isWalkable(x, y));
+      this.followPath(path, onArrive);
+      return;
+    }
     const path = findPath((x, y) => this.room.isWalkable(x, y), this.currentTile, goal, { canStep: (p, q) => this.room.canStep(p, q) });
     this.followPath(path, onArrive);
   }

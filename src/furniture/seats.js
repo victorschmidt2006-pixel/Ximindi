@@ -34,7 +34,7 @@ export function seatInfo(ctx, s, i, actor) {
     action: s.pose,
     facing: s.facing,
     seat: { gx: Math.round(ctx.gx + at.gx), gy: Math.round(ctx.gy + at.gy) },
-    approach: { gx: ctx.gx + s.approach.gx, gy: ctx.gy + s.approach.gy },
+    approach: { gx: ctx.gx + s.approach.gx, gy: ctx.gy + s.approach.gy, k: ctx.room.andar ?? 0 },
     place: {
       x: Math.round(p.x + (s.dx ?? 0)),
       y: Math.round(p.y - z + (s.dy ?? 0)),

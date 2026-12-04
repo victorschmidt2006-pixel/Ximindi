@@ -14,23 +14,28 @@ import { sfx } from '../ui/retro.js';
 const LIE_ALONG_GY = Math.atan2(2, 1);
 
 export class ItemLayer {
-  constructor(scene) {
+  /** room = mapa do andar; view() = RoomDef do andar (ver src/rooms/andares.js). */
+  constructor(scene, room, view) {
     this.scene = scene;
+    this._room = room;
+    this.view = view ?? (() => scene.roomDef);
     this.objs = [];
     this.placing = null;
     this.ghost = null;
   }
 
-  get def() { return this.scene.roomDef; }
-  get room() { return this.scene.room; }
+  get def() { return this.view(); }
+  get room() { return this._room ?? this.scene.room; }
 
-  save() { if (this.def.theme === 'construtor') saveRoom(this.def); }
+  save() { if (this.scene.roomDef.theme === 'construtor') saveRoom(this.scene.roomDef); }
+
+  setVisible(v) { this.visible = v; for (const o of this.objs) o.setVisible(v); }
 
   // ------------------------------------------------------------ desenho
   rebuild() {
     const s = this.scene;
     // quem estava sentado num móvel levanta (os assentos são recriados)
-    for (const a of [s.avatars?.owner, s.avatars?.girlfriend]) if (a?.seat) a.leaveSeat();
+    for (const a of [s.avatars?.owner, s.avatars?.girlfriend]) if (a?.seat && a.andar === (this.room.andar ?? 0)) a.leaveSeat();
     for (const o of this.objs) o.destroy();
     this.objs = [];
     this.def.items ??= [];
@@ -40,6 +45,7 @@ export class ItemLayer {
     this.room.blocked = blockedTiles(this.def.items);
     for (const e of this.def.items) this.addFloorItem(e);
     if (!this.def.wall?.hidden) for (const e of this.def.wallItems) this.addWallItem(e);
+    if (this.visible === false) this.setVisible(false);
   }
 
   /** Posição na tela e profundidade de um móvel de chão. */
@@ -145,7 +151,7 @@ export class ItemLayer {
   occupied() {
     const s = new Set();
     for (const a of [this.scene.avatars?.owner, this.scene.avatars?.girlfriend]) {
-      if (!a || a.seat) continue;
+      if (!a || a.seat || a.andar !== (this.room.andar ?? 0)) continue;
       const t = a.currentTile; s.add(`${t.gx},${t.gy}`);
     }
     return s;
