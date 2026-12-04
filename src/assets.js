@@ -1,3 +1,4 @@
+import { RETRO_ASSETS } from './ui/retro.js';
 // Lista central dos sprites comuns (independentes de tema).
 // Caminhos relativos a public/assets/. Para trocar a arte, substitua o PNG
 // mantendo o nome e o tamanho de quadro (ver GUIA_ARTE.md).
@@ -16,6 +17,8 @@ export const BOOT_ASSETS = [
   image('load_bar_frame', 'ui/carregamento/barra-moldura.png'),
   image('load_bar_fill', 'ui/carregamento/barra-cheia.png'),
   image('fx_spark', 'efeitos/faisca.png'),
+  // fonte pixel já na tela de carregamento
+  ...RETRO_ASSETS.filter((a) => a.type === 'bitmapFont'),
 ];
 
 /** Carregados na tela de carregamento. */
@@ -36,6 +39,7 @@ export const BASE_ASSETS = [
   image('chat_tail_owner', 'ui/chat/ponta-dono.png'),
   image('chat_tail_shout', 'ui/chat/ponta-grito.png'),
   sheet('emotes', 'ui/emotes/emotes.png', 16, 16),
+  ...RETRO_ASSETS.filter((a) => a.type !== 'bitmapFont'),
 ];
 
 /** Painel de interface esticável (nine-slice 24x24 com bordas de 6 px). */

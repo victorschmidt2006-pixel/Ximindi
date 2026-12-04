@@ -10,11 +10,12 @@ import ownerCat from './ownerCat.mjs';
 import modern from './modern/build.js';
 import extras from './extras.mjs';
 import chat from './chat.mjs';
+import retroUi from './retroUi.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.join(root, 'public/assets');
 
-const generators = { mascot, logo, tiles, modern, avatars, ownerCat, extras, chat };
+const generators = { mascot, logo, tiles, modern, avatars, ownerCat, extras, chat, retroUi };
 const only = process.argv[2];
 for (const [name, gen] of Object.entries(generators)) {
   if (only && only !== name) continue;

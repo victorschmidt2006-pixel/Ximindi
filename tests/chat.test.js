@@ -36,7 +36,7 @@ test('atalhos de emote no texto', () => {
   assert.equal(emoteInText('te amo <3'), 'coracao');
   assert.equal(emoteInText('kkkkkk'), 'risada');
   assert.equal(emoteInText('oi tudo bem'), null);
-  assert.equal(EMOTES.length, 8);
+  assert.equal(EMOTES.length, 9);
 });
 
 test('comandos e ações do avatar', () => {

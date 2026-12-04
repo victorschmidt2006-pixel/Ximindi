@@ -10,6 +10,10 @@ import { installAvatars } from '../avatars/index.js';
 import startRoom from '../rooms/startRoom.js';
 import { ChatController } from '../chat/ChatController.js';
 import { ChatScene, CHAT_SCENE } from '../chat/ChatScene.js';
+import { MenuScene, MENU_SCENE } from '../ui/MenuScene.js';
+import { furnitureClickable } from '../furniture/menu.js';
+import { pickSeat } from '../furniture/seats.js';
+import { wasUiClick } from '../ui/retro.js';
 
 /** Camadas de profundidade fixas (o resto usa depthFor). */
 export const DEPTH = {
@@ -55,7 +59,15 @@ export class RoomScene extends Phaser.Scene {
     this.chat = new ChatController(this, this.avatars);
     if (!this.scene.get(CHAT_SCENE)) this.scene.add(CHAT_SCENE, ChatScene, false);
     this.scene.launch(CHAT_SCENE, { room: this });
-    this.events.once('shutdown', () => this.scene.stop(CHAT_SCENE));
+    if (!this.scene.get(MENU_SCENE)) this.scene.add(MENU_SCENE, MenuScene, false);
+    this.scene.launch(MENU_SCENE, { room: this });
+    this.events.once('shutdown', () => { this.scene.stop(CHAT_SCENE); this.scene.stop(MENU_SCENE); });
+    // "jogar no PC" (menu do PC) senta na cadeira gamer
+    this.events.on('furniture-click-seat', ({ id, pose }) => {
+      const ctx = this.furniture.find((f) => f.def.id === id && f.seats);
+      const info = ctx && pickSeat(this, ctx, ctx.seats, this.walker, null, pose);
+      if (info) this.events.emit('furniture-interact', { ...info, ...(ctx.seatExtra ?? {}) });
+    });
     this.events.on(EVENTS.TILE_CLICK, (t) => {
       if (!this.walker) return;
       const path = findPath((x, y) => this.room.isWalkable(x, y), this.walker.currentTile, t);
@@ -141,6 +153,8 @@ export class RoomScene extends Phaser.Scene {
       if (def.blocks !== false) this.room.blockFootprint(item.gx, item.gy, w, h);
       const ctx = { gx: item.gx, gy: item.gy, rot: item.rot ?? 0, room: this.room, sprite, def };
       def.create?.(this, ctx);
+      // todo móvel abre o menu ao ser clicado (os planos no chão, como tapete, não)
+      if (!ctx.clickable && !def.noClick) furnitureClickable(this, ctx);
       this.furniture.push(ctx);
     }
   }
@@ -159,7 +173,7 @@ export class RoomScene extends Phaser.Scene {
     });
     this.input.on('pointerdown', (ptr) => {
       // Ignora cliques que acertaram um objeto interativo (ex.: PC gamer).
-      if (this.input.hitTestPointer(ptr).length > 0) return;
+      if (this.input.hitTestPointer(ptr).length > 0 || wasUiClick(this)) return;
       const t = tileAt(ptr.worldX, ptr.worldY);
       if (this.room.hasFloor(t.gx, t.gy)) this.events.emit(EVENTS.TILE_CLICK, t);
     });

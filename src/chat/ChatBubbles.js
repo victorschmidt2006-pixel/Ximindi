@@ -1,12 +1,12 @@
-import { HEX } from '../art/palette.js';
-import { GAME } from '../config.js';
+import { P } from '../art/palette.js';
 import { EMOTE_FRAME } from './emotes.js';
+import { rText } from '../ui/retro.js';
 
 /** Estilos dos balões: PNG do balão (nine-slice 24x24, bordas 6) + PNG da ponta. */
 const STYLES = {
-  say: { panel: 'chat_bubble', tail: 'chat_tail', color: HEX.ink, size: 14, bold: false },
-  owner: { panel: 'chat_bubble_owner', tail: 'chat_tail_owner', color: HEX.white, size: 14, bold: false, nameColor: HEX.gold },
-  shout: { panel: 'chat_bubble_shout', tail: 'chat_tail_shout', color: HEX.ink, size: 17, bold: true },
+  say: { panel: 'chat_bubble', tail: 'chat_tail', color: P.ink, nameColor: P.redDark },
+  owner: { panel: 'chat_bubble_owner', tail: 'chat_tail_owner', color: P.white, nameColor: P.gold },
+  shout: { panel: 'chat_bubble_shout', tail: 'chat_tail_shout', color: P.ink, nameColor: P.redDark },
 };
 
 const MAX_PER_ACTOR = 4;
@@ -33,20 +33,20 @@ export class ChatBubbles {
   say(actor, name, text, mode = 'say') {
     const st = STYLES[mode === 'shout' ? 'shout' : actor.isOwnerSkin ? 'owner' : 'say'];
     const s = this.scene;
-    const font = { fontFamily: GAME.font, fontSize: `${st.size}px`, color: st.color, fontStyle: st.bold ? 'bold' : 'normal', wordWrap: { width: 220, useAdvancedWrap: true } };
     const shown = mode === 'shout' ? text.toUpperCase() : text;
-    const nameTxt = s.add.text(0, 0, `${name}:`, { ...font, fontStyle: 'bold', color: st.nameColor ?? st.color });
-    const body = s.add.text(0, 0, shown, font);
-    // nome e texto na mesma linha quando cabe
-    const oneLine = nameTxt.width + 6 + body.width <= 240 && body.height <= st.size * 1.5;
-    const w = Math.ceil(oneLine ? nameTxt.width + 6 + body.width : Math.max(nameTxt.width, body.width)) + 18;
-    const h = Math.ceil(oneLine ? body.height : nameTxt.height + body.height) + 12;
+    // texto em fonte pixel (2x); nome colorido na frente
+    const nameTxt = rText(s, 0, 0, `${name}:`, { color: st.nameColor });
+    const body = rText(s, 0, 0, shown, { color: st.color, maxWidth: 230 });
+    const oneLine = nameTxt.width + 8 + body.width <= 250 && body.height <= 30;
+    if (!oneLine) body.setMaxWidth(250);
+    const w = Math.ceil(oneLine ? nameTxt.width + 8 + body.width : Math.max(nameTxt.width, body.width)) + 18;
+    const h = Math.ceil(oneLine ? 26 : 26 + body.height) + 8;
     const panel = s.add.nineslice(0, -6, st.panel, undefined, Math.max(w, 30), Math.max(h, 26), 6, 6, 6, 6).setOrigin(0.5, 1);
     const left = -panel.width / 2 + 9;
-    const top = -6 - panel.height + 6;
+    const top = -6 - panel.height + 4;
     nameTxt.setPosition(left, top);
-    if (oneLine) body.setPosition(left + nameTxt.width + 6, top);
-    else body.setPosition(left, top + nameTxt.height);
+    if (oneLine) body.setPosition(left + nameTxt.width + 8, top);
+    else body.setPosition(left, top + 26);
     const tail = s.add.image(0, -7, st.tail).setOrigin(0.5, 0);
 
     const box = s.add.container(0, 0, [panel, tail, nameTxt, body]).setDepth(DEPTH).setData('emissive', true);

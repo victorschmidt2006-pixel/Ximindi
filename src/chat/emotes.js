@@ -9,6 +9,7 @@ export const EMOTES = [
   { id: 'exclamacao', label: '!', key: '6', typed: ['!!'] },
   { id: 'pergunta', label: '?', key: '7', typed: ['??'] },
   { id: 'estrela', label: 'estrela', key: '8', typed: ['*-*'] },
+  { id: 'beijo', label: 'beijo', key: '9', typed: [':*', 'beijo', 'bjs', 'bj'] },
 ];
 
 export const EMOTE_FRAME = Object.fromEntries(EMOTES.map((e, i) => [e.id, i]));

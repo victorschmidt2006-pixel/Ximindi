@@ -8,6 +8,7 @@
 //   emite  'pc-gamer:power' {on}                                -> alguém ligou/desligou
 
 import Phaser from 'phaser';
+import { furnitureClickable } from '../menu.js';
 import { ShipGame, SHIP_SPRITES } from './ShipGame.js';
 import { SkewedScreen } from '../../art/SkewedScreen.js';
 import { getLighting } from '../../lighting/LightingSystem.js';
@@ -88,11 +89,13 @@ export class PcGamer {
     this.caseLight = lighting.addLight({ x: cl.x, y: cl.y, radius: 150, color: 0xe83b3b, intensity: 1.2, z: 0.3, on: false });
     lighting.refreshGlows();
 
-    // --- Clique liga/desliga
-    sprite.setInteractive({ pixelPerfect: true, useHandCursor: true });
-    sprite.on('pointerdown', () => this.setPower(!this.on));
-    // a tela e os LEDs ficam por cima do sprite: clicar neles também alterna
-    this.scrImg.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.setPower(!this.on));
+    // --- Clique abre o menu do móvel (ligar/desligar, jogar). A tela fica por cima do sprite.
+    this.scrImg.setInteractive({ useHandCursor: true });
+    ctx.actions = () => [
+      { id: 'pc-power', label: this.on ? 'desligar o PC' : 'ligar o PC', icon: 'ligar', run: () => this.setPower(!this.on) },
+      { id: 'pc-play', label: 'jogar no PC', icon: 'jogar', run: () => scene.events.emit('furniture-click-seat', { id: 'modern_gaming_chair', pose: 'play' }) },
+    ];
+    furnitureClickable(scene, ctx, [sprite, this.scrImg]);
 
     // --- Integração com avatar
     this._onInteract = (e) => {
