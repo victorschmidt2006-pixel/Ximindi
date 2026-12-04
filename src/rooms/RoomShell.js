@@ -3,7 +3,7 @@
 // Toda a arte vem de PNGs (bld_*, ver buildCatalog.js e GUIA_ARTE.md); aqui só se monta.
 // rebuild() apaga e redesenha tudo: o editor chama depois de cada mudança.
 import { gridToScreen, depthFor, HALF_W, HALF_H } from '../iso/IsoMath.js';
-import { FLOOR_BY_ID, WALLPAPER_BY_ID, BASE_COLORS, STAIR_DIRS } from './buildCatalog.js';
+import { FLOOR_BY_ID, WALLPAPER_BY_ID, BASE_COLORS, STAIR_DIRS, STAIR_STYLES } from './buildCatalog.js';
 
 export const FLOOR_DEPTH = -100000;
 const BAND = 32; // altura de um nível / faixa de parede em px
@@ -74,7 +74,9 @@ export class RoomShell {
     return FLOOR_BY_ID[id] ?? FLOOR_BY_ID[this.opts.floor];
   }
 
-  add(o) { this.objs.push(o); return o; }
+  add(o) { if (this.visible === false) o.setVisible(false); this.objs.push(o); return o; }
+
+  setVisible(v) { this.visible = v; for (const o of this.objs) o.setVisible(v); }
 
   clear() {
     for (const o of this.objs) o.destroy();
@@ -110,17 +112,19 @@ export class RoomShell {
       // faces da frente: esquerda (vizinho gy+1) e direita (vizinho gx+1)
       for (const [nx, ny, frame] of [[gx, gy + 1, 0], [gx + 1, gy, 1]]) {
         const has = room.hasFloor(nx, ny);
-        const nh = has ? room.heightAt(nx, ny) : 0;
+        const nh = has ? room.heightAt(nx, ny) : room.baseZ;
         const x = frame === 0 ? c.x - HALF_W : c.x;
         for (let k = 0; k < h - nh; k++) {
           this.add(s.add.image(x, c.y + k * BAND, 'bld_lado', frame).setOrigin(0)
             .setTint(fl.side).setDepth(raised ? depthFor(gx, gy, 4) : FLOOR_DEPTH - 5));
         }
         if (!has) {
-          const g = gridToScreen(gx, gy, 0);
-          for (let k = 0; k < baseSize; k++) {
+          const g = gridToScreen(gx, gy, room.baseZ);
+          // andar de cima: laje fina, desenhada junto do tile (senão some atrás do piso de baixo)
+          const upper = room.baseZ > 0;
+          for (let k = 0; k < (upper ? 1 : baseSize); k++) {
             this.add(s.add.image(x, g.y + k * BAND, 'bld_lado', frame).setOrigin(0)
-              .setTint(baseColor).setDepth(FLOOR_DEPTH - 10));
+              .setTint(baseColor).setDepth(upper ? depthFor(gx, gy, 3) : FLOOR_DEPTH - 10));
           }
         }
       }
@@ -167,12 +171,25 @@ export class RoomShell {
 
   drawStairs() {
     const room = this.room;
+    const H = this.andarH ?? 4;
     for (const [k, st] of Object.entries(room.stairs)) {
       const [gx, gy] = k.split(',').map(Number);
       if (!room.hasFloor(gx, gy)) continue;
       const c = gridToScreen(gx, gy, room.heightAt(gx, gy));
-      const key = st.kind === 'rampa' ? 'bld_rampa' : 'bld_escada';
-      this.add(this.scene.add.image(c.x - HALF_W, c.y - 64, key, Math.max(0, STAIR_DIRS.indexOf(st.dir)))
+      const dir = Math.max(0, STAIR_DIRS.indexOf(st.dir));
+      if (st.kind === 'espiral' || st.kind === 'mao') {
+        // conector entre andares: um segmento por nível até o andar de cima
+        for (let j = 0; j < H; j++) {
+          const img = st.kind === 'espiral'
+            ? this.scene.add.image(c.x - HALF_W, c.y - 64 - j * 32, 'bld_espiral')
+            : this.scene.add.image(c.x - HALF_W, c.y - 64 - j * 32, 'bld_mao', dir);
+          this.add(img.setOrigin(0).setDepth(depthFor(gx, gy, 7) + j * 0.01));
+        }
+        continue;
+      }
+      const ramp = st.kind === 'rampa';
+      const style = Math.max(0, STAIR_STYLES.findIndex((x) => x.id === st.style));
+      this.add(this.scene.add.image(c.x - HALF_W, c.y - 64, ramp ? 'bld_rampa' : 'bld_escada', ramp ? dir : style * 4 + dir)
         .setOrigin(0).setDepth(depthFor(gx, gy, 7)));
     }
   }
@@ -194,7 +211,7 @@ export class RoomShell {
       x0 = Math.min(x0, c.x - HALF_W); x1 = Math.max(x1, c.x + HALF_W);
       y0 = Math.min(y0, c.y - HALF_H); y1 = Math.max(y1, c.y + HALF_H);
     }
-    if (x0 === Infinity) return { x0: -64, x1: 64, y0: -32, y1: 32 };
+    if (x0 === Infinity) { const c = gridToScreen(0, 0, this.room.baseZ); return { x0: c.x - 64, x1: c.x + 64, y0: c.y - 32, y1: c.y + 32 }; }
     const wallH = this.opts.wall.hidden ? 0 : (this.opts.wall.height + 1) * BAND;
     return { x0, x1, y0: y0 - wallH, y1 };
   }

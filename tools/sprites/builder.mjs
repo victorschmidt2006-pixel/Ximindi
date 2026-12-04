@@ -5,7 +5,10 @@
 //                                 (0-7 parede esquerda, de cima para baixo; 8-15 parede direita)
 //   cenario/paredes/topo.png      topo da parede (espessura): 0 esq fina, 1 dir fina, 2 esq grossa, 3 dir grossa
 //   cenario/paredes/porta.png     porta: 0 na parede esquerda, 1 na direita (64x160)
-//   cenario/escadas/escada.png    escada de 1 nível: 4 quadros 128x96 (sobe para NE, NW, SE, SW)
+//   cenario/escadas/escada.png    escada de 1 nível: 16 quadros 128x96 = 4 estilos (madeira, pedra,
+//                                 metal, vidro) x 4 direções (sobe para NE, NW, SE, SW); quadro = estilo*4 + dir
+//   cenario/escadas/espiral.png   escada espiral entre andares: 1 quadro 128x96 = 1 nível (o jogo empilha)
+//   cenario/escadas/mao.png       escada de mão entre andares: 4 quadros 128x96 (NE, NW, SE, SW) = 1 nível
 //   cenario/escadas/rampa.png     rampa de 1 nível: 4 quadros 128x96
 //   cenario/padrao/grade.png      contorno do losango (grade opcional e área vazia do editor)
 // A lista de pisos e papéis de parede (ids e nomes) fica em src/rooms/buildCatalog.js.
@@ -203,11 +206,17 @@ function box(c, u0, u1, v0, v1, z0, z1, col) {
   c.polygon([proj(u0, v0, z1), proj(u1, v0, z1), proj(u1, v1, z1), proj(u0, v1, z1)], col.top);
 }
 
-const STAIR_COL = { top: 'beige', left: 'brown', right: 'wood' };
+const STAIR_STYLES = {
+  madeira: { top: 'beige', left: 'brown', right: 'wood' },
+  pedra: { top: 'fog', left: 'smoke', right: 'dusk' },
+  metal: { top: 'mist', left: 'slate', right: 'smoke' },
+  vidro: { top: 'skyLight', left: 'sky', right: 'ice' },
+};
+const STAIR_COL = STAIR_STYLES.madeira;
 // direção de subida: para onde fica o nível mais alto. NE = -gy, NW = -gx, SE = +gx, SW = +gy
 const DIRS = ['NE', 'NW', 'SE', 'SW'];
 
-function stairFrame(dir, ramp) {
+function stairFrame(dir, ramp, col = STAIR_COL) {
   const c = new PixelCanvas(128, 96);
   const N = 4; const H = 32;
   if (ramp) {
@@ -240,14 +249,51 @@ function stairFrame(dir, ramp) {
     if (dir === 'NE') steps.push([0, 1, 1 - b, 1 - a, z]);
   }
   steps.sort((p, q) => (p[0] + p[2]) - (q[0] + q[2]));
-  for (const [u0, u1, v0, v1, z] of steps) box(c, u0, u1, v0, v1, 0, z, STAIR_COL);
+  for (const [u0, u1, v0, v1, z] of steps) box(c, u0, u1, v0, v1, 0, z, col);
+  return c;
+}
+
+/** Um nível (32 px) da escada espiral: poste no meio e 4 degraus em leque. */
+function spiralFrame() {
+  const c = new PixelCanvas(128, 96);
+  const wedge = (i) => {
+    const a0 = (i / 4) * Math.PI * 2; const a1 = ((i + 1) / 4) * Math.PI * 2;
+    const z = (i + 1) * 8;
+    const pts = [[0.5, 0.5]];
+    for (let t = 0; t <= 6; t++) { const a = a0 + (a1 - a0) * (t / 6); pts.push([0.5 + Math.cos(a) * 0.46, 0.5 + Math.sin(a) * 0.46]); }
+    return { z, pts, depth: Math.cos((a0 + a1) / 2) + Math.sin((a0 + a1) / 2) };
+  };
+  const ws = [0, 1, 2, 3].map(wedge).sort((p, q) => p.depth - q.depth);
+  for (const w of ws) {
+    c.polygon(w.pts.map(([u, v]) => proj(u, v, w.z - 3)), 'smoke');
+    c.polygon(w.pts.map(([u, v]) => proj(u, v, w.z)), 'fog');
+  }
+  const [px, py] = proj(0.5, 0.5, 0);
+  c.fillRect(px - 2, py - 32, 5, 33, 'dusk');
+  c.fillRect(px - 2, py - 32, 2, 33, 'fog');
+  return c;
+}
+
+/** Um nível da escada de mão, encostada no lado do tile de chegada. */
+function ladderFrame(dir) {
+  const c = new PixelCanvas(128, 96);
+  // pontos ao longo da borda de chegada
+  const edge = { NE: (t) => [t, 0.08], NW: (t) => [0.08, t], SE: (t) => [0.92, t], SW: (t) => [t, 0.92] }[dir];
+  const rail = (t) => { const [u, v] = edge(t); const a = proj(u, v, 0); const b = proj(u, v, 32); c.line(a[0], a[1], b[0], b[1], 'brownDark'); c.line(a[0] + 1, a[1], b[0] + 1, b[1], 'wood'); };
+  rail(0.25); rail(0.75);
+  for (let z = 4; z < 32; z += 8) {
+    const a = proj(...edge(0.25), z); const b = proj(...edge(0.75), z);
+    c.line(a[0], a[1], b[0], b[1], 'beige');
+  }
   return c;
 }
 
 function stairs(out) {
-  sheet(DIRS.map((d) => stairFrame(d, false))).save(`${out}/cenario/escadas/escada.png`);
+  sheet(Object.values(STAIR_STYLES).flatMap((col) => DIRS.map((d) => stairFrame(d, false, col)))).save(`${out}/cenario/escadas/escada.png`);
   sheet(DIRS.map((d) => stairFrame(d, true))).save(`${out}/cenario/escadas/rampa.png`);
-  return ['cenario/escadas/escada.png', 'cenario/escadas/rampa.png'];
+  spiralFrame().save(`${out}/cenario/escadas/espiral.png`);
+  sheet(DIRS.map((d) => ladderFrame(d))).save(`${out}/cenario/escadas/mao.png`);
+  return ['cenario/escadas/escada.png', 'cenario/escadas/rampa.png', 'cenario/escadas/espiral.png', 'cenario/escadas/mao.png'];
 }
 
 function grid(out) {

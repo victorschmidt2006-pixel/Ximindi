@@ -453,8 +453,10 @@ Gerados por `npm run sprites:provisorios builder` (`tools/sprites/builder.mjs`).
 | paredes/&lt;id&gt;.png (24 papéis) | 1024 x 64 (quadro 64 x 64) | 16 | Papel de parede em faixas de 32 px de altura: quadros 0 a 7 = parede esquerda de cima para baixo, 8 a 15 = parede direita. A faixa 7/15 é a de baixo (com rodapé); o jogo empilha faixas conforme a altura escolhida e repete as do meio. Ids: lisa-creme, lisa-branca, lisa-vermelha, lisa-roxa, lisa-azul, lisa-verde, lisa-escura, lisa-rosa, listras-vinho, listras-menta, listras-finas, listras-noite, bolinhas-rosa, bolinhas-azul, xadrez-cinza, xadrez-gamer, tijolo-vermelho, tijolo-branco, lambri-madeira, meia-parede, galaxia, ondas-mar, losangos, losangos-ouro | aresta de trás do tile |
 | paredes/topo.png | 256 x 44 (quadro 64 x 44) | 4 | Topo da parede (espessura): 0 esquerda fina, 1 direita fina, 2 esquerda grossa, 3 direita grossa | em cima da última faixa |
 | paredes/porta.png | 128 x 160 (quadro 64 x 160) | 2 | Porta: 0 na parede esquerda, 1 na direita (pé da porta na aresta do piso, 128 px abaixo do topo do quadro) | aresta de trás do tile |
-| escadas/escada.png | 512 x 96 (quadro 128 x 96) | 4 | Escada de 1 nível subindo para NE, NW, SE, SW (vértice de cima do tile em y = 32 do quadro) | quadro centrado no tile, 64 px acima do centro |
+| escadas/escada.png | 2048 x 96 (quadro 128 x 96) | 16 | Escada de 1 nível em 4 estilos (madeira, pedra, metal, vidro) x 4 direções (NE, NW, SE, SW), lado a lado. Quadro = estilo * 4 + direção. Vértice de cima do tile em y = 32 do quadro | quadro centrado no tile, 64 px acima do centro |
 | escadas/rampa.png | 512 x 96 (quadro 128 x 96) | 4 | Rampa de 1 nível, mesmas direções | idem |
+| escadas/espiral.png | 128 x 96 | 1 | Um trecho de escada espiral com 1 nível de altura. O jogo empilha o mesmo quadro até chegar no andar de cima (cada cópia 32 px acima) | como a escada |
+| escadas/mao.png | 512 x 96 (quadro 128 x 96) | 4 | Um trecho de escada de mão (1 nível), encostada no lado da direção NE, NW, SE, SW. Também é empilhada até o andar de cima | como a escada |
 
 ---
 

@@ -2,9 +2,8 @@
 // Não tem cenário fixo: a casca (pisos, paredes, porta, escadas) é montada pela
 // RoomShell a partir do RoomDef, e é redesenhada a cada mudança do editor.
 import { builderAssets } from '../../rooms/buildCatalog.js';
-import { RoomShell } from '../../rooms/RoomShell.js';
 import { catalogAssets } from '../../catalog/index.js';
-import { ItemLayer } from '../../catalog/ItemLayer.js';
+import { AndarManager } from '../../rooms/AndarManager.js';
 
 export default {
   id: 'construtor',
@@ -14,10 +13,8 @@ export default {
   assets: [...builderAssets(), ...catalogAssets()],
   furniture: [],
   createRoomDecor(scene, room) {
-    scene.shell = new RoomShell(scene, room);
-    scene.shell.rebuild();
-    // móveis do catálogo (etapa 4)
-    scene.items = new ItemLayer(scene);
-    scene.items.rebuild();
+    // pisos, paredes e móveis de cada andar (etapas 3, 4 e 4b)
+    scene.andares = new AndarManager(scene);
+    scene.andares.build();
   },
 };

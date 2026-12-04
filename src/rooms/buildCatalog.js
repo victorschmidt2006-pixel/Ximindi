@@ -67,6 +67,10 @@ export const BASE_COLORS = [
 ];
 
 export const STAIR_DIRS = ['NE', 'NW', 'SE', 'SW'];
+/** Estilos da escada de 1 nível (quadro = estilo * 4 + direção em escada.png). */
+export const STAIR_STYLES = [
+  { id: 'madeira', name: 'madeira' }, { id: 'pedra', name: 'pedra' }, { id: 'metal', name: 'metal' }, { id: 'vidro', name: 'vidro' },
+];
 /** Vizinho na direção de subida da escada. */
 export const DIR_DELTA = { NE: [0, -1], NW: [-1, 0], SE: [1, 0], SW: [0, 1] };
 
@@ -82,6 +86,8 @@ export function builderAssets() {
     { type: 'spritesheet', key: 'bld_porta', url: 'cenario/paredes/porta.png', frameConfig: { frameWidth: 64, frameHeight: 160 } },
     { type: 'spritesheet', key: 'bld_escada', url: 'cenario/escadas/escada.png', frameConfig: { frameWidth: 128, frameHeight: 96 } },
     { type: 'image', key: 'bld_grade', url: 'cenario/padrao/grade.png' },
+    { type: 'image', key: 'bld_espiral', url: 'cenario/escadas/espiral.png' },
+    { type: 'spritesheet', key: 'bld_mao', url: 'cenario/escadas/mao.png', frameConfig: { frameWidth: 128, frameHeight: 96 } },
     { type: 'spritesheet', key: 'bld_rampa', url: 'cenario/escadas/rampa.png', frameConfig: { frameWidth: 128, frameHeight: 96 } },
   ];
 }

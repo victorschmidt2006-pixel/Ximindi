@@ -3,6 +3,9 @@ import { gridToScreen, HALF_W, HALF_H, STEP_H } from './IsoMath.js';
 
 /** Vizinho na direção de subida da escada (NE = -gy, NW = -gx, SE = +gx, SW = +gy). */
 export const STAIR_DELTA = { NE: [0, -1], NW: [-1, 0], SE: [1, 0], SW: [0, 1] };
+/** Escadas que ligam andares (não são degraus de 1 nível). */
+const CONNECTOR_KINDS = ['espiral', 'mao'];
+export const isConnectorStair = (s) => !!s && CONNECTOR_KINDS.includes(s.kind);
 
 export class Room {
   /**
@@ -23,13 +26,19 @@ export class Room {
     this.widthX = Math.max(...this.rows.map((r) => r.length)); // tamanho em gx
     this.door = def.door ?? null;
     this.stairs = def.stairs ?? {};
+    /** Andar: quantos níveis este mapa está acima do chão (0 no térreo). */
+    this.baseZ = def.baseZ ?? 0;
+    this.andar = def.andar ?? 0;
   }
 
   /** Escada/rampa neste tile: { dir: 'NE'|'NW'|'SE'|'SW', kind: 'escada'|'rampa' } ou null. */
   stairAt(gx, gy) { return this.hasFloor(gx, gy) ? this.stairs[`${gx},${gy}`] ?? null : null; }
 
   /** Altura (em níveis) onde os pés ficam: no meio da escada, meio nível acima. */
-  standZ(gx, gy) { return this.heightAt(gx, gy) + (this.stairAt(gx, gy) ? 0.5 : 0); }
+  standZ(gx, gy) { const s = this.stairAt(gx, gy); return this.heightAt(gx, gy) + (s && !isConnectorStair(s) ? 0.5 : 0); }
+
+  /** Degrau de 1 nível (escada ou rampa) neste tile? */
+  stepAt(gx, gy) { const s = this.stairAt(gx, gy); return s && !isConnectorStair(s) ? s : null; }
 
   /**
    * Dá para passar de a para b (vizinhos)? Mesmo nível: sim. Um nível de
@@ -41,7 +50,7 @@ export class Room {
     if (ha === hb) return true;
     if (Math.abs(ha - hb) !== 1) return false;
     const [low, high] = ha < hb ? [a, b] : [b, a];
-    const s = this.stairAt(low.gx, low.gy);
+    const s = this.stepAt(low.gx, low.gy);
     if (!s) return false;
     const [dx, dy] = STAIR_DELTA[s.dir];
     return low.gx + dx === high.gx && low.gy + dy === high.gy;
@@ -70,7 +79,7 @@ export class Room {
 
   /** Altura (z) do piso: o caractere do heightmap '0'..'9'. */
   heightAt(gx, gy) {
-    return this.hasFloor(gx, gy) ? Number(this.rows[gy][gx]) || 0 : 0;
+    return this.baseZ + (this.hasFloor(gx, gy) ? Number(this.rows[gy][gx]) || 0 : 0);
   }
 
   /** Altura em pixels de tela de um nível (para desenhar). */
