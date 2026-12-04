@@ -56,6 +56,7 @@ export function installAvatars(scene, spawn) {
     if (next === 'cat' && !canUseSkin(OWNER.skin)) return;
     const old = ctl.owner; const tile = old.currentTile; const row = old.row;
     old.destroy();
+    scene.chat?.actorReplaced(old);
     ctl.ownerSkin = next;
     ctl.owner = ctl.makeOwner(tile);
     ctl.owner.row = row;

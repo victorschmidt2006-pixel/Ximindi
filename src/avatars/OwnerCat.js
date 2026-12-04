@@ -113,6 +113,9 @@ export class OwnerCat extends Actor {
     this.glow.setVisible(this.state !== 'lie' && this.state !== 'stretch');
     this.glow.y = (this.state === 'sit' || playing ? -33 : -40) * this.sc;
 
+    // plaquinha do nome acompanha a altura do corpo (deitado fica mais baixa)
+    this.tag.y = (this.state === 'lie' ? -34 : this.state === 'sit' || playing ? -66 : -74) * this.sc;
+
     // aura no chão ao andar
     const target = this.state === 'walk' ? 0.25 + 0.1 * Math.sin(t / 120) : 0;
     this.auraRing.fillAlpha += (target - this.auraRing.fillAlpha) * 0.15;
@@ -122,7 +125,6 @@ export class OwnerCat extends Actor {
   }
 
   dance() { if (this.state !== 'walk') this.setState(this.state === 'dance' ? 'idle' : 'dance'); }
-  lie() { if (this.state !== 'walk') this.setState('lie'); }
   stretch() { if (this.state !== 'walk') this.setState('stretch'); }
 
   destroy() {

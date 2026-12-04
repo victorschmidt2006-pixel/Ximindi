@@ -28,6 +28,14 @@ export const BASE_ASSETS = [
   image('ui_panel_hover', 'ui/painel-hover.png'),
   image('ui_icon_day', 'ui/icone-dia.png'),
   image('ui_icon_night', 'ui/icone-noite.png'),
+  // chat: balões esticáveis (nine-slice 24x24, bordas 6) e pontas 12x8
+  image('chat_bubble', 'ui/chat/balao.png'),
+  image('chat_bubble_owner', 'ui/chat/balao-dono.png'),
+  image('chat_bubble_shout', 'ui/chat/balao-grito.png'),
+  image('chat_tail', 'ui/chat/ponta.png'),
+  image('chat_tail_owner', 'ui/chat/ponta-dono.png'),
+  image('chat_tail_shout', 'ui/chat/ponta-grito.png'),
+  sheet('emotes', 'ui/emotes/emotes.png', 16, 16),
 ];
 
 /** Painel de interface esticável (nine-slice 24x24 com bordas de 6 px). */

@@ -9,7 +9,7 @@ export class UIScene extends Phaser.Scene {
   constructor() { super(SCENES.UI); }
 
   create() {
-    const { width: W, height: H } = this.scale;
+    const { width: W } = this.scale;
     const room = this.scene.get(SCENES.ROOM);
 
     // Faixa do nome do quarto
@@ -18,9 +18,9 @@ export class UIScene extends Phaser.Scene {
       fontFamily: GAME.font, fontSize: '16px', color: HEX.white, fontStyle: 'bold',
     });
 
-    this.add.text(W / 2, H - 18, 'clique no chão para andar', {
+    this.add.text(254, 29, 'clique no chão para andar', {
       fontFamily: GAME.font, fontSize: '13px', color: HEX.mist,
-    }).setOrigin(0.5).setAlpha(0.7);
+    }).setOrigin(0, 0.5).setAlpha(0.7);
 
     this.makeDayNightButton(W - 60, 30);
   }
